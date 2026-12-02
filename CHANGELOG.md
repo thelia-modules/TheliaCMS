@@ -7,6 +7,18 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [2.42.6] - 2026-12-02
+
+### Fixed
+
+- **A component whose `{% props %}` tag holds comment lines keeps all its props.**
+  Flexy now documents the props of a component for its showcase with a Twig
+  comment line inside the tag (`## ?string Name of the icon before the text`).
+  The comment was read as part of the next declaration, which was then lost:
+  the Button of the theme only offered its text, without its icons, colour or
+  size. The comments are left out before the declarations are read; a `#`
+  inside a quoted default stays.
+
 ## [2.42.5] - 2026-12-02
 
 ### Fixed
