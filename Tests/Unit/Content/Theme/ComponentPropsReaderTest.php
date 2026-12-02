@@ -55,6 +55,29 @@ final class ComponentPropsReaderTest extends TestCase
         self::assertSame([], $read['id_lists']);
     }
 
+    public function testTheCommentsInsideThePropsTagLeaveEveryDeclarationReadable(): void
+    {
+        // Flexy writes the showcase documentation of a prop as a Twig comment line inside the tag.
+        $read = $this->reader()->readSource(<<<'TWIG'
+            {# @prop text string Text of the button #}
+            {% props
+                ## ?string Name of the icon before the text
+                iconLeft = null,
+                ## 'base'|'secondary'|null Colour variant
+                color = 'base',
+                accent = '#e30613', # a quoted # is a value, this one a comment
+                ## bool Takes the whole width of its container
+                fill = false,
+            %}
+            TWIG);
+        $props = $this->byName($read);
+
+        self::assertSame(['icon_left', 'color', 'accent', 'fill', 'text'], array_keys($props));
+        self::assertFalse($props['icon_left']->required);
+        self::assertSame('base', $props['color']->default);
+        self::assertSame('#e30613', $props['accent']->default);
+    }
+
     public function testAPropMayBeAVideoOfTheLibraryAtTheTopOrInTheRowsOfAList(): void
     {
         $read = $this->reader()->readSource(<<<'TWIG'

@@ -245,7 +245,7 @@ final readonly class ComponentPropsReader
 
         $declared = [];
 
-        foreach (self::splitTopLevel($match[1]) as $argument) {
+        foreach (self::splitTopLevel(self::withoutComments($match[1])) as $argument) {
             $argument = trim($argument);
 
             if ('' === $argument) {
@@ -260,6 +260,48 @@ final readonly class ComponentPropsReader
         }
 
         return $declared;
+    }
+
+    /**
+     * The arguments of a tag without its line comments: Twig reads `#` up to the
+     * end of the line as a comment inside a tag, which is where Flexy documents a
+     * prop for its showcase (`## ?string Name of the icon`). A `#` inside a quoted
+     * string is kept.
+     */
+    private static function withoutComments(string $arguments): string
+    {
+        $kept = '';
+        $quote = null;
+        $length = \strlen($arguments);
+
+        for ($i = 0; $i < $length; ++$i) {
+            $char = $arguments[$i];
+
+            if (null !== $quote) {
+                $kept .= $char;
+
+                if ('\\' === $char && $i + 1 < $length) {
+                    $kept .= $arguments[++$i];
+                } elseif ($char === $quote) {
+                    $quote = null;
+                }
+
+                continue;
+            }
+
+            if ('"' === $char || "'" === $char) {
+                $quote = $char;
+            } elseif ('#' === $char) {
+                $end = strpos($arguments, "\n", $i);
+                $i = false === $end ? $length : $end - 1;
+
+                continue;
+            }
+
+            $kept .= $char;
+        }
+
+        return $kept;
     }
 
     /**
