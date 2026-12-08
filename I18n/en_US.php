@@ -1592,6 +1592,7 @@ return [
     '"%s" must be a list, an object or a scalar.' => '"%s" must be a list, an object or a scalar.',
     '"%s" must be a string.' => '"%s" must be a string.',
     '"%s" is longer than %d characters.' => '"%s" is longer than %d characters.',
+    'The markup is nested more than %d levels deep.' => 'The markup is nested more than %d levels deep.',
     '"%s" must be a string of markup.' => '"%s" must be a string of markup.',
     '"%s" must be a whole number.' => '"%s" must be a whole number.',
     '"%s" must be between %d and %d.' => '"%s" must be between %d and %d.',

@@ -376,6 +376,19 @@ final class PublishedContentSanitizerTest extends TestCase
         self::assertSame($html, $this->sanitizer->html($html));
     }
 
+    public function testRefusesAMegabyteOfNestingWithoutParsingIt(): void
+    {
+        $html = str_repeat('<div>', 200_000);
+        $start = microtime(true);
+
+        try {
+            $this->sanitizer->html($html);
+            self::fail('A nest of 200 000 levels went through.');
+        } catch (InvalidDocumentException) {
+            self::assertLessThan(1.0, microtime(true) - $start, 'The depth must be read in one pass, before the parser runs.');
+        }
+    }
+
     public function testKeepsALongPageWhole(): void
     {
         $html = str_repeat('<p class="wysiwyg">Les conditions générales de vente.</p>', 2_000).'<p>La fin de la page.</p>';

@@ -1592,6 +1592,7 @@ return [
     '"%s" must be a list, an object or a scalar.' => '« %s » doit être une liste, un objet ou une valeur simple.',
     '"%s" must be a string.' => '« %s » doit être un texte.',
     '"%s" is longer than %d characters.' => '« %s » dépasse %d caractères.',
+    'The markup is nested more than %d levels deep.' => 'Le balisage est imbriqué sur plus de %d niveaux.',
     '"%s" must be a string of markup.' => '« %s » doit être un texte HTML.',
     '"%s" must be a whole number.' => '« %s » doit être un nombre entier.',
     '"%s" must be between %d and %d.' => '« %s » doit être compris entre %d et %d.',
