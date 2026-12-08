@@ -468,7 +468,7 @@ final readonly class ThemeComponentSection implements SectionDefinitionInterface
             }
 
             // The poster of a row the author left empty is the one of its video.
-            if (null !== $posterOfRow && \is_array($row) && \in_array(self::POSTER_PROP, $fields, true) && \in_array($row[self::POSTER_PROP] ?? null, [null, '', 0, '0'], true)) {
+            if (null !== $posterOfRow && \in_array(self::POSTER_PROP, $fields, true) && \in_array($row[self::POSTER_PROP] ?? null, [null, '', 0, '0'], true)) {
                 $row[self::POSTER_PROP] = $posterOfRow;
             }
 
