@@ -16,7 +16,7 @@ namespace TheliaCMS\Generation;
 
 /**
  * One web page the model asked to read during a call: its address, the error
- * the API answered when it could not read it, and the tokens of what it read,
+ * code when it could not be read and what the network said (`detail`), and the tokens of what it read,
  * counted after the call. The count is that of the page alone: the model may
  * read it again at a later turn of the same call, from the cache or not.
  */
@@ -26,6 +26,7 @@ final readonly class WebPageRead
         public string $url,
         public ?string $errorCode = null,
         public ?int $tokens = null,
+        public ?string $detail = null,
     ) {
     }
 
@@ -36,15 +37,15 @@ final readonly class WebPageRead
 
     public function withTokens(?int $tokens): self
     {
-        return new self($this->url, $this->errorCode, $tokens);
+        return new self($this->url, $this->errorCode, $tokens, $this->detail);
     }
 
     /**
-     * @return array{url: string, error: string|null, tokens: int|null}
+     * @return array{url: string, error: string|null, tokens: int|null, detail?: string}
      */
     public function toArray(): array
     {
-        return ['url' => $this->url, 'error' => $this->errorCode, 'tokens' => $this->tokens];
+        return ['url' => $this->url, 'error' => $this->errorCode, 'tokens' => $this->tokens] + (null === $this->detail ? [] : ['detail' => $this->detail]);
     }
 
     /**
@@ -56,6 +57,7 @@ final readonly class WebPageRead
             (string) ($row['url'] ?? ''),
             isset($row['error']) ? (string) $row['error'] : null,
             isset($row['tokens']) ? (int) $row['tokens'] : null,
+            isset($row['detail']) ? (string) $row['detail'] : null,
         );
     }
 }

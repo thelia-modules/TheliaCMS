@@ -22,6 +22,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Thelia\Domain\Webhook\WebhookHttpClientFactory;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
+use TheliaCMS\Generation\WebPageRead;
 use TheliaCMS\Tests\Support\MinimalPdf;
 
 /**
@@ -120,6 +121,36 @@ final class ReadUrlToolTest extends TestCase
 
         $missing = new ReadUrlTool(new MockHttpClient(new MockResponse('', ['http_code' => 404])));
         self::assertSame('url_not_accessible', $missing->read('https://example.com/none')->errorCode);
+    }
+
+    public function testTheStatusThatRefusedAPageIsKeptAsTheDetail(): void
+    {
+        $forbidden = new ReadUrlTool(new MockHttpClient(new MockResponse('', ['http_code' => 403])));
+        $page = $forbidden->read('https://example.com/prive');
+
+        self::assertSame('url_not_accessible', $page->errorCode);
+        self::assertSame('HTTP 403', $page->detail, 'A 403 and a timeout no longer look the same.');
+    }
+
+    public function testTheMessageOfANetworkErrorIsKeptCutAsTheDetail(): void
+    {
+        $tool = new ReadUrlTool(new MockHttpClient(new MockResponse('', ['error' => str_repeat('Idle timeout reached ', 40)])));
+        $page = $tool->read('https://example.com/lent');
+
+        self::assertSame('url_not_accessible', $page->errorCode);
+        self::assertNotNull($page->detail);
+        self::assertStringStartsWith('Idle timeout reached', $page->detail);
+        self::assertLessThanOrEqual(200, mb_strlen($page->detail));
+    }
+
+    public function testTheDetailGoesToTheLedgerAndComesBack(): void
+    {
+        $read = new WebPageRead('https://example.com/prive', 'url_not_accessible', null, 'HTTP 403');
+
+        self::assertSame(['url' => 'https://example.com/prive', 'error' => 'url_not_accessible', 'tokens' => null, 'detail' => 'HTTP 403'], $read->toArray());
+        self::assertSame('HTTP 403', WebPageRead::fromArray($read->toArray())->withTokens(12)->detail);
+        self::assertArrayNotHasKey('detail', (new WebPageRead('https://example.com/', null, 5))->toArray(), 'A page that was read has no detail.');
+        self::assertNull(WebPageRead::fromArray(['url' => 'https://example.com/', 'error' => 'url_not_accessible', 'tokens' => null])->detail, 'A row written before the detail existed still reads.');
     }
 
     public function testRedirectsAreFollowedThreeTimesAtMost(): void

@@ -17,7 +17,8 @@ namespace TheliaCMS\Generation\Tool;
 /**
  * What ReadUrlTool brought back: the text of a page, or the code of why it
  * could not be read. The code is one of a short list, never a message of the
- * network, so it can go back to the model and to the ledger as it is.
+ * network, so it can go back to the model as it is; the detail is that message,
+ * kept for the ledger and the log.
  */
 final readonly class FetchedPage
 {
@@ -25,6 +26,7 @@ final readonly class FetchedPage
         public string $url,
         public ?string $text,
         public ?string $errorCode,
+        public ?string $detail = null,
     ) {
     }
 
@@ -33,9 +35,12 @@ final readonly class FetchedPage
         return new self($url, $text, null);
     }
 
-    public static function failed(string $url, string $errorCode): self
+    /**
+     * @param string|null $detail what the network said (`HTTP 403`, the message of the exception), for the ledger and the log: never for the model
+     */
+    public static function failed(string $url, string $errorCode, ?string $detail = null): self
     {
-        return new self($url, null, $errorCode);
+        return new self($url, null, $errorCode, $detail);
     }
 
     public function wasRead(): bool

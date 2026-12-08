@@ -503,9 +503,11 @@ final readonly class PageGenerator
 
         $hosts = array_values(array_filter(array_map(static fn (string $address): ?string => parse_url($address, \PHP_URL_HOST) ?: null, $addresses)));
         $fetched = $this->pageReader->read($url, $hosts);
-        $reads[] = new WebPageRead($fetched->url, $fetched->errorCode);
+        $reads[] = new WebPageRead($fetched->url, $fetched->errorCode, null, $fetched->detail);
 
         if (!$fetched->wasRead()) {
+            $this->logger->warning('TheliaCMS: a web page cited by the brief could not be read ({code}): {url} {detail}', ['code' => $fetched->errorCode, 'url' => $fetched->url, 'detail' => $fetched->detail ?? '']);
+
             return \sprintf('The page could not be read (%s). Leave out what it would have said.', $fetched->errorCode);
         }
 

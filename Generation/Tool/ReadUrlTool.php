@@ -58,6 +58,8 @@ final readonly class ReadUrlTool
 
     private const string PDF_TYPE = 'application/pdf';
 
+    private const int MAX_DETAIL = 200;
+
     private HttpClientInterface $client;
 
     /**
@@ -92,7 +94,7 @@ final readonly class ReadUrlTool
         $reached = $this->reach(trim($url), $hosts, 'text/html,application/pdf,text/plain;q=0.9');
 
         if (null !== $reached['error']) {
-            return FetchedPage::failed($reached['url'], $reached['error']);
+            return FetchedPage::failed($reached['url'], $reached['error'], $reached['detail']);
         }
 
         $url = $reached['url'];
@@ -108,7 +110,7 @@ final readonly class ReadUrlTool
         try {
             $body = $this->body($response, self::MAX_BYTES);
         } catch (ExceptionInterface $exception) {
-            return FetchedPage::failed($url, self::isBlocked($exception) ? 'blocked_address' : 'url_not_accessible');
+            return FetchedPage::failed($url, self::isBlocked($exception) ? 'blocked_address' : 'url_not_accessible', self::detailOf($exception));
         }
 
         if (self::PDF_TYPE === $type) {
@@ -158,13 +160,13 @@ final readonly class ReadUrlTool
      *
      * @param list<string>|null $hosts
      *
-     * @return array{url: string, response: ResponseInterface|null, headers: array<string, list<string>>, error: string|null}
+     * @return array{url: string, response: ResponseInterface|null, headers: array<string, list<string>>, error: string|null, detail: string|null}
      */
     private function reach(string $url, ?array $hosts, string $accept): array
     {
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; ++$hop) {
             if (null !== $error = self::refusal($url, $hosts)) {
-                return ['url' => $url, 'response' => null, 'headers' => [], 'error' => $error];
+                return ['url' => $url, 'response' => null, 'headers' => [], 'error' => $error, 'detail' => null];
             }
 
             try {
@@ -172,7 +174,7 @@ final readonly class ReadUrlTool
                 $status = $response->getStatusCode();
                 $headers = $response->getHeaders(false);
             } catch (ExceptionInterface $exception) {
-                return ['url' => $url, 'response' => null, 'headers' => [], 'error' => self::isBlocked($exception) ? 'blocked_address' : 'url_not_accessible'];
+                return ['url' => $url, 'response' => null, 'headers' => [], 'error' => self::isBlocked($exception) ? 'blocked_address' : 'url_not_accessible', 'detail' => self::detailOf($exception)];
             }
 
             if ($status >= 300 && $status < 400 && isset($headers['location'][0])) {
@@ -185,13 +187,13 @@ final readonly class ReadUrlTool
             if ($status >= 400 || $status < 200 || $status >= 300) {
                 $response->cancel();
 
-                return ['url' => $url, 'response' => null, 'headers' => [], 'error' => 'url_not_accessible'];
+                return ['url' => $url, 'response' => null, 'headers' => [], 'error' => 'url_not_accessible', 'detail' => 'HTTP '.$status];
             }
 
-            return ['url' => $url, 'response' => $response, 'headers' => $headers, 'error' => null];
+            return ['url' => $url, 'response' => $response, 'headers' => $headers, 'error' => null, 'detail' => null];
         }
 
-        return ['url' => $url, 'response' => null, 'headers' => [], 'error' => 'too_many_redirects'];
+        return ['url' => $url, 'response' => null, 'headers' => [], 'error' => 'too_many_redirects', 'detail' => null];
     }
 
     /**
@@ -223,6 +225,17 @@ final readonly class ReadUrlTool
     private static function bareHost(string $host): string
     {
         return preg_replace('/^www\./', '', strtolower(trim($host, '[]'))) ?? '';
+    }
+
+    /**
+     * What the network said, cut: a timeout, a refused connection or a name
+     * that does not resolve each read differently.
+     */
+    private static function detailOf(\Throwable $exception): ?string
+    {
+        $message = trim((string) preg_replace('/\s+/', ' ', $exception->getMessage()));
+
+        return '' === $message ? null : mb_substr($message, 0, self::MAX_DETAIL);
     }
 
     private static function isBlocked(\Throwable $exception): bool
