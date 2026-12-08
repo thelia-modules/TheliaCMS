@@ -292,12 +292,18 @@ final readonly class SectionFormBuilder
      * file sent for an image joins the media library here and the prop
      * takes its id; an address typed for it is kept as it is.
      *
+     * `$stored` is what the section holds before the save: a picture or a
+     * video id it already holds is kept as it is, tagged for the CMS or not
+     * (a content loader or an import may have put it there). Only an id that
+     * is new is checked against the library of the CMS.
+     *
      * @param array<string, mixed> $data
      * @param list<Prop>           $props
+     * @param array<string, mixed> $stored
      *
      * @return array<string, mixed>
      */
-    public function propsFrom(array $data, array $props): array
+    public function propsFrom(array $data, array $props, array $stored = []): array
     {
         $values = [];
 
@@ -305,13 +311,13 @@ final readonly class SectionFormBuilder
             $value = $data[$prop->name] ?? null;
 
             $values[$prop->name] = match ($prop->type) {
-                PropType::Image => $this->imageFrom($data, $prop),
-                PropType::Video => $this->videoFrom($data, $prop),
+                PropType::Image => $this->imageFrom($data, $prop, self::storedIds($stored[$prop->name] ?? null)),
+                PropType::Video => $this->videoFrom($data, $prop, self::storedIds($stored[$prop->name] ?? null)),
                 // An empty choice is "none", which the schema spells 0.
                 PropType::Reference => (int) ($value ?? 0),
                 PropType::Integer => (int) ($value ?? $prop->default ?? 0),
                 PropType::Boolean => (bool) $value,
-                PropType::Items => $this->itemsFrom($prop, \is_array($value) ? $value : []),
+                PropType::Items => $this->itemsFrom($prop, \is_array($value) ? $value : [], $stored[$prop->name] ?? null),
                 PropType::Json => $value ?? [],
                 default => (string) ($value ?? ''),
             };
@@ -324,12 +330,23 @@ final readonly class SectionFormBuilder
      * The rows of a list as the model writes them: rows of fields, or, for a
      * list of scalars, the value of the one field of each row.
      *
+     * The ids a row holds already are those of any stored row: a row may
+     * have moved, so its place is no proof.
+     *
      * @param array<mixed> $rows
      *
      * @return list<mixed>
      */
-    private function itemsFrom(Prop $prop, array $rows): array
+    private function itemsFrom(Prop $prop, array $rows, mixed $storedRows): array
     {
+        $stored = [];
+
+        foreach (\is_array($storedRows) ? $storedRows : [] as $storedRow) {
+            foreach (\is_array($storedRow) ? $storedRow : [] as $name => $value) {
+                $stored[$name] = [...(\is_array($stored[$name] ?? null) ? $stored[$name] : []), $value];
+            }
+        }
+
         $items = [];
 
         foreach ($rows as $row) {
@@ -337,7 +354,7 @@ final readonly class SectionFormBuilder
                 continue;
             }
 
-            $item = $this->propsFrom($row, $prop->items);
+            $item = $this->propsFrom($row, $prop->items, $stored);
             $items[] = $prop->scalarItems ? $item['value'] : $item;
         }
 
@@ -349,8 +366,9 @@ final readonly class SectionFormBuilder
      * is a step further from "keep what is there".
      *
      * @param array<string, mixed> $data
+     * @param list<int>            $stored the ids the section holds already for this prop
      */
-    private function imageFrom(array $data, Prop $prop): int|string
+    private function imageFrom(array $data, Prop $prop, array $stored): int|string
     {
         $file = $data[$prop->name.self::FILE_SUFFIX] ?? null;
 
@@ -370,20 +388,21 @@ final readonly class SectionFormBuilder
             return $address;
         }
 
-        // An id the screen sent is an image of the library of the CMS, or none: a video is no image.
+        // An id the section holds already stays; a new one the screen sent is an image of the library of the CMS, or none: a video is no image.
         $id = (int) ($data[$prop->name] ?? 0);
 
-        return $id > 0 && null !== $this->library->ownedImage($id, MediaKind::Image) ? $id : 0;
+        return $id > 0 && (\in_array($id, $stored, true) || null !== $this->library->ownedImage($id, MediaKind::Image)) ? $id : 0;
     }
 
     /**
      * A file wins over the choice: it is a step further from "keep what is
      * there". An id the screen sent is a video of the library of the CMS, or
-     * none: an image is no video.
+     * none: an image is no video. An id the section holds already stays.
      *
      * @param array<string, mixed> $data
+     * @param list<int>            $stored the ids the section holds already for this prop
      */
-    private function videoFrom(array $data, Prop $prop): int
+    private function videoFrom(array $data, Prop $prop, array $stored): int
     {
         $file = $data[$prop->name.self::FILE_SUFFIX] ?? null;
 
@@ -397,7 +416,17 @@ final readonly class SectionFormBuilder
 
         $id = (int) ($data[$prop->name] ?? 0);
 
-        return $id > 0 && null !== $this->library->ownedImage($id, MediaKind::Video) ? $id : 0;
+        return $id > 0 && (\in_array($id, $stored, true) || null !== $this->library->ownedImage($id, MediaKind::Video)) ? $id : 0;
+    }
+
+    /**
+     * @return list<int> the ids among what a stored prop holds (a list of rows holds several)
+     */
+    private static function storedIds(mixed $stored): array
+    {
+        $values = \is_array($stored) ? $stored : [$stored];
+
+        return array_values(array_map(intval(...), array_filter($values, static fn (mixed $value): bool => \is_int($value) || (\is_string($value) && ctype_digit($value)))));
     }
 
     private function mayUpload(): bool

@@ -87,7 +87,7 @@ final readonly class SectionUpdate
             // Normalised here, so that the ledger keeps what the draft keeps
             // (a h1 typed in a free text is a h2 in both).
             $document = $current->withSection($section
-                ->withProps($definition->normalizeProps($this->forms->propsFrom((array) $form->getData(), $definition->schema()->props)))
+                ->withProps($definition->normalizeProps($this->forms->propsFrom((array) $form->getData(), $definition->schema()->props, $section->props)))
                 ->withAppearance($appearance));
 
             $save($document);
