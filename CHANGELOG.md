@@ -7,6 +7,20 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [2.43.2] - 2026-12-08
+
+### Fixed
+
+- **A section saved by its manual form keeps the pictures it already holds.**
+  An image or a video that was not tagged for the CMS (loaded by an import or
+  another tool) was set to empty on every save, though nothing had changed.
+  An id the section already holds is kept; only a new id is checked against
+  the library of the CMS.
+- **The history of a brief says why a web page could not be read.** It now
+  shows the HTTP status or the message of the network error after the label
+  ("not read (The page could not be reached: HTTP 403)"), and the failure is
+  written to the log as a warning.
+
 ## [2.43.1] - 2026-12-04
 
 ### Fixed
