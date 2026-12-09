@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Twig;
 
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -28,7 +29,7 @@ final class BackOfficeAssetTest extends AdminScreenTestCase
     {
         $this->screen('/admin/cms/media');
         $served = rtrim(THELIA_WEB_DIR, '/').'/assets/backOffice/default-twig/TheliaCMS/'.self::SCRIPT;
-        $source = \dirname(__DIR__, 3).'/templates/backOffice/default-twig/'.self::SCRIPT;
+        $source = BundleFiles::path('templates/backOffice/default-twig/'.self::SCRIPT);
         self::assertFileExists($served, 'The first page publishes the script.');
 
         // The copy an update left behind: the script of the version before.

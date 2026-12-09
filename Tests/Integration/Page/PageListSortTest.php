@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListRow;
+use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsPage;
@@ -22,10 +26,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageTypeDefinition;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageFilters;
-use TheliaCMS\Page\Admin\PageListRow;
-use TheliaCMS\Page\Admin\PageSort;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -249,7 +249,7 @@ final class PageListSortTest extends AdminScreenTestCase
     private function filtersOf(string $url): array
     {
         parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
-        unset($query['edit_language_id']);
+        unset($query['edit_language_id'], $query['edit_locale']);
 
         return $query;
     }

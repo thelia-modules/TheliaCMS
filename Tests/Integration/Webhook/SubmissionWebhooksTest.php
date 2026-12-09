@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Webhook;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\Answer;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\FormCatalog;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\SubmissionStore;
+use OpenStudio\CmsBundle\Form\ValidatedSubmission;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Thelia\Domain\Webhook\WebhookStatus;
 use Thelia\Model\WebhookSubscription;
 use Thelia\Model\WebhookSubscriptionQuery;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\Answer;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Form\FormCatalog;
-use TheliaCMS\Form\SubmissionStore;
-use TheliaCMS\Form\ValidatedSubmission;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -37,6 +37,8 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  */
 final class SubmissionWebhooksTest extends CmsIntegrationTestCase
 {
+    use \TheliaCMS\Tests\Integration\Form\ReadsStoredForms;
+
     private const string CODE = 'contact-webhook';
 
     /** @var list<array{type: string, data: array<string, mixed>}> */
@@ -63,7 +65,7 @@ final class SubmissionWebhooksTest extends CmsIntegrationTestCase
 
         $this->keep($form, consent: true);
 
-        $kept = CmsFormSubmissionQuery::create()->findOneByFormId($form->getId());
+        $kept = CmsFormSubmissionQuery::create()->findOneByFormId($form->id);
         self::assertNotNull($kept);
         self::assertCount(1, $this->received);
         self::assertSame('cms_form.submitted', $this->received[0]['type']);
@@ -98,7 +100,7 @@ final class SubmissionWebhooksTest extends CmsIntegrationTestCase
 
         $this->keep($form, consent: true);
 
-        $kept = CmsFormSubmissionQuery::create()->findOneByFormId($form->getId());
+        $kept = CmsFormSubmissionQuery::create()->findOneByFormId($form->id);
         self::assertNotNull($kept);
         self::assertSame([['type' => 'cms_form.submitted', 'data' => ['id' => $kept->getId()]]], $this->received);
     }
@@ -113,7 +115,7 @@ final class SubmissionWebhooksTest extends CmsIntegrationTestCase
         self::assertSame([], $this->received);
     }
 
-    private function keep(CmsForm $form, bool $consent): void
+    private function keep(StoredForm $form, bool $consent): void
     {
         $answers = [
             new Answer('email', FieldType::Email, 'Email', 'jeanne@example.com'),
@@ -130,12 +132,10 @@ final class SubmissionWebhooksTest extends CmsIntegrationTestCase
         );
     }
 
-    private function createForm(bool $keepsAnswers): CmsForm
+    private function createForm(bool $keepsAnswers): StoredForm
     {
         $writer = $this->getService(CmsFormWriter::class);
-        $form = new CmsForm();
-
-        $writer->save($form, $this->locale(), new FormSettings(
+        $id = $writer->save(null, $this->locale(), new FormSettings(
             code: self::CODE,
             active: true,
             recipients: '',
@@ -152,6 +152,7 @@ final class SubmissionWebhooksTest extends CmsIntegrationTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
 
         $writer->saveField($form, null, $this->locale(), new FieldData(FieldType::Email, 'email', 'Email', true, '', '', '', 0));
         $writer->saveField($form, null, $this->locale(), new FieldData(FieldType::Textarea, 'message', 'Message', true, '', '', '', 4));

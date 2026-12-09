@@ -13,17 +13,16 @@ declare(strict_types=1);
  */
 
 // The rules of the Thelia core (.php-cs-fixer.dist.php of thelia/thelia), so
-// the module reads like the code it extends. Run from the module directory:
+// the module reads like the code it extends. This file is the module alone
+// (the bundle has its own at the root of the repository, the same rules), run
+// from this folder with the tools of the Thelia install the module is mounted in:
 //
-//     php-cs-fixer fix --dry-run --diff
+//     composer cs
 $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__)
     ->exclude([
         'Model/Base',
         'Model/Map',
-        'assets',
-        'docs',
-        'skills',
         'templates',
     ])
     ->name('*.php')

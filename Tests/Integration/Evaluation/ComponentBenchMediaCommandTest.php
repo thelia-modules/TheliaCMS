@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\ComponentBenchMediaCommand;
+use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Evaluation\ComponentBench\ComponentBenchMediaCommand;
-use TheliaCMS\Generation\Component\SampleMedia;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -61,7 +61,7 @@ final class ComponentBenchMediaCommandTest extends CmsIntegrationTestCase
     {
         // Files the library stored outside the transaction.
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $this->stored[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->stored[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->stored as $file) {
@@ -70,7 +70,10 @@ final class ComponentBenchMediaCommandTest extends CmsIntegrationTestCase
             }
         }
 
-        (new Filesystem())->remove($this->directory);
+        // A test skipped in setUp() drew no directory.
+        if (isset($this->directory)) {
+            (new Filesystem())->remove($this->directory);
+        }
 
         parent::tearDown();
     }
@@ -86,20 +89,19 @@ final class ComponentBenchMediaCommandTest extends CmsIntegrationTestCase
         $byTitle = [];
 
         foreach ($images as $image) {
-            $image->setLocale($this->getService(CmsMediaLibrary::class)->locale());
-            $byTitle[(string) $image->getTitle()] = $image;
+            $byTitle[(string) $image->textsIn($this->getService(CmsMediaLibrary::class)->locale())->title] = $image;
         }
 
         ksort($byTitle);
         self::assertSame(['Atelier', 'Logo Nord'], array_keys($byTitle));
-        self::assertSame('Établi d\'atelier avec des outils', $byTitle['Atelier']->getAlt());
-        self::assertSame('Logo de la marque Nord', $byTitle['Logo Nord']->getAlt());
-        self::assertSame([160, 90], [$byTitle['Atelier']->getWidth(), $byTitle['Atelier']->getHeight()], 'Measured by the library.');
+        self::assertSame('Établi d\'atelier avec des outils', $byTitle['Atelier']->textsIn($this->getService(CmsMediaLibrary::class)->locale())->alt);
+        self::assertSame('Logo de la marque Nord', $byTitle['Logo Nord']->textsIn($this->getService(CmsMediaLibrary::class)->locale())->alt);
+        self::assertSame([160, 90], [$byTitle['Atelier']->width, $byTitle['Atelier']->height], 'Measured by the library.');
         self::assertFalse($byTitle['Atelier']->isVideo());
-        self::assertFileExists(TheliaLibrary::getImageDirectory().$byTitle['Atelier']->getFileName(), 'Stored where the library serves it from.');
+        self::assertFileExists(TheliaLibrary::getImageDirectory().$byTitle['Atelier']->fileName, 'Stored where the library serves it from.');
         self::assertFileExists($this->directory.'/workshop-landscape.png', 'The folder of the bench keeps its files.');
-        self::assertStringContainsString(\sprintf('workshop-landscape.png: imported (id %d)', $byTitle['Atelier']->getId()), $output);
-        self::assertStringContainsString(\sprintf('logo-north.png: imported (id %d)', $byTitle['Logo Nord']->getId()), $output);
+        self::assertStringContainsString(\sprintf('workshop-landscape.png: imported (id %d)', $byTitle['Atelier']->id), $output);
+        self::assertStringContainsString(\sprintf('logo-north.png: imported (id %d)', $byTitle['Logo Nord']->id), $output);
         self::assertStringContainsString('2 imported, 0 already in the library.', $output);
     }
 
@@ -193,7 +195,7 @@ final class ComponentBenchMediaCommandTest extends CmsIntegrationTestCase
      */
     private function ids(): array
     {
-        return array_map(static fn (LibraryImage $image): int => (int) $image->getId(), $this->getService(CmsMediaLibrary::class)->images());
+        return array_map(static fn (MediaRecord $image): int => $image->id, $this->getService(CmsMediaLibrary::class)->images());
     }
 
     /**

@@ -1,0 +1,32 @@
+<title>Header zone - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-header-zone" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Header zone    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to pages
+            </a>
+            </div>
+</div>
+
+    <div class="card">
+        <div class="card-body">
+            <p>The header zone is a block of content drawn under the header of every page of the site, the shop included. It is written like a page, and published in each language apart.</p>
+            <p>Nothing is drawn until it is published.</p>
+                            <form method="post" action="/admin/cms/zones/header?edit_language_id=2" data-testid="cms-header-zone-create">
+                    <input type="hidden" name="_token" value="TOKEN">
+                    <button type="submit" class="btn btn-primary">Create the header zone</button>
+                </form>
+                    </div>
+    </div>
+                        
+                    </main>

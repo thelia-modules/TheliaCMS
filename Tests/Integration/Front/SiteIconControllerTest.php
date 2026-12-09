@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Front;
 
+use OpenStudio\CmsBundle\Front\SiteIconController;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Front\SiteIconController;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

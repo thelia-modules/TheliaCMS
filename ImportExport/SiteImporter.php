@@ -14,23 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\Step\MediaStep;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
+use OpenStudio\CmsBundle\Partial\Definition\FormPartial;
+use OpenStudio\CmsBundle\Partial\PartialCache;
 use Propel\Runtime\Propel;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\ImportExport\Step\CatalogueContentsStep;
 use TheliaCMS\ImportExport\Step\ComponentsStep;
 use TheliaCMS\ImportExport\Step\FormsStep;
-use TheliaCMS\ImportExport\Step\MediaStep;
 use TheliaCMS\ImportExport\Step\MenusStep;
 use TheliaCMS\ImportExport\Step\PagesStep;
 use TheliaCMS\ImportExport\Step\PageTypesStep;
 use TheliaCMS\ImportExport\Step\SettingsStep;
-use TheliaCMS\Menu\MenuCache;
-use TheliaCMS\Page\PageInvalidator;
-use TheliaCMS\Partial\Definition\FormPartial;
-use TheliaCMS\Partial\PartialCache;
 
 /**
  * Applies an export file to this site.

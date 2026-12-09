@@ -14,22 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-/**
- * The image of a page, as a theme reads it: the address of the stored file and
- * what to write in its `alt` attribute.
- *
- * `alt` is an empty string for an image marked decorative, and null for one
- * nobody has described yet: a theme can tell the two apart, and an empty
- * attribute is only right for the first.
- */
-final readonly class PageImage
-{
-    public function __construct(
-        public int $id,
-        public string $url,
-        public ?string $alt,
-        public ?int $width,
-        public ?int $height,
-    ) {
-    }
-}
+// Deprecated alias kept until 4.0 (see TheliaCMS\Compat\Legacy2x). Read by the autoloader only when something names the old class,
+// and excluded from the services of the module (TheliaCMS::configureServices()): it must declare no class or interface.
+trigger_deprecation('thelia/cms-module', '3.0', 'The class "%s" is deprecated, use "%s" instead. The alias is removed in 4.0.', 'TheliaCMS\Page\PageImage', 'OpenStudio\CmsBundle\Page\PageImage');
+
+class_alias('OpenStudio\CmsBundle\Page\PageImage', 'TheliaCMS\Page\PageImage');

@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Notice;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Tools\TokenProvider;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Closes the native content notice of the Pages screen, for the whole shop.
@@ -42,7 +42,7 @@ final readonly class NativeContentNoticeController
     #[Route('/admin/cms/pages/native-content-notice/dismiss', name: 'admin.cms.pages.native_content_notice.dismiss', methods: ['POST'])]
     public function dismiss(Request $request): Response
     {
-        if (!$this->support->isGranted(CmsResources::PAGE, AccessManager::UPDATE)) {
+        if (!$this->support->isGranted(CmsResources::PAGE, AccessLevel::Update)) {
             throw new AccessDeniedHttpException();
         }
 

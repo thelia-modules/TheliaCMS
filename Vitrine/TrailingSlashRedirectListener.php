@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Vitrine;
 
+use OpenStudio\CmsBundle\Vitrine\ReservedPaths;
+use OpenStudio\CmsBundle\Vitrine\RewrittenAddressReachability;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

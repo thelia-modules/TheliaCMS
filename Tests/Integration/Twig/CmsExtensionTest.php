@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Twig;
 
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteMode;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
-use TheliaCMS\Twig\CmsExtension;
 use Twig\Environment;
 use Twig\TwigFunction;
 

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Settings;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;

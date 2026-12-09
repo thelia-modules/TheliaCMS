@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The components the site made travel with its export, before the pages made
@@ -44,7 +44,7 @@ final class SiteComponentImportTest extends CmsIntegrationTestCase
         $prototype = PriceTable::component();
         $repository->save((new SiteComponentValidator())->validate(new SiteComponent('Prototyped', $prototype->label, $prototype->description, $prototype->props, $prototype->sample, $prototype->template)), SiteComponentRepository::STATUS_DRAFT);
         $page = $this->createPage('Nos tarifs', published: false);
-        $this->writer()->saveContent($page, $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $export = $this->getService(SiteExporter::class)->export();
 
@@ -82,6 +82,21 @@ final class SiteComponentImportTest extends CmsIntegrationTestCase
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($json), new ImportOptions());
 
         self::assertSame($mark, $repository->find('PriceTable')?->provenance);
+    }
+
+    public function testAMarkOfAComponentThatIsNotOneTheCoreWroteIsLeftOut(): void
+    {
+        $repository = $this->getService(SiteComponentRepository::class);
+        $repository->save((new SiteComponentValidator())->validate(PriceTable::component()), SiteComponentRepository::STATUS_READY);
+
+        $json = json_decode(json_encode($this->getService(SiteExporter::class)->export(), \JSON_THROW_ON_ERROR), true);
+        $json['components'][0]['provenance'] = '{"ai_generated":true,"usage":"x","model":"<script>alert(1)</script>"}';
+        CmsComponentQuery::create()->filterByCode('PriceTable')->delete();
+        $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($json), new ImportOptions());
+
+        $component = $repository->find('PriceTable');
+        self::assertNotNull($component);
+        self::assertNull($component->provenance, 'A mark missing a field of the core is not one.');
     }
 
     /**

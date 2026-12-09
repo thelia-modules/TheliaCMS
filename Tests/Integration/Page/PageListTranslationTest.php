@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -37,11 +37,11 @@ final class PageListTranslationTest extends AdminScreenTestCase
         $label = $this->row($page->getId(), $other)->filter(\sprintf('[data-testid="cms-page-untranslated-%d"]', $page->getId()));
         self::assertSame(1, $label->count(), 'The name on the row comes from another language, and the row says so.');
         self::assertSame('Settings to translate', trim($label->text()), 'It names what is missing: the settings, where the title is written.');
-        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_language_id=%d', $page->getId(), $other->getId()), (string) $label->attr('href'), 'It leads to the settings of the page, in the language of the list.');
+        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_locale=%s', $page->getId(), $other->getLocale()), (string) $label->attr('href'), 'It leads to the settings of the page, in the language of the list.');
 
         self::assertSame(0, $this->untranslatedLabels($page->getId(), Lang::getDefaultLanguage()), 'In its own language the page is not to be translated.');
 
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $other->getLocale(), new PageDraft(title: 'Our services'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $other->getLocale(), new PageDraft(title: 'Our services'));
 
         self::assertSame(0, $this->untranslatedLabels($page->getId(), $other), 'Named in that language, it is no longer to be translated.');
     }

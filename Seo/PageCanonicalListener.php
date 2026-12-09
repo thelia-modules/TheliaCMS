@@ -18,46 +18,38 @@ use SEOne\Event\SEOneUrlEvent;
 use SEOne\Event\SEOneUrlEvents;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\TheliaCMS;
 
 /**
- * Serves the canonical address an editor typed in the SEO tab of a page.
+ * Hands SEOne the canonical address of a CMS page, where the module has something to say: the page shown
+ * on an address that does not exist (it names the page served, not the address asked for) and the address
+ * an editor typed in the SEO tab, when SEOne accepts it. On any other page SEOne builds its own, from the
+ * path of the request, as it always did: its base address may carry a subfolder, which is not ours to change.
  *
- * SEOne builds the canonical from the path of the request unless a listener
- * answers first; its own override is stored in its tables, which the page form
- * does not write. The view listener puts the address of the page on the request
- * before rendering it, and this listener hands it on.
- *
- * Below StandInPageCanonicalListener: a page shown on an address that does not
- * exist names the page served, whatever that page asks for. Above the SEOne
- * listener, which leaves an URL already set alone.
+ * Runs above the SEOne listener, which leaves an address already set alone.
  */
 final readonly class PageCanonicalListener
 {
     public function __construct(
         private RequestStack $requestStack,
+        private RequestPageHead $heads,
     ) {
     }
 
-    #[AsEventListener(event: SEOneUrlEvents::GENERATE_CANONICAL, priority: 160)]
+    #[AsEventListener(event: SEOneUrlEvents::GENERATE_CANONICAL, priority: 192)]
     public function onGenerateCanonical(SEOneUrlEvent $event): void
     {
+        // The first listener to answer wins, and this one is no exception: it runs early rather than loudly.
         if (null !== $event->getUrl()) {
             return;
         }
 
-        $canonical = $this->requestStack->getMainRequest()?->attributes->get(TheliaCMS::PAGE_CANONICAL_ATTRIBUTE);
+        $request = $this->requestStack->getMainRequest();
+        $head = null === $request ? null : $this->heads->of($request);
 
-        if (!\is_string($canonical) || '' === $canonical) {
+        if (null === $head || $head->canonicalIsDefault || '' === $head->canonical) {
             return;
         }
 
-        // SEOne refuses what is neither an URL nor a path: an address an import
-        // left malformed falls back to the address of the page.
-        try {
-            $event->setUrl($canonical);
-        } catch (\InvalidArgumentException) {
-            return;
-        }
+        $event->setUrl($head->canonical);
     }
 }

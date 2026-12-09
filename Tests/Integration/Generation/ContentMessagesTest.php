@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Install\LegalPageTemplates;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Content;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Install\LegalPageTemplates;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -78,7 +78,7 @@ final class ContentMessagesTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Mentions', published: false);
         $sample = LegalPageTemplates::PAGES['legal-notice'][$this->locale()] ?? LegalPageTemplates::PAGES['legal-notice']['en_US'];
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText(LegalPageTemplates::html($sample)));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), Document::richText(LegalPageTemplates::html($sample)));
 
         self::assertStringContainsString(
             'Cette page contient encore le texte d’exemple avec lequel elle a été créée : rédigez le vôtre avant de la publier.',
@@ -100,7 +100,7 @@ final class ContentMessagesTest extends AdminScreenTestCase
     public function testABrokenHeadingStructureIsRefusedInFrenchWithTheWordsOfEachFamily(): void
     {
         $page = $this->createPage('Titres', published: false);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText('<h2>Un</h2><h4>Saut</h4>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Un</h2><h4>Saut</h4>'));
         $content = $this->content();
         $this->getService(ContentWriter::class)->saveContent($this->itemTarget(CatalogueItemType::Content, (int) $content->getId(), $this->locale()), Document::richText('<h2>Un</h2><h4>Saut</h4>'));
 

@@ -14,13 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Sitemap;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Sitemap\SitemapCache;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -125,9 +126,9 @@ final class SitemapThemeHookTest extends CmsIntegrationTestCase
         }
 
         $page = $this->createPage('Page en deux langues');
-        $this->writer()->saveDraft($page, $other, new PageDraft(title: 'Page in two languages'));
-        $this->writer()->saveContent($page, $other, Document::richText('<h1>Page in two languages</h1>'));
-        $this->writer()->publish($page, $other);
+        SavedDraft::of($this->writer(), $page, $other, new PageDraft(title: 'Page in two languages'));
+        $this->writer()->saveContent((int) $page->getId(), $other, Document::richText('<h1>Page in two languages</h1>'));
+        $this->writer()->publish((int) $page->getId(), $other);
 
         self::assertStringContainsString('hreflang="'.str_replace('_', '-', $other).'"', $this->render(), 'while the language is active, it is an alternate');
 

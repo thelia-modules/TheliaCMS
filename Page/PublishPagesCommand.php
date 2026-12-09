@@ -14,25 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
+use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
+use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\AccessibilityException;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
-use TheliaCMS\Page\Admin\HeadingStructureException;
-use TheliaCMS\Page\Admin\MissingPageFieldsException;
-use TheliaCMS\Page\Admin\ModelPagePublicationException;
-use TheliaCMS\Page\Admin\PlaceholderPageContentException;
 
 /**
  * Puts drafts online from the command line.
@@ -59,6 +57,8 @@ final class PublishPagesCommand extends Command
     public function __construct(
         private readonly CmsPageWriter $writer,
         private readonly ConsoleRequest $request,
+        private readonly PageContentRows $contents,
+        private readonly PageRows $rows,
     ) {
         parent::__construct();
     }
@@ -103,37 +103,37 @@ final class PublishPagesCommand extends Command
         $warnings = [];
         $failed = [];
 
-        foreach ($pages as $page) {
-            foreach ($this->localesOf($page, $locales) as $locale) {
+        foreach ($pages as $pageId) {
+            foreach ($this->localesOf($pageId, $locales) as $locale) {
                 try {
                     // A dry run runs the refusals and not the writes, so the
                     // count it announces is the count a real run reaches.
-                    $pageWarnings = $this->request->around(fn () => $dryRun ? $this->writer->assertPublishable($page, $locale) : $this->writer->publish($page, $locale), \is_string($url) ? $url : null);
+                    $pageWarnings = $this->request->around(fn () => $dryRun ? $this->writer->assertPublishable($pageId, $locale) : $this->writer->publish($pageId, $locale), \is_string($url) ? $url : null);
                     ++$published;
 
                     if ([] !== $pageWarnings) {
-                        $warnings[] = \sprintf('#%d %s: %s', $page->getId(), $locale, implode(' ', $pageWarnings));
+                        $warnings[] = \sprintf('#%d %s: %s', $pageId, $locale, implode(' ', $pageWarnings));
                     }
 
                     if ($dryRun) {
-                        $io->writeln(\sprintf('  #%d %s', $page->getId(), $locale));
+                        $io->writeln(\sprintf('  #%d %s', $pageId, $locale));
                     }
                 } catch (EmptyPageContentException) {
-                    $refused[] = \sprintf('#%d %s: nothing to show', $page->getId(), $locale);
+                    $refused[] = \sprintf('#%d %s: nothing to show', $pageId, $locale);
                 } catch (PlaceholderPageContentException) {
-                    $refused[] = \sprintf('#%d %s: still the sample text it was created with', $page->getId(), $locale);
+                    $refused[] = \sprintf('#%d %s: still the sample text it was created with', $pageId, $locale);
                 } catch (HeadingStructureException $exception) {
-                    $refused[] = \sprintf('#%d %s: %s', $page->getId(), $locale, implode(' ', $exception->problems));
+                    $refused[] = \sprintf('#%d %s: %s', $pageId, $locale, implode(' ', $exception->problems));
                 } catch (AccessibilityException $exception) {
-                    $refused[] = \sprintf('#%d %s: %s', $page->getId(), $locale, implode(' ', $exception->problems));
+                    $refused[] = \sprintf('#%d %s: %s', $pageId, $locale, implode(' ', $exception->problems));
                 } catch (ModelPagePublicationException) {
-                    $refused[] = \sprintf('#%d %s: the model of its type, never published', $page->getId(), $locale);
+                    $refused[] = \sprintf('#%d %s: the model of its type, never published', $pageId, $locale);
                 } catch (MissingPageFieldsException $exception) {
-                    $refused[] = \sprintf('#%d %s: required fields left empty (%s)', $page->getId(), $locale, implode(', ', $exception->labels));
+                    $refused[] = \sprintf('#%d %s: required fields left empty (%s)', $pageId, $locale, implode(', ', $exception->labels));
                 } catch (InvalidDocumentException $exception) {
-                    $refused[] = \sprintf('#%d %s: the draft is not a valid document (%s)', $page->getId(), $locale, $exception->getMessage());
+                    $refused[] = \sprintf('#%d %s: the draft is not a valid document (%s)', $pageId, $locale, $exception->getMessage());
                 } catch (\Throwable $throwable) {
-                    $failed[] = \sprintf('#%d %s: %s', $page->getId(), $locale, $throwable->getMessage());
+                    $failed[] = \sprintf('#%d %s: %s', $pageId, $locale, $throwable->getMessage());
                 }
             }
         }
@@ -158,21 +158,13 @@ final class PublishPagesCommand extends Command
     /**
      * @param list<string> $pageIds
      *
-     * @return list<CmsPage>
+     * @return list<int>
      */
     private function pages(array $pageIds): array
     {
-        $query = CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->orderById();
-
-        if ([] !== $pageIds) {
-            $query->filterById(array_map('intval', $pageIds), Criteria::IN);
-        } else {
-            // Every page means every page of the site: the models of the
-            // types are demos, refused one by one otherwise.
-            $query->filterByModel(0);
-        }
-
-        return array_values(iterator_to_array($query->find(), false));
+        // Every page means every page of the site: the models of the
+        // types are demos, refused one by one otherwise.
+        return [] !== $pageIds ? $this->rows->idsOutOfTheBin(array_map('intval', $pageIds)) : $this->rows->idsOutOfTheBin(model: 0);
     }
 
     /**
@@ -183,16 +175,8 @@ final class PublishPagesCommand extends Command
      *
      * @return list<string>
      */
-    private function localesOf(CmsPage $page, array $wanted): array
+    private function localesOf(int $pageId, array $wanted): array
     {
-        $query = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByDraftDocument(null, Criteria::ISNOTNULL);
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
-        return array_values(array_map('strval', $query->select(['Locale'])->find()->toArray()));
+        return $this->contents->localesWithDraft($pageId, $wanted);
     }
 }

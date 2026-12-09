@@ -14,17 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentVersions;
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentVersions;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -192,6 +193,11 @@ final class ConcurrentEditScreenTest extends AdminScreenTestCase
         self::assertStringContainsString('kept among the previous drafts', (string) $this->client->getInternalResponse()->getContent());
         self::assertStringContainsString('Version de Marie', (string) $this->content($page)->getDraftHtml(), 'The answer replaced a draft nobody asked it to.');
         self::assertSame($kept + 1, $this->keptDrafts($page), 'The answer of the model is lost.');
+        self::assertSame(
+            ProvenanceMark::encode(FakeAiGateway::provenance()->toArray()),
+            $this->getPropelConnection()->query(\sprintf("SELECT provenance FROM cms_page_revision WHERE page_id = %d AND label = 'draft' ORDER BY id DESC LIMIT 1", $page->getId()))->fetchColumn(),
+            'The answer kept aside keeps its mark.',
+        );
     }
 
     private function contentUrl(CmsPage $page): string
@@ -231,7 +237,7 @@ final class ConcurrentEditScreenTest extends AdminScreenTestCase
     private function savedBy(CmsPage $page, \Thelia\Model\Admin $editor, string $html): void
     {
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), Document::richText($html));
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText($html));
         $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page_content SET draft_updated_by = %d WHERE page_id = %d AND locale = '%s'", $editor->getId(), $page->getId(), $this->locale()));
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page SET updated_by = %d WHERE id = %d', $editor->getId(), $page->getId()));
         // A screen reads both rows afresh; this process keeps them in memory.

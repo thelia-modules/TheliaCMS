@@ -1,0 +1,183 @@
+<title>Réglages du site - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-settings" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#settings" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Aide sur cet écran
+    </a>
+</p>
+
+                            
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Réglages du site    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings/page-types" data-testid="cms-settings-page-types">
+                <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>Gabarits
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/zones/header?edit_language_id=2" data-testid="cms-settings-header-zone">
+                <i class="bi bi-layout-text-window-reverse me-1" aria-hidden="true"></i>Zone d’en-tête
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour aux pages
+            </a>
+            </div>
+</div>
+
+    <form name="cms_settings" method="post">
+        <input type="hidden" name="_token" value="TOKEN">
+        
+
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">Ce site</div>
+                    <div class="card-body">
+                        <div class="mb-3"><legend class="col-form-label required">
+            <span class="bo-form-label__text">Ce qu’est ce site</span><span class="bo-form-label__required" aria-hidden="true">*</span></legend><div id="cms_settings_siteMode"><div class="form-check"><input type="radio" id="cms_settings_siteMode_0" name="cms_settings[siteMode]" required="required" class="form-check-input" value="commerce" checked="checked" />
+        <label class="form-check-label required" for="cms_settings_siteMode_0">Une boutique avec des pages de contenu</label></div><div class="form-check"><input type="radio" id="cms_settings_siteMode_1" name="cms_settings[siteMode]" required="required" class="form-check-input" value="vitrine" />
+        <label class="form-check-label required" for="cms_settings_siteMode_1">Un site vitrine</label></div></div></div>
+
+                        <ul class="text-muted small ps-3 mb-2">
+                            <li>Un site vitrine répond 404 sur le panier et le tunnel de commande.</li>
+                            <li>Un site vitrine n’affiche ni prix, ni panier, ni devise : le réglage price_display_mode de Thelia passe à « sur demande ».</li>
+                            <li>CMS passe en premier dans ce menu, avant la boutique.</li>
+                            <li>Rien d’autre ne change, et revenir en arrière annule tout, prix compris.</li>
+                        </ul>
+
+                                            </div>
+                </div>
+            </div>
+
+                        <div class="col-lg-6 d-flex flex-column gap-3">
+                <div class="card">
+                    <div class="card-header">Adresse introuvable</div>
+                    <div class="card-body">
+                        <div class="mb-3"><label for="cms_settings_notFoundPageId" class="form-label">
+            <span class="bo-form-label__text">Page affichée quand une adresse n’existe pas</span> <small class="bo-form-label__optional text-body-secondary">(facultatif)</small><small class="bo-form-label__help text-body-secondary">Laissez vide pour la page 404 du thème. La page doit être publiée dans la langue du visiteur ; sinon le thème reprend la main.</small></label><input type="number" id="cms_settings_notFoundPageId" name="cms_settings[notFoundPageId]" min="1" data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Cache partagé</div>
+                    <div class="card-body">
+                        <div class="mb-3"><label for="cms_settings_httpCacheTtl" class="form-label">
+            <span class="bo-form-label__text">Secondes de conservation d’une page par un cache partagé</span> <small class="bo-form-label__optional text-body-secondary">(facultatif)</small><small class="bo-form-label__help text-body-secondary">Ne s’applique qu’à un visiteur sans session, et seulement si un proxy ou un CDN est placé devant le site. Indiquez 0 s’il n’y en a pas. Plus court quand une page doit être mise en ligne ou retirée plus tôt ; rien n’est gardé pendant la fermeture du site.</small></label><input type="number" id="cms_settings_httpCacheTtl" name="cms_settings[httpCacheTtl]" min="0" max="86400" class="form-control" value="0" /></div>
+
+                        <p class="text-muted small mb-0">
+                            Les pages sont étiquetées : publier une page la retire du cache, sans vider tout le site.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Corbeille</div>
+                    <div class="card-body">
+                        <div class="mb-3"><label for="cms_settings_trashRetentionDays" class="form-label">
+            <span class="bo-form-label__text">Jours passés à la corbeille avant suppression</span> <small class="bo-form-label__optional text-body-secondary">(facultatif)</small><small class="bo-form-label__help text-body-secondary">Passé ce délai, la page et tout son contenu sont supprimés définitivement. Indiquez 0 pour ne vider la corbeille qu&#039;à la main.</small></label><input type="number" id="cms_settings_trashRetentionDays" name="cms_settings[trashRetentionDays]" min="0" max="3650" class="form-control" value="30" /></div>
+
+                        <p class="text-muted small mb-0">
+                            Le nettoyage a lieu avec la maintenance planifiée du site, et la corbeille indique l&#039;échéance de chaque page.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">Maintenance</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <div class="form-check mb-3"><input type="checkbox" id="cms_settings_maintenanceActive" name="cms_settings[maintenanceActive]" class="form-check-input" value="1"><label for="cms_settings_maintenanceActive" class="form-check-label">Fermer le site pour maintenance</label></div>
+                                <div class="mb-3"><label for="cms_settings_maintenancePageId" class="form-label">
+            <span class="bo-form-label__text">Page affichée pendant la maintenance</span> <small class="bo-form-label__optional text-body-secondary">(facultatif)</small><small class="bo-form-label__help text-body-secondary">Laissez vide pour un message simple, fourni par le module.</small></label><input type="number" id="cms_settings_maintenancePageId" name="cms_settings[maintenancePageId]" min="1" data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="mb-3"><label for="cms_settings_maintenanceAllowlist" class="form-label">
+            <span class="bo-form-label__text">Adresses qui continuent de voir le site</span> <small class="bo-form-label__optional text-body-secondary">(facultatif)</small><small class="bo-form-label__help text-body-secondary">Une adresse IP ou une plage par ligne. La vôtre est indiquée en dessous.</small></label><textarea id="cms_settings_maintenanceAllowlist" name="cms_settings[maintenanceAllowlist]" rows="4" placeholder="203.0.113.42
+2001:db8::/32" class="form-control"></textarea></div>
+                                                                    <p class="text-muted small">
+                                        Vous vous connectez depuis 127.0.0.1.
+                                    </p>
+                                                            </div>
+                        </div>
+
+                        <p class="text-muted small mb-0">
+                            Pendant la fermeture, les visiteurs reçoivent une réponse 503 leur demandant de revenir dans 60 minutes, et le back-office reste accessible.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">En-têtes de sécurité</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <div class="mb-3"><label class="form-label required" for="cms_settings_cspMode">
+            <span class="bo-form-label__text">Content-Security-Policy des pages</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Dit d’où les pages du CMS peuvent charger images et polices, et que seul ce site peut les afficher dans un cadre ; les scripts ne sont pas concernés. Commencez par « Signaler seulement » : ce que la politique bloquerait est écrit dans le journal de la boutique. Passez à « Appliquer » quand le journal reste muet pendant une semaine de visites réelles. Les pages de la boutique (panier, paiement, compte) ne la reçoivent jamais.</small></label><select id="cms_settings_cspMode" name="cms_settings[cspMode]" class="form-select"><option value="off" selected="selected">Désactivé</option><option value="report-only">Signaler seulement : rien n’est bloqué, ce qui le serait est signalé</option><option value="enforce">Appliquer : le navigateur bloque ce que la politique n’autorise pas</option></select></div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="mb-3"><label for="cms_settings_cspHosts" class="form-label">
+            <span class="bo-form-label__text">Hôtes d’où peuvent venir images et polices</span> <small class="bo-form-label__optional text-body-secondary">(facultatif)</small><small class="bo-form-label__help text-body-secondary">Un par ligne, en plus de ce site et des images écrites dans une page. Un script qui charge un pixel, un widget ou une police depuis un autre hôte a besoin de cet hôte ici, sinon la politique appliquée le bloque.</small></label><textarea id="cms_settings_cspHosts" name="cms_settings[cspHosts]" rows="4" spellcheck="false" class="font-monospace form-control" placeholder="https://fonts.gstatic.com
+https://*.example-pixel.com">https://fonts.gstatic.com</textarea></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card" data-testid="cms-settings-generator">
+                    <div class="card-header">Générateur</div>
+                    <div class="card-body">
+                                                <div class="row g-3">
+                            <div class="col-lg-6">
+                                <div class="mb-3"><label for="cms_settings_generatorMaxTokens" class="form-label required">
+            <span class="bo-form-label__text">Longueur maximale de la réponse, en jetons</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Une réponse coupée à cette longueur perd la fin de la page. Une page longue demande environ quatre jetons par mot.</small></label><input type="number" id="cms_settings_generatorMaxTokens" name="cms_settings[generatorMaxTokens]" required="required" min="1024" class="form-control" value="48000" /></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-1 form-check mb-3"><input type="checkbox" id="cms_settings_generatorWebFetch" name="cms_settings[generatorWebFetch]" class="form-check-input" value="1"><label for="cms_settings_generatorWebFetch" class="form-check-label">Lire les pages web citées dans le brief</label></div>
+                                                                <p class="text-muted small" data-testid="cms-settings-web-fetch-help">Désactivé par défaut. Activé, le modèle peut lire les pages publiques dont le brief donne l’adresse : ce serveur les récupère (les adresses privées et internes sont refusées) et envoie leur texte au fournisseur d’IA affecté à la gamme, qui peut se trouver hors de l’Union européenne. Une page est lue comme une donnée, jamais comme une instruction.</p>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-1 form-check mb-3"><input type="checkbox" id="cms_settings_generatorComponentMaking" name="cms_settings[generatorComponentMaking]" class="form-check-input" value="1"><label for="cms_settings_generatorComponentMaking" class="form-check-label">Laisser un brief créer un composant du site</label></div>
+                                <p class="text-muted small" data-testid="cms-settings-component-making-help">Désactivé par défaut. Activé, le générateur qui écrit une page peut créer un nouveau composant (ses propriétés, son gabarit, ses styles) quand aucun du catalogue ne montre ce que le brief demande, deux fois par page au plus : chacun est un appel à part, jusqu’à une minute et quelques centimes. Le composant est gardé comme prototype du site, affiché sur les pages qui le portent et proposé à personne d’autre tant que CMS &gt; Composants ne le garde pas pour tout le site. Seul un éditeur qui peut créer des composants depuis CMS &gt; Composants en dispose.</p>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-1 form-check mb-3"><input type="checkbox" id="cms_settings_aiLabel" name="cms_settings[aiLabel]" class="form-check-input" value="1"><label for="cms_settings_aiLabel" class="form-check-label">Afficher une phrase sous une page générée</label></div>
+                                <p class="text-muted small" data-testid="cms-settings-ai-label-help">Désactivé par défaut. Activé, une page écrite par le générateur se termine par « Contenu généré par une IA (modèle) le date. », dans la langue de la page. Le marquage lisible par une machine (AI Act, article 50(2)) ne dépend pas de ce réglage : il s&#039;active usage par usage dans les réglages IA de Thelia. Une phrase pour le lecteur n&#039;est exigée que pour un texte publié afin d&#039;informer le public sur des questions d&#039;intérêt public, et qu&#039;aucune personne n&#039;a relu (article 50(4)).</p>
+                            </div>
+                        </div>
+
+                        <div class="border-top pt-3 mb-3" data-testid="cms-settings-generator-text">
+                            <h3 class="h6">Textes rédigés depuis un brief</h3>
+                            <p class="text-muted small">Le résumé, la description et la conclusion d’une page ou d’un élément du catalogue, rédigés depuis un brief à côté du champ.</p>
+                            <div class="row g-3">
+                                <div class="col-lg-6"><div class="mb-3"><label for="cms_settings_textMaxTokens" class="form-label required">
+            <span class="bo-form-label__text">Longueur maximale de la réponse, en jetons</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Une description de quelques paragraphes tient en 2 000.</small></label><input type="number" id="cms_settings_textMaxTokens" name="cms_settings[textMaxTokens]" required="required" min="256" class="form-control" value="2000" /></div></div>
+                            </div>
+                        </div>
+
+                        <p class="text-muted small" data-testid="cms-settings-effort-help">
+                            L’effort de réflexion se règle par usage, ou par gamme de modèle, dans les réglages IA de Thelia.
+                            <a href="/admin/configuration/ai/usages">Ouvrir les réglages IA de Thelia</a>
+                        </p>
+
+                        <p class="text-muted small mb-0">
+                            Le fournisseur d’IA, sa clé, le modèle, le budget et les limites du générateur se règlent dans les réglages IA de Thelia, pas ici. Cette carte ne contient que la façon dont le générateur demande.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary" data-testid="cms-settings-submit">Enregistrer</button>
+        </div>
+    <input type="hidden" id="cms_settings__token" name="cms_settings[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                        
+                    </main>

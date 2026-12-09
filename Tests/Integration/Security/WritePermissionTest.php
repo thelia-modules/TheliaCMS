@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Reading a screen is not the right to save it: an editor allowed to look at

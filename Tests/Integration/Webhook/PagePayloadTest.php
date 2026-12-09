@@ -14,12 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Webhook;
 
+use Propel\Runtime\Propel;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Thelia\Api\Bridge\Propel\Service\ApiResourcePropelTransformerService;
 use Thelia\Domain\Webhook\WebhookEventCatalog;
 use Thelia\Domain\Webhook\WebhookPayloadBuilder;
 use Thelia\Domain\Webhook\WebhookStatus;
 use TheliaCMS\Model\CmsPageContentQuery;
+use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 use TheliaCMS\Webhook\PagePayload;
@@ -51,6 +53,20 @@ final class PagePayloadTest extends CmsIntegrationTestCase
         self::assertSame('default', $data['type']);
         self::assertMatchesRegularExpression('#^https?://[^/]+/nos-engagements$#', $data['url']);
         self::assertSame($content->getPublishedAt()?->format(\DateTimeInterface::RFC3339), $data['publishedAt']);
+    }
+
+    public function testThePublicationDateIsNotTheDateOfTheLastWrite(): void
+    {
+        $page = $this->createPage('Nos valeurs');
+        $page->setLocale($this->locale());
+        Propel::getConnection('TheliaMain')->exec(\sprintf("UPDATE cms_page_content SET updated_at = '2031-01-02 03:04:05' WHERE page_id = %d", $page->getId()));
+        CmsPageContentTableMap::clearInstancePool();
+
+        $data = $this->builder()->data(self::EVENT, $page, WebhookStatus::PAYLOAD_FULL);
+        $published = Propel::getConnection('TheliaMain')->query(\sprintf('SELECT published_at FROM cms_page_content WHERE page_id = %d', $page->getId()))->fetchColumn();
+
+        self::assertSame((new \DateTimeImmutable((string) $published))->format(\DateTimeInterface::RFC3339), $data['publishedAt']);
+        self::assertNotSame('2031-01-02T03:04:05', substr((string) $data['publishedAt'], 0, 19));
     }
 
     public function testTheHomePageIsGivenAtTheRootOfTheSite(): void

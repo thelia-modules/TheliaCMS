@@ -14,24 +14,25 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\PageTemplateResolver;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeInUseException;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\CmsPageRenderer;
-use TheliaCMS\Page\PageTemplateResolver;
-use TheliaCMS\Page\PageTypeCode;
-use TheliaCMS\Page\PageTypeInUseException;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Page\PublishedPage;
-use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Partial\Definition\PageListPartial;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -40,8 +41,6 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  */
 final class PageTypeTest extends CmsIntegrationTestCase
 {
-    private const string MODULE_TEMPLATE_DIRECTORY = __DIR__.'/../../../templates/front';
-
     public function testTheDefaultTypeComesFirstAndTheOthersInOrder(): void
     {
         $this->typeWriter()->add('zz-news');
@@ -67,7 +66,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         $this->typeWriter()->add('recipe');
         $page = $this->createPage('Gratin de pâtes');
         $page->setPageType('recipe')->save();
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
 
         try {
             $this->typeWriter()->delete('recipe');
@@ -121,7 +120,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         $before = $this->types()->pageCountsByType()['recipe'] ?? 0;
         $binned = $this->createPage('Gratin de pâtes');
         $binned->setPageType('recipe')->save();
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         $this->createPage('Tarte')->setPageType('recipe')->save();
 
         self::assertSame($before + 2, $this->types()->pageCountsByType()['recipe']);
@@ -150,7 +149,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
     {
         $this->useAnInstalledFrontTheme();
         $code = 'test-'.bin2hex(random_bytes(4));
-        $file = self::MODULE_TEMPLATE_DIRECTORY.'/cmspage-'.$code.'.html.twig';
+        $file = BundleFiles::path('templates/front').'/cmspage-'.$code.'.html.twig';
         file_put_contents($file, '<main data-type-template="{{ cms_page.pageType }}">{{ cms_page.html|raw }}</main>');
 
         try {
@@ -182,7 +181,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         $page = $this->createPage('Gratin de pâtes');
         $page->setPageType('landing')->save();
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
         self::assertSame('landing', $copy->getPageType());
     }
@@ -201,7 +200,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         };
 
         $page->setPageType('landing');
-        $this->writerPurgingWith($purger)->saveDraft($page, $this->locale(), new PageDraft(title: 'Gratin de pâtes'));
+        SavedDraft::of($this->writerPurgingWith($purger), $page, $this->locale(), new PageDraft(title: 'Gratin de pâtes'));
 
         // The page alone, and the lists of pages that may show its type: not
         // the tags every page of the site is filed under.

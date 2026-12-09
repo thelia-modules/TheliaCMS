@@ -14,43 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Contracts\EventDispatcher\Event;
+// Deprecated alias kept until 4.0 (see TheliaCMS\Compat\Legacy2x). Read by the autoloader only when something names the old class,
+// and excluded from the services of the module (TheliaCMS::configureServices()): it must declare no class or interface.
+trigger_deprecation('thelia/cms-module', '3.0', 'The class "%s" is deprecated, use "%s" instead. The alias is removed in 4.0.', 'TheliaCMS\Form\SubmissionCheckEvent', 'OpenStudio\CmsBundle\Form\SubmissionCheckEvent');
 
-/**
- * Lets another module turn a message away, a captcha for one.
- *
- * Dispatched once the trap and the stamp have let the message through and its
- * fields are valid, before it counts against the rate limit, spends its stamp
- * and is kept. A listener reads what it needs from the request, a token its
- * own field carried for instance, and refuses the message with the sentence
- * the visitor is shown above the form, which keeps what they typed.
- *
- * The field such a check needs is added to the form by the `cms.form.fields`
- * theme hook (FormPartial::FIELDS_HOOK), rendered inside every form.
- */
-final class SubmissionCheckEvent extends Event
-{
-    private ?string $refusal = null;
-
-    public function __construct(
-        public readonly string $formCode,
-        public readonly Request $request,
-    ) {
-    }
-
-    /**
-     * Turns the message away. The first refusal is the one shown: the
-     * listeners after it are not called.
-     */
-    public function refuse(string $message): void
-    {
-        $this->refusal = $message;
-        $this->stopPropagation();
-    }
-
-    public function refusal(): ?string
-    {
-        return $this->refusal;
-    }
-}
+class_alias('OpenStudio\CmsBundle\Form\SubmissionCheckEvent', 'TheliaCMS\Form\SubmissionCheckEvent');

@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\FixedAddressException;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Model\RewritingUrl;
 use Thelia\Model\RewritingUrlQuery;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\FixedAddressException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -83,9 +83,9 @@ final class PageAddressTest extends CmsIntegrationTestCase
 
         self::assertSame('nos-services/conseil-et-accompagnement', $child->getRewrittenUrl($this->locale()));
 
-        $shown = $this->getService(CmsUrlService::class)->slugOf($child, $this->locale());
+        $shown = $this->getService(CmsUrlService::class)->slugOf((int) $child->getId(), $this->locale());
 
-        $this->writer()->saveDraft($child, $this->locale(), new PageDraft(title: 'Conseil et accompagnement', slug: $shown));
+        SavedDraft::of($this->writer(), $child, $this->locale(), new PageDraft(title: 'Conseil et accompagnement', slug: $shown));
 
         self::assertSame(
             'nos-services/conseil-et-accompagnement',
@@ -187,6 +187,29 @@ final class PageAddressTest extends CmsIntegrationTestCase
      * or a hand-written row can, and a walk that follows parents blindly never
      * comes back.
      */
+    public function testASegmentNeverStoredIsReadFromTheAddressAndKeptByARebuild(): void
+    {
+        $urls = $this->getService(CmsUrlService::class);
+        $parent = $this->pageWithSlug('Nos ateliers du soir', 'ateliers-soir');
+        $page = $this->createPage('Céramique', parent: (int) $parent->getId());
+        // A page written before the segment was stored, and retitled since.
+        $this->getPropelConnection()->prepare('UPDATE cms_page_i18n SET slug = NULL, title = ? WHERE id = ? AND locale = ?')->execute(['Un tout autre titre', $page->getId(), $this->locale()]);
+
+        self::assertSame('ceramique', $urls->slugOf((int) $page->getId(), $this->locale()), 'The segment is the last one of the address the page answers on.');
+        self::assertSame('ateliers-soir/ceramique', $urls->rebuild((int) $page->getId(), $this->locale()), 'A rebuild keeps that segment, it does not derive one from the new title.');
+    }
+
+    public function testRebuildingTheDescendantsOfAPageCountsTheirAddressesNotItsOwn(): void
+    {
+        $urls = $this->getService(CmsUrlService::class);
+        $top = $this->createPage('Haut');
+        $child = $this->createPage('Milieu', parent: (int) $top->getId());
+        $this->createPage('Bas', parent: (int) $child->getId());
+
+        self::assertSame(2, $urls->rebuildDescendants((int) $top->getId(), $this->locale()), 'Two pages under it answer in the language: the page itself is not rewritten.');
+        self::assertSame(0, $urls->rebuildDescendants((int) $top->getId(), 'xx_XX'), 'None answers in a language nobody wrote.');
+    }
+
     public function testASubtreeThatContainsItselfStillTerminates(): void
     {
         $top = $this->createPage('Boucle haute');
@@ -195,7 +218,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
         // The tree now holds a cycle: each of the two pages is under the other.
         $top->setParent((int) $child->getId())->save();
 
-        $rewritten = $this->getService(CmsUrlService::class)->rebuildSubtree($child);
+        $rewritten = $this->getService(CmsUrlService::class)->rebuildSubtree((int) $child->getId());
 
         self::assertSame(2, $rewritten, 'Each page of the cycle is addressed once, and the walk stops there.');
     }
@@ -228,7 +251,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
         // and only the stored slugs are left to rebuild them from.
         RewritingUrlQuery::create()->filterByView($deepest->getRewrittenUrlViewName())->delete();
 
-        $rebuilt = $this->getService(CmsUrlService::class)->rebuild($deepest, $this->locale());
+        $rebuilt = $this->getService(CmsUrlService::class)->rebuild((int) $deepest->getId(), $this->locale());
 
         self::assertSame(implode('/', $expected), $rebuilt);
     }
@@ -282,7 +305,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
 
         // Content in the second language, and no address in it: what an import,
         // or a translation written in the builder alone, leaves behind.
-        $this->writer()->saveContent($leaf, $second, Document::richText('<h1>Assistance</h1>'));
+        $this->writer()->saveContent((int) $leaf->getId(), $second, Document::richText('<h1>Assistance</h1>'));
 
         self::assertNull($leaf->getRewrittenUrl($second), 'Saving content in a language does not address the page in it.');
 
@@ -313,7 +336,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
         self::assertSame('temoins-de-connexion-2', $page->getRewrittenUrl($second));
         self::assertSame(
             'temoins-de-connexion',
-            $urls->slugOf($page, $second),
+            $urls->slugOf((int) $page->getId(), $second),
             'The slug is the segment asked for; the suffix is only in the address.',
         );
     }
@@ -334,7 +357,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
 
         self::assertSame('poterie', $child->getRewrittenUrl($second), 'Before the parent is translated, the child answers at the root.');
 
-        $this->writer()->saveDraft($parent, $second, new PageDraft(title: 'Nos ateliers'));
+        SavedDraft::of($this->writer(), $parent, $second, new PageDraft(title: 'Nos ateliers'));
 
         self::assertSame('nos-ateliers', $parent->getRewrittenUrl($second));
         self::assertSame(
@@ -367,7 +390,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
         self::assertSame('ateliers-soir/raku-2', $proposal->address);
         self::assertTrue($proposal->suffixed, 'The address of the sibling is taken: the proposal says so.');
         self::assertSame('ateliers-soir/ceramique', $page->getRewrittenUrl($this->locale()), 'A proposal moves no page.');
-        self::assertSame('ceramique', $urls->slugOf($page, $this->locale()));
+        self::assertSame('ceramique', $urls->slugOf((int) $page->getId(), $this->locale()));
         self::assertNull(RewritingUrlQuery::create()->findOneByUrl('ateliers-soir/raku-2'));
 
         $new = $urls->propose(0, 0, $this->locale(), 'Céramique');
@@ -398,7 +421,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
     private function bilingualPage(string $title, string $otherTitle, string $otherLocale, int $parent = 0): CmsPage
     {
         $page = $this->createPage($title, parent: $parent);
-        $this->writer()->saveDraft($page, $otherLocale, new PageDraft(title: $otherTitle));
+        SavedDraft::of($this->writer(), $page, $otherLocale, new PageDraft(title: $otherTitle));
 
         return $page;
     }
@@ -406,8 +429,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
     /**
      * A site taken over keeps the addresses search engines know: a fixed
      * address is the address, `.html` included, whatever the parent of the
-     * page. (An address inserted anew loses its accents to the core; one a
-     * site already holds keeps them, its row being reassigned.).
+     * page.
      */
     public function testAFixedAddressIsKeptAsTypedUnderAParent(): void
     {
@@ -415,6 +437,22 @@ final class PageAddressTest extends CmsIntegrationTestCase
         $child = $this->pageWithFixedAddress('Notre suivi qualité', 'notre-suivi-qualite-fige.html', (int) $parent->getId());
 
         self::assertSame('notre-suivi-qualite-fige.html', $child->getRewrittenUrl($this->locale()));
+    }
+
+    /**
+     * The accents of a fixed address are kept, which the sanitizer of the
+     * core folds out of a new row; a fixed address stored in capitals (an
+     * import, a site typed before the rule) is written in lowercase, the form
+     * of every address of a page.
+     */
+    public function testAFixedAddressKeepsItsAccentsInLowercase(): void
+    {
+        $page = $this->createPage('Notre café');
+        $locale = $this->locale();
+        $page->setLocale($locale)->setFixedUrl('Ancien-Site/Café-Crème.html');
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(title: 'Notre café'));
+
+        self::assertSame('ancien-site/café-crème.html', $this->getService(CmsUrlService::class)->currentAddress((int) $page->getId(), $locale));
     }
 
     /**
@@ -426,7 +464,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
         $parent = $this->pageWithSlug('La société', 'societe');
         $child = $this->pageWithFixedAddress('Notre histoire', 'histoire.html', (int) $parent->getId());
 
-        $this->getService(CmsUrlService::class)->rebuildSubtree($parent);
+        $this->getService(CmsUrlService::class)->rebuildSubtree((int) $parent->getId());
         $this->moveUnder($parent, (int) $this->createPage('Accueil du groupe')->getId());
 
         self::assertSame('histoire.html', $child->getRewrittenUrl($this->locale()));
@@ -507,13 +545,13 @@ final class PageAddressTest extends CmsIntegrationTestCase
         $urls = $this->getService(CmsUrlService::class);
 
         $page->setLocale($locale)->setFixedUrl($urls->normalizeFixedAddress($address));
-        $this->writer()->saveDraft($page, $locale, new PageDraft(title: (string) $page->getTitle(), slug: $urls->slugOf($page, $locale)));
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(title: (string) $page->getTitle(), slug: $urls->slugOf((int) $page->getId(), $locale)));
     }
 
     private function pageWithSlug(string $title, string $slug, int $parent = 0): CmsPage
     {
         $page = $this->createPage($title, parent: $parent);
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title, slug: $slug));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title, slug: $slug));
 
         return $page;
     }
@@ -529,9 +567,9 @@ final class PageAddressTest extends CmsIntegrationTestCase
 
         $page->setParent($parent);
 
-        $this->writer()->saveDraft($page, $locale, new PageDraft(
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(
             title: (string) $page->setLocale($locale)->getTitle(),
-            slug: $urls->slugOf($page, $locale),
+            slug: $urls->slugOf((int) $page->getId(), $locale),
         ));
     }
 }

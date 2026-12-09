@@ -14,25 +14,30 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
+use OpenStudio\CmsBundle\Media\Video\VideoConversions;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoIntake;
+use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\QuickTimeVideos;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
-use TheliaCMS\Media\Admin\CmsMediaType;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\Admin\MediaUploadRefusal;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
+use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\ConvertVideo;
-use TheliaCMS\Media\Video\FfmpegBinary;
-use TheliaCMS\Media\Video\VideoConversions;
-use TheliaCMS\Media\Video\VideoConversionStatus;
-use TheliaCMS\Media\Video\VideoIntake;
+use TheliaCMS\Media\Video\MessengerVideoConversionQueue;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeProcessExecutor;
-use TheliaCMS\Tests\Support\Mp4Videos;
-use TheliaCMS\Tests\Support\QuickTimeVideos;
+use TheliaCMS\Tests\Support\QuickTimeLibrary;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Service\LibraryImageService;
 use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
@@ -71,10 +76,10 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
         self::assertCount(1, $upload->stored);
         $video = $upload->stored[0];
         self::assertTrue($video->isVideo(), 'A video of the library, with the id the pages will keep.');
-        self::assertSame('video/quicktime', $video->getMimeType(), 'Stored as it was sent.');
-        self::assertContains((int) $video->getId(), array_map(static fn ($image): int => (int) $image->getId(), $this->getService(CmsMediaLibrary::class)->images()));
+        self::assertSame('video/quicktime', $video->mimeType, 'Stored as it was sent.');
+        self::assertContains((int) $video->id, array_map(static fn ($image): int => (int) $image->id, $this->getService(CmsMediaLibrary::class)->images()));
 
-        $row = CmsVideoConversionQuery::create()->findOneByLibraryImageId($video->getId());
+        $row = CmsVideoConversionQuery::create()->findOneByLibraryImageId($video->id);
         self::assertNotNull($row);
         self::assertSame(VideoConversionStatus::Processing->value, $row->getStatus());
 
@@ -82,8 +87,8 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
         $message = $this->dispatched[0]->getMessage();
         self::assertInstanceOf(ConvertVideo::class, $message);
         self::assertSame((int) $row->getId(), $message->conversionId);
-        self::assertSame([VideoConversions::TRANSPORT], $this->dispatched[0]->last(TransportNamesStamp::class)?->getTransportNames());
-        self::assertSame('async_heavy', VideoConversions::TRANSPORT);
+        self::assertSame([MessengerVideoConversionQueue::TRANSPORT], $this->dispatched[0]->last(TransportNamesStamp::class)?->getTransportNames());
+        self::assertSame('async_heavy', MessengerVideoConversionQueue::TRANSPORT);
     }
 
     public function testARawVideoUpToOneHundredMegabytesIsTakenAndOneByteMoreIsRefusedWithItsOwnMessage(): void
@@ -125,7 +130,7 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
 
         self::assertSame([], $taken->refused);
         self::assertCount(1, $taken->stored);
-        self::assertNull(CmsVideoConversionQuery::create()->findOneByLibraryImageId($taken->stored[0]->getId()), 'No row: a video that was never converted is read as ready.');
+        self::assertNull(CmsVideoConversionQuery::create()->findOneByLibraryImageId($taken->stored[0]->id), 'No row: a video that was never converted is read as ready.');
         self::assertSame([], $this->dispatched);
 
         $heavy = $writer->add([Mp4Videos::weighing(CmsMediaType::MAX_VIDEO_BYTES + 1)], $this->locale());
@@ -157,7 +162,7 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
 
         $writer->save($video, $this->locale(), ['title' => null, 'caption' => null, 'tags' => null, 'file' => QuickTimeVideos::small('NEW.MOV')]);
 
-        $video = LibraryImageQuery::create()->findPk($video->getId());
+        $video = LibraryImageQuery::create()->findPk($video->id);
         self::assertSame('video/quicktime', $video->getMimeType(), 'The new file is in place, under the same id.');
         self::assertSame(VideoConversionStatus::Processing->value, CmsVideoConversionQuery::create()->findOneByLibraryImageId($video->getId())->getStatus());
         self::assertCount(1, $this->dispatched);
@@ -169,7 +174,7 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
         $writer = $this->mediaWriter(new FakeProcessExecutor());
         $upload = $writer->add([QuickTimeVideos::small()], $this->locale());
         $this->remember($upload->stored);
-        $id = (int) $upload->stored[0]->getId();
+        $id = (int) $upload->stored[0]->id;
 
         $writer->delete($upload->stored[0]);
 
@@ -177,18 +182,18 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
     }
 
     /**
-     * @param list<\TheliaLibrary\Model\LibraryImage> $images
+     * @param list<\OpenStudio\CmsBundle\Media\Library\MediaRecord> $images
      */
     private function remember(array $images): void
     {
         foreach ($images as $image) {
-            $this->stored[] = (int) $image->getId();
+            $this->stored[] = $image->id;
         }
     }
 
     private function requireTheLibraryBranch(): void
     {
-        if (!QuickTimeVideos::libraryStoresThem()) {
+        if (!QuickTimeLibrary::storesThem()) {
             self::markTestSkipped('The TheliaLibrary installed stores MP4 only: QuickTime and WebM need TheliaLibrary 2.7.0.');
         }
     }
@@ -209,14 +214,14 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
         };
 
         return new CmsMediaWriter(
-            $this->getService(LibraryImageService::class),
+            new TheliaMediaLibrary($this->getService(LibraryImageService::class)),
             $this->getService(CmsMediaLibrary::class),
-            $this->getService(SvgSanitizerInterface::class),
+            new TheliaSvgCleaner($this->getService(SvgSanitizerInterface::class)),
             $this->getService(PreparedSvgStore::class),
-            $this->getService(\TheliaCMS\Media\Icon\IconNames::class),
-            $this->getService(\TheliaCMS\Media\Icon\IconCacheInvalidator::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Icon\IconNames::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator::class),
             new VideoIntake(new FfmpegBinary($executor)),
-            new VideoConversions($bus),
+            new VideoConversions(new MessengerVideoConversionQueue($bus), new PropelVideoConversionRows()),
         );
     }
 }

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\PageDate;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
@@ -21,9 +24,6 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageDate;
-use TheliaCMS\Page\Admin\PageFilters;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

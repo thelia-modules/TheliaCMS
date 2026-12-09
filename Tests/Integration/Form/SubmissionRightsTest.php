@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -32,6 +32,8 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
  */
 final class SubmissionRightsTest extends AdminScreenTestCase
 {
+    use ReadsStoredForms;
+
     private const array EVERY_ACCESS = [AccessManager::VIEW, AccessManager::CREATE, AccessManager::UPDATE, AccessManager::DELETE];
 
     public function testBuildingTheFormsDoesNotOpenTheAnswers(): void
@@ -45,7 +47,7 @@ final class SubmissionRightsTest extends AdminScreenTestCase
         self::assertSame(403, $this->send('GET', $this->answers($form).'/export.json'));
 
         self::assertSame(0, $this->linksToTheAnswers($this->screen('/admin/cms/forms'), $form), 'The list offers no way to the answers.');
-        self::assertSame(0, $this->linksToTheAnswers($this->screen('/admin/cms/forms/'.$form->getId()), $form), 'The form offers no way to its answers.');
+        self::assertSame(0, $this->linksToTheAnswers($this->screen('/admin/cms/forms/'.$form->id), $form), 'The form offers no way to its answers.');
     }
 
     public function testReadingTheAnswersDoesNotExportThem(): void
@@ -109,21 +111,19 @@ final class SubmissionRightsTest extends AdminScreenTestCase
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin($grants));
     }
 
-    private function answers(CmsForm $form): string
+    private function answers(StoredForm $form): string
     {
-        return '/admin/cms/forms/'.$form->getId().'/submissions';
+        return '/admin/cms/forms/'.$form->id.'/submissions';
     }
 
-    private function linksToTheAnswers(Crawler $screen, CmsForm $form): int
+    private function linksToTheAnswers(Crawler $screen, StoredForm $form): int
     {
         return $screen->filter(\sprintf('a[href*="%s"]', $this->answers($form)))->count();
     }
 
-    private function createForm(string $code): CmsForm
+    private function createForm(string $code): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: $code,
             active: true,
             recipients: '',
@@ -140,14 +140,15 @@ final class SubmissionRightsTest extends AdminScreenTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
 
         return $form;
     }
 
-    private function submission(CmsForm $form): int
+    private function submission(StoredForm $form): int
     {
         $submission = (new CmsFormSubmission())
-            ->setFormId($form->getId())
+            ->setFormId($form->id)
             ->setLocale($this->locale())
             ->setEmail('someone@example.test')
             ->setData('[]');

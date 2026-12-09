@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Seo;
 
+use OpenStudio\CmsBundle\Menu\SiteRoot;
 use Thelia\Tools\URL;
-use TheliaCMS\Menu\SiteRoot;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

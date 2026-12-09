@@ -14,16 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Form\FormCatalog;
+use OpenStudio\CmsBundle\Form\Storage\FormTexts;
+use OpenStudio\CmsBundle\Form\Storage\FormValues;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use TheliaCMS\Form\FormCatalog;
+use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Locale\AlternateUrls;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Menu\MenuTargetResolver;
-use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Model\CmsForm;
+use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuQuery;
@@ -33,7 +38,6 @@ use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
 use TheliaCMS\Page\CmsHomeViewListener;
-use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaCMS\TheliaCMS;
@@ -53,6 +57,8 @@ use TheliaLibrary\Model\Map\LibraryImageTableMap;
 final class ReachabilityCostTest extends CmsIntegrationTestCase
 {
     use CountsStatements;
+
+    use \TheliaCMS\Tests\Integration\Form\ReadsStoredForms;
 
     private const MAPS = [
         CmsPageTableMap::class,
@@ -128,9 +134,10 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
     public function testThePrivacyLinkOfAFormDoesNotReadThePage(): void
     {
         $check = function (CmsPage $page): ?string {
-            $form = (new CmsForm())->setCode('reachability-'.bin2hex(random_bytes(4)))->setPrivacyPolicyPageId((int) $page->getId());
-            $form->setLocale($this->locale())->setTitle('Contact');
-            $form->save();
+            $form = $this->storedForm((new PropelFormRows())->addForm(
+                new FormValues('reachability-'.bin2hex(random_bytes(4)), privacyPolicyPageId: (int) $page->getId()),
+                [$this->locale() => new FormTexts('Contact')],
+            ));
 
             return $this->getService(FormCatalog::class)->definitionOf($form, $this->locale())->privacyPolicyUrl;
         };
@@ -181,7 +188,7 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
         $tag = $this->getService(PageTagWriter::class)->add('Étiquette '.bin2hex(random_bytes(3)));
 
         $page->setImageId((int) $this->image($library, 'page.jpg')->getId())
-            ->setTagId($tag->getId())
+            ->setTagId($tag->id)
             ->setLocale($this->locale())
             ->setOgImageId((int) $this->image($library, 'partage.jpg')->getId())
             ->save();
@@ -194,7 +201,7 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName($fileName)->setTitle($fileName);
         $image->save();
-        $library->tag($image);
+        $library->tag((int) $image->getId());
 
         return $image;
     }
@@ -219,7 +226,7 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
         $stack->push($request);
     }
 
-    private function entryTo(CmsPage $page): CmsMenuItem
+    private function entryTo(CmsPage $page): StoredMenuEntry
     {
         $menu = CmsMenuQuery::findShared('footer');
         self::assertInstanceOf(CmsMenu::class, $menu);
@@ -232,6 +239,9 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
             ->setTargetId((int) $page->getId());
         $entry->save();
 
-        return $entry;
+        $stored = (new PropelMenuRows())->entry((int) $menu->getId(), (int) $entry->getId());
+        self::assertNotNull($stored);
+
+        return $stored;
     }
 }

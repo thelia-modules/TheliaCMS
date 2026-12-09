@@ -14,19 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Event\Hook\HookRenderBlockEvent;
 use Thelia\Core\Hook\BaseHook;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
@@ -43,7 +44,7 @@ class ItemContentTabHook extends BaseHook
     public const string TAB_ID = 'cms_item_content';
 
     public function __construct(
-        private readonly SecurityContext $securityContext,
+        private readonly AdministratorAccess $access,
         private readonly UrlGeneratorInterface $urls,
         private readonly Environment $twig,
         private readonly ItemContentRepository $contents,
@@ -94,7 +95,7 @@ class ItemContentTabHook extends BaseHook
     {
         $id = (int) $event->getArgument('id');
 
-        if ($id <= 0 || !$this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE], [], [AccessManager::VIEW])) {
+        if ($id <= 0 || !$this->access->isGranted(CmsResources::PAGE, AccessLevel::View)) {
             return;
         }
 
@@ -103,7 +104,7 @@ class ItemContentTabHook extends BaseHook
             'title' => $this->trans('CMS content', [], TheliaCMS::DOMAIN_NAME),
             'content' => $this->twig->render('@TheliaCMSModule/backOffice/default-twig/catalogue/tab.html.twig', [
                 'languages' => $this->languages($type, $id),
-                'may_publish' => $this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE_PUBLISH], [], [AccessManager::UPDATE]),
+                'may_publish' => $this->access->isGranted(CmsResources::PAGE_PUBLISH, AccessLevel::Update),
             ]),
         ]);
     }

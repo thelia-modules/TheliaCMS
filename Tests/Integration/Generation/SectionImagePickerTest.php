@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -64,7 +64,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
     public function testTheIdOfAVideoIsNoImageOfASection(): void
     {
         $page = $this->pageWith(null);
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
 
         self::assertNull($this->save($page, (string) $video->getId()), 'A video of the library is no image of a section.');
 
@@ -221,7 +221,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Colonnes', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('partners', 'cms:columns', ['columns' => [['text' => 'Un'], ['text' => 'Deux'], ['text' => 'Trois']]]),
         ]));
 
@@ -272,7 +272,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
 
         $page = $this->createPage('Galerie', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('gallery', 'Site:GalleryCard', ['photo' => null, 'gallery' => [['picture' => null], ['picture' => null]]]),
         ]));
 
@@ -330,7 +330,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Image choisie', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('picture', 'cms:image', ['image' => $imageId, 'alt' => '', 'caption' => '', 'width' => 'narrow']),
         ]));
 
@@ -343,7 +343,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title)->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

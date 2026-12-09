@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Module;
 
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * A site on 2.37.0 moving to the kinds of content: `cms_page.content_kind`
@@ -74,7 +74,7 @@ final class ContentKindMigrationTest extends CmsIntegrationTestCase
     {
         $zones = $this->getService(HeaderZone::class);
         $existed = null !== $zones->find();
-        $zone = (int) $zones->ensure()->getId();
+        $zone = $zones->ensure()->id;
         $this->zone = $zone;
         $this->zoneMadeHere = $existed ? null : $zone;
         $page = (int) $this->createPage('Page ordinaire de la montée', published: false)->getId();

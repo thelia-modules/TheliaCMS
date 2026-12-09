@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\ImageSection;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -33,7 +33,7 @@ final class EmptySectionPlaceholderTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Image without picture', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('pic', ImageSection::NAME, ['image' => 0, 'alt' => '', 'width' => 'narrow']),
         ]));
 

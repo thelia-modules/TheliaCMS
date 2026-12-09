@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
-use TheliaCMS\TheliaCMS;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteMode;
+use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 
 /**
  * The settings of a file, the pages they name being the ones just imported.
@@ -27,6 +27,7 @@ final readonly class SettingsStep
 {
     public function __construct(
         private CmsSettings $settings,
+        private ShowcasePriceDisplay $priceDisplay,
     ) {
     }
 
@@ -45,8 +46,10 @@ final readonly class SettingsStep
 
         $homePageId = $page($settings['home_page'] ?? null);
 
+        $mode = SiteMode::fromStorage($settings['site_mode'] ?? null);
+
         $this->settings->save(
-            SiteMode::fromStorage($settings['site_mode'] ?? null),
+            $mode,
             $page($settings['404_page'] ?? null),
             $this->settings->isMaintenanceActive(),
             implode("\n", $this->settings->maintenanceAllowlist()),
@@ -55,7 +58,8 @@ final readonly class SettingsStep
             (int) ($settings['http_cache_ttl'] ?? 0),
         );
 
-        TheliaCMS::setConfigValue('home_page_id', (string) ($homePageId ?? ''));
+        $this->priceDisplay->follow($mode);
+        $this->settings->saveHomePageId($homePageId);
 
         $report->created('settings');
     }

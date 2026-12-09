@@ -14,20 +14,22 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuRepository;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuWriter;
+use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Exception\PropelException;
 use Thelia\Core\Content\Slot\ContentSlotLink;
 use Thelia\Core\Content\Slot\ContentSlots;
 use Thelia\Model\LangQuery;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
-use TheliaCMS\Menu\Admin\CmsMenuRepository;
-use TheliaCMS\Menu\Admin\CmsMenuWriter;
 use TheliaCMS\Menu\CmsContentSlotResolver;
-use TheliaCMS\Menu\CmsMenuProvider;
-use TheliaCMS\Menu\MenuCache;
+use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;
@@ -69,7 +71,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
     public function testADetachedLanguageReadsItsOwnMenuAndTheOthersTheShared(): void
     {
         $this->sharedMenu(['Accueil', 'Contact']);
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
         CmsMenuItemQuery::create()->filterByMenuId($detached->getId())->orderByPosition()->findOne()?->delete();
         $this->getService(MenuCache::class)->invalidate();
 
@@ -80,7 +82,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
     public function testAnEmptiedDetachedMenuStaysEmptyAndDoesNotShowTheShared(): void
     {
         $this->sharedMenu(['Accueil']);
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
         CmsMenuItemQuery::create()->filterByMenuId($detached->getId())->delete();
         $this->getService(MenuCache::class)->invalidate();
 
@@ -100,7 +102,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
         self::assertInstanceOf(CmsMenu::class, $main, 'The seeder creates the main menu; without it this test measures nothing.');
         CmsMenuItemQuery::create()->filterByMenuId($main->getId())->delete();
         $this->entry($main, 'Accueil', 1);
-        $detached = $this->menuWriter()->detach('main', $this->other);
+        $detached = $this->detached('main', $this->other);
         CmsMenuItemQuery::create()->filterByMenuId($detached->getId())->delete();
         $this->getService(MenuCache::class)->invalidate();
 
@@ -126,7 +128,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
         $child->setParent((int) $parent->getId())->save();
         $child->setLocale($this->other)->setLabel('Child')->save();
 
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
 
         self::assertSame($this->other, $detached->getMenuLocale());
         self::assertSame('Other title', $detached->setLocale($this->other)->getTitle());
@@ -148,7 +150,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
     public function testRealigningALanguageReplacesItsEntriesByTheShared(): void
     {
         $this->sharedMenu(['Accueil', 'Contact']);
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
         $detached->setLocale($this->other)->setTitle('Own title')->save();
         $this->entry($detached, 'Ajout', 9);
         self::assertSame(['target' => 3, 'source' => 2], $this->getService(CmsMenuRepository::class)->realignCounts(self::CODE, $this->other, ''));
@@ -162,7 +164,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
     public function testRealigningTheSharedMenuOnALanguage(): void
     {
         $this->sharedMenu(['Accueil']);
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
         $this->entry($detached, 'Nouveau', 2);
 
         $this->menuWriter()->realign(self::CODE, '', $this->other);
@@ -174,7 +176,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
     public function testSendingALanguageBackDeletesItsMenu(): void
     {
         $this->sharedMenu(['Accueil']);
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
         $id = (int) $detached->getId();
 
         $this->menuWriter()->reattach(self::CODE, $this->other);
@@ -211,14 +213,14 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
         $shared = $this->sharedMenu(['Accueil']);
         $this->menuWriter()->detach(self::CODE, $this->other);
 
-        $this->menuWriter()->saveMenu($shared, $this->locale(), self::CODE.'-renamed', 'Menu de test');
+        $this->menuWriter()->saveMenu($this->stored($shared), $this->locale(), self::CODE.'-renamed', 'Menu de test');
 
         self::assertNotNull(CmsMenuQuery::findForLocale(self::CODE.'-renamed', $this->other));
         self::assertNull(CmsMenuQuery::findForLocale(self::CODE, $this->other));
 
         $listed = array_values(array_filter(
             $this->getService(CmsMenuRepository::class)->menus($this->locale()),
-            static fn (array $summary): bool => self::CODE.'-renamed' === $summary['menu']->getCode(),
+            static fn (array $summary): bool => self::CODE.'-renamed' === $summary['menu']->code,
         ));
 
         self::assertCount(1, $listed);
@@ -237,7 +239,7 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
     public function testAnExportedLanguageMenuComesBackAsSuch(): void
     {
         $this->sharedMenu(['Accueil']);
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
         $this->entry($detached, 'Seulement ici', 2);
         $file = $this->getService(SiteExporter::class)->export();
 
@@ -284,10 +286,10 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
     public function testDeletingTheSharedMenuDeletesTheMenusOfItsLanguages(): void
     {
         $shared = $this->sharedMenu(['Accueil']);
-        $detached = $this->menuWriter()->detach(self::CODE, $this->other);
+        $detached = $this->detached(self::CODE, $this->other);
         $detachedId = (int) $detached->getId();
 
-        $this->menuWriter()->deleteMenu($shared);
+        $this->menuWriter()->deleteMenu($this->stored($shared));
 
         self::assertSame(0, CmsMenuQuery::create()->filterByCode(self::CODE)->count());
         self::assertSame(0, CmsMenuItemQuery::create()->filterByMenuId($detachedId)->count());
@@ -378,6 +380,23 @@ final class LocaleMenuTest extends CmsIntegrationTestCase
         }
 
         self::fail('Not refused: '.$message);
+    }
+
+    private function detached(string $code, string $locale): CmsMenu
+    {
+        $id = $this->menuWriter()->detach($code, $locale)->id;
+        $model = CmsMenuQuery::create()->findPk($id);
+        self::assertInstanceOf(CmsMenu::class, $model);
+
+        return $model;
+    }
+
+    private function stored(CmsMenu $menu): StoredMenu
+    {
+        $stored = (new PropelMenuRows())->menu((int) $menu->getId());
+        self::assertNotNull($stored);
+
+        return $stored;
     }
 
     private function menuWriter(): CmsMenuWriter

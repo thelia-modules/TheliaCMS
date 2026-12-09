@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\BackOffice;
 
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuRepository;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuWriter;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Menu\Admin\CmsMenuRepository;
-use TheliaCMS\Menu\Admin\CmsMenuWriter;
-use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\Map\CmsMenuItemTableMap;
 use TheliaCMS\Model\Map\CmsMenuTableMap;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -94,10 +94,10 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
         $detached = $this->detach($shared);
 
         self::assertSame(302, $this->send('GET', $this->url($shared, $this->otherId)));
-        self::assertStringEndsWith($this->url($detached, $this->otherId), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith($this->redirectUrl($detached, $this->otherId), (string) $this->client->getResponse()->headers->get('Location'));
 
         self::assertSame(302, $this->send('GET', $this->url($detached, $this->languageId())));
-        self::assertStringEndsWith($this->url($shared, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith($this->redirectUrl($shared, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
 
         self::assertSame(200, $this->send('GET', $this->url($detached, $this->otherId)));
         self::assertSame(200, $this->send('GET', $this->url($shared, $this->languageId())));
@@ -133,7 +133,7 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
         $detached = CmsMenuQuery::findForLocale(self::CODE, $this->other);
         self::assertInstanceOf(CmsMenu::class, $detached);
         self::assertSame(2, $this->entries($detached));
-        self::assertStringEndsWith($this->url($detached, $this->otherId), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith($this->redirectUrl($detached, $this->otherId), (string) $this->client->getResponse()->headers->get('Location'));
 
         $after = $this->screen($this->url($detached, $this->otherId));
         self::assertSame(1, $after->filter('[data-testid="cms-menu-status-detached"]')->count());
@@ -192,7 +192,7 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
 
         foreach (['', '?source='.$this->other, '?source=shared-not', '?source=fr_XX'] as $query) {
             self::assertSame(302, $this->send('GET', $base.$query), 'Refused: '.$query);
-            self::assertStringEndsWith($this->url($detached, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+            self::assertStringEndsWith($this->redirectUrl($detached, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
         }
 
         $token = $this->tokenOfTheForm($this->screen($this->url($detached, $this->otherId)), '/admin/cms/menus/'.$detached->getId());
@@ -316,6 +316,12 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
         self::assertSame(0, CmsMenuItemQuery::create()->filterByMenuId($detachedId)->count());
     }
 
+    /** Where the screens send an editor back to: the language is named by its locale, as on every host. */
+    private function redirectUrl(CmsMenu $menu, int $languageId): string
+    {
+        return \sprintf('/admin/cms/menus/%d?edit_locale=%s', $menu->getId(), LangQuery::create()->findPk($languageId)?->getLocale());
+    }
+
     private function url(CmsMenu $menu, int $languageId): string
     {
         return \sprintf('/admin/cms/menus/%d?edit_language_id=%d', $menu->getId(), $languageId);
@@ -328,7 +334,11 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
 
     private function entries(CmsMenu $menu): int
     {
-        return $this->getService(CmsMenuRepository::class)->entryCount($menu);
+        $repository = $this->getService(CmsMenuRepository::class);
+        $stored = $repository->find((int) $menu->getId());
+        self::assertNotNull($stored);
+
+        return $repository->entryCount($stored);
     }
 
     private function forgetMenus(): void
@@ -341,8 +351,10 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
     {
         $detached = $this->getService(CmsMenuWriter::class)->detach((string) $shared->getCode(), $this->other);
         $this->forgetMenus();
+        $model = CmsMenuQuery::create()->findPk($detached->id);
+        self::assertInstanceOf(CmsMenu::class, $model);
 
-        return $detached;
+        return $model;
     }
 
     /**

@@ -1,0 +1,276 @@
+<title>Page template - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-page-type-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#page-templates" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Bytes recipe <code class="ms-2 fs-6">bytes-recipe</code>
+            </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings/page-types?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to page templates
+            </a>
+            </div>
+</div>
+
+    <p class="text-muted">
+        Pages of this type are displayed with cmspage.html.twig, are written from the brief below before their own, following the writing instructions, and carry the fields listed here. A new page of the type starts as a copy of its model.
+        0 page(s) of this type, the bin included.
+            </p>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card mb-3" data-testid="cms-page-type-model">
+                <div class="card-header">Model page</div>
+                <div class="card-body">
+                                            <p class="mb-2">The demo content new pages of this type are copied from. It is never published, and is not listed with the other pages.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-primary" href="/admin/cms/pages/@MODEL@/content?edit_language_id=2" data-testid="cms-page-type-model-content">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit the content of the model
+                            </a>
+                            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@MODEL@?edit_language_id=2">
+                                Settings and fields of the model
+                            </a>
+                        </div>
+                                    </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <span>Fields of the pages</span>
+                            <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/settings/page-types/bytes-recipe?edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/settings/page-types/bytes-recipe?edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/settings/page-types/bytes-recipe?edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/settings/page-types/bytes-recipe?edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+                </div>
+
+                                    <div class="bo-table-wrap">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                                                    <tr class="" data-testid="cms-page-type-field-title_line">
+                                        <td>
+                                            <span class="fw-medium">Title line</span>
+                                                                                        <span class="badge bg-light text-dark border ms-2">Short text</span>
+                                                                                            <span class="badge bg-light text-dark border ms-1">Per language</span>
+                                                                                        <div class="small text-muted"><code>cms_page.fields.title_line</code></div>
+                                                                                    </td>
+                                        <td class="text-end" style="width: 12rem">
+                                                                                            <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/title_line/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Move up" disabled>
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/title_line/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Move down" >
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings/page-types/bytes-recipe/fields/title_line?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/title_line/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020field\u003F\u0020The\u0020values\u0020pages\u0020hold\u0020for\u0020it\u0020are\u0020no\u0020longer\u0020shown.')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete" data-testid="cms-page-type-field-delete-title_line">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr class="" data-testid="cms-page-type-field-difficulty">
+                                        <td>
+                                            <span class="fw-medium">Difficulty</span>
+                                                                                            <span class="text-danger ms-1" aria-label="Required">*</span>
+                                                                                        <span class="badge bg-light text-dark border ms-2">Choice from a list</span>
+                                                                                        <div class="small text-muted"><code>cms_page.fields.difficulty</code></div>
+                                                                                    </td>
+                                        <td class="text-end" style="width: 12rem">
+                                                                                            <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/difficulty/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Move up" >
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/difficulty/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Move down" >
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings/page-types/bytes-recipe/fields/difficulty?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/difficulty/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020field\u003F\u0020The\u0020values\u0020pages\u0020hold\u0020for\u0020it\u0020are\u0020no\u0020longer\u0020shown.')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete" data-testid="cms-page-type-field-delete-difficulty">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr class="" data-testid="cms-page-type-field-servings">
+                                        <td>
+                                            <span class="fw-medium">Servings</span>
+                                                                                        <span class="badge bg-light text-dark border ms-2">Whole number</span>
+                                                                                        <div class="small text-muted"><code>cms_page.fields.servings</code> · people</div>
+                                                                                    </td>
+                                        <td class="text-end" style="width: 12rem">
+                                                                                            <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/servings/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Move up" >
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/servings/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Move down" disabled>
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings/page-types/bytes-recipe/fields/servings?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/servings/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020field\u003F\u0020The\u0020values\u0020pages\u0020hold\u0020for\u0020it\u0020are\u0020no\u0020longer\u0020shown.')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete" data-testid="cms-page-type-field-delete-servings">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                                                    </td>
+                                    </tr>
+                                                            </tbody>
+                        </table>
+                    </div>
+                            </div>
+
+            <div class="card">
+                <div class="card-header">Name, brief and instructions</div>
+                <div class="card-body">
+                    <form name="page_type_edit" method="post" action="/admin/cms/settings/page-types/bytes-recipe?edit_language_id=2">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        <div class="mb-3"><label for="page_type_edit_title" class="form-label">
+            <span class="bo-form-label__text">Name</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">What the type is called in the back office and above a list of its pages, in this language.</small></label><input type="text" id="page_type_edit_title" name="page_type_edit[title]" class="form-control" value="Bytes recipe" /></div>
+                        <div class="mb-3"><label for="page_type_edit_description" class="form-label">
+            <span class="bo-form-label__text">Description</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><textarea id="page_type_edit_description" name="page_type_edit[description]" rows="2" class="form-control">A recipe, step by step.</textarea></div>
+                        <div class="mb-3"><label for="page_type_edit_briefText" class="form-label">
+            <span class="bo-form-label__text">Brief of the pages of this type</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">What every page of this type is about. The generator reads it before the brief of the page; how the pages are written goes in the writing instructions.</small></label><textarea id="page_type_edit_briefText" name="page_type_edit[briefText]" rows="6" class="form-control">A seasonal recipe.</textarea></div>
+                        <div class="row">
+                            <div class="col-md-6"><div class="mb-3"><label for="page_type_edit_briefTone" class="form-label">
+            <span class="bo-form-label__text">Tone</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="page_type_edit_briefTone" name="page_type_edit[briefTone]" class="form-control" value="warm" /></div></div>
+                            <div class="col-md-6"><div class="mb-3"><label for="page_type_edit_briefAudience" class="form-label">
+            <span class="bo-form-label__text">Audience</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="page_type_edit_briefAudience" name="page_type_edit[briefAudience]" class="form-control" value="cooks" /></div></div>
+                        </div>
+                        <div class="mb-3"><label for="page_type_edit_instructions" class="form-label">
+            <span class="bo-form-label__text">Writing instructions</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">How every page of this template is written: tone, length, sections expected, mandatory mentions. In markdown. The generator applies them as rules to every page of the template; the brief says what the pages are about.</small></label><textarea id="page_type_edit_instructions" name="page_type_edit[instructions]" rows="8" data-testid="cms-page-type-instructions" class="form-control">- 300 words at most.
+- Ingredients first.</textarea></div>
+                                                    <button type="submit" class="btn btn-primary" data-testid="cms-page-type-save">Save</button>
+                                            <input type="hidden" id="page_type_edit__token" name="page_type_edit[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                </div>
+            </div>
+        </div>
+
+                    <div class="col-lg-5">
+                <div class="card position-sticky cms-form-side-panel" style="top: 1rem">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span>Add a field</span>
+                                            </div>
+                    <div class="card-body">
+                        <form name="page_type_field" method="post" action="/admin/cms/settings/page-types/bytes-recipe/fields/new?edit_language_id=2" novalidate="novalidate">
+                            <input type="hidden" name="_token" value="TOKEN">
+                            
+                            <div class="mb-3"><label class="form-label required" for="page_type_field_kind">
+            <span class="bo-form-label__text">Kind of field</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><select id="page_type_field_kind" name="page_type_field[kind]" data-cms-field-type-select="true" class="form-select"><option value="integer">Whole number</option><option value="decimal">Decimal number</option><option value="duration">Duration (minutes)</option><option value="text" selected="selected">Short text</option><option value="longtext">Long text</option><option value="boolean">Yes or no</option><option value="choice">Choice from a list</option><option value="date">Date</option></select></div>
+                            <div class="mb-3"><label for="page_type_field_label" class="form-label required">
+            <span class="bo-form-label__text">Label</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">As an editor and a visitor read it, in this language.</small></label><input type="text" id="page_type_field_label" name="page_type_field[label]" required="required" class="form-control" /></div>
+                            <div class="mb-3"><label for="page_type_field_code" class="form-label required">
+            <span class="bo-form-label__text">Code</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">What a template reads the value by, as cms_page.fields.code. Lowercase letters, digits and underscores; it cannot change once the field exists.</small></label><input type="text" id="page_type_field_code" name="page_type_field[code]" required="required" class="form-control" /></div>
+                            <div data-cms-field-setting="unit" class="mb-3"><label for="page_type_field_unit" class="form-label">
+            <span class="bo-form-label__text">Unit</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Written after the value, such as &quot;kg&quot; or &quot;people&quot;.</small></label><input type="text" id="page_type_field_unit" name="page_type_field[unit]" class="form-control" /></div>
+                            <div data-cms-field-setting="choices" class="mb-3"><label for="page_type_field_choices" class="form-label">
+            <span class="bo-form-label__text">Words offered</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">One per line, shown as they are in every language.</small></label><textarea id="page_type_field_choices" name="page_type_field[choices]" rows="4" class="form-control"></textarea></div>
+                            <div class="row" data-cms-field-setting="bounds">
+                                <div class="col" data-cms-field-setting="min"><div class="mb-3"><label for="page_type_field_min" class="form-label">
+            <span class="bo-form-label__text">Minimum</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="page_type_field_min" name="page_type_field[min]" class="form-control" /></div></div>
+                                <div class="col"><div class="mb-3"><label for="page_type_field_max" class="form-label">
+            <span class="bo-form-label__text">Maximum</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">For a number, the highest value; for a text, the longest it may be.</small></label><input type="text" id="page_type_field_max" name="page_type_field[max]" class="form-control" /></div></div>
+                            </div>
+                            <div data-cms-field-setting="translated" class="form-check mb-3"><input type="checkbox" id="page_type_field_translated" name="page_type_field[translated]" class="form-check-input" value="1"><label for="page_type_field_translated" class="form-check-label">Written again for each language</label></div>
+                            <div class="form-check mb-3"><input type="checkbox" id="page_type_field_required" name="page_type_field[required]" class="form-check-input" value="1"><label for="page_type_field_required" class="form-check-label">A page cannot be published without it</label></div>
+
+                            <button type="submit" class="btn btn-primary" data-testid="cms-page-type-field-submit">
+                                Add the field
+                            </button>
+                        <input type="hidden" id="page_type_field__token" name="page_type_field[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                    </div>
+                </div>
+            </div>
+            </div>
+                        
+                    </main>

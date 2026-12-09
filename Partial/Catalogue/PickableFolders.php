@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Catalogue;
 
+use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
+use OpenStudio\CmsBundle\Partial\Catalogue\TreeOrder;
 use Propel\Runtime\Propel;
 use Thelia\Model\Folder;
 use Thelia\Model\FolderQuery;

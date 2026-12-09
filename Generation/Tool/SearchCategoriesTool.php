@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
-use TheliaCMS\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorToolInterface;
+use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
 use TheliaCMS\Partial\Catalogue\PickableCategories;
-use TheliaCMS\Partial\Catalogue\PickableItem;
 
 final readonly class SearchCategoriesTool implements GeneratorToolInterface
 {

@@ -14,22 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
+use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\Step\ImportedContent;
+use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
+use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Search\SearchTextExtractor;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageSearch;
-use TheliaCMS\Model\CmsPageSearchQuery;
-use TheliaCMS\Page\PageAuthorship;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Search\SearchTextExtractor;
-use TheliaCMS\Zone\HeaderZone;
+use Symfony\Component\Clock\Clock;
 
 /**
  * The pages of a file, with their content in every language and their search entry.
@@ -46,6 +50,9 @@ final readonly class PagesStep
         private HeaderZone $zones,
         private ContentKinds $kinds,
         private PageAuthorship $authorship,
+        private PageRows $pages,
+        private PageContentRows $contents,
+        private PageSearchRows $search,
     ) {
     }
 
@@ -62,7 +69,7 @@ final readonly class PagesStep
         ConnectionInterface $connection,
     ): array {
         $pageIds = [];
-        $knownTypes = $this->pageTypes->codes($connection);
+        $knownTypes = $this->pageTypes->codes();
         $zoneImported = false;
 
         foreach ($document->pages() as $page) {
@@ -104,62 +111,76 @@ final readonly class PagesStep
             // site that is one, whatever the file calls it. A content of
             // another kind has none either, and nothing of the site to be
             // found by: it comes in as a new one, and replaces nothing.
-            $existing = $isZone ? $this->zones->find($connection) : ($isKind ? null : $this->addresses->existing($translations, $parentId));
+            $existing = $isZone ? $this->zones->find() : ($isKind ? null : $this->addresses->existing($translations, $parentId));
             $zoneImported = $zoneImported || $isZone;
 
             if (null !== $existing && !$options->replace) {
-                $pageIds[$uid] = (int) $existing->getId();
+                $pageIds[$uid] = $existing->id;
                 $report->skipped('pages');
 
                 continue;
             }
 
-            $model = $existing ?? new CmsPage();
-            $isModel = !$isKind && $this->taxonomy->isModel($page, $existing, $report, $connection);
-            $model
-                ->setParent($parentId)
-                ->setPosition($isZone || $isKind ? 0 : (int) ($page['position'] ?? 0))
+            $isModel = !$isKind && $this->taxonomy->isModel($page, $existing?->id, $report, $connection);
+            $author = $this->authorship->author();
+            $modelColumn = $isModel ? 1 : ($isZone || $isKind ? ContentKinds::MODEL : 0);
+            $values = new NewPage(
+                parent: $parentId,
+                position: $isZone || $isKind ? 0 : (int) ($page['position'] ?? 0),
                 // The model of a type, a hidden content and a zone left over are
                 // never online as pages, whatever the file says.
-                ->setVisible(!$isModel && !$isZone && !$isKind && !$demotedZone && ($page['visible'] ?? true) ? 1 : 0)
-                ->setPageType($this->taxonomy->pageTypeOf($page, $report, $connection, $knownTypes))
-                ->setModel($isModel ? 1 : ($isZone || $isKind ? ContentKinds::MODEL : 0))
-                ->setContentKind($isZone || $isKind ? $kindCode : null)
+                visible: !$isModel && !$isZone && !$isKind && !$demotedZone && ($page['visible'] ?? true) ? 1 : 0,
+                pageType: $this->taxonomy->pageTypeOf($page, $report, $connection, $knownTypes),
+                model: $modelColumn,
+                contentKind: $isZone || $isKind ? $kindCode : null,
                 // A file written before the setting existed keeps what the page has, or the band.
-                ->setTitleBand(\array_key_exists('title_band', $page) ? (($page['title_band'] ?? true) ? 1 : 0) : ($existing?->getTitleBand() ?? 1))
-                ->setFields(self::fieldsJson($page['fields'] ?? null))
-                ->setTagId($this->taxonomy->tagIdOf($page, $report, $connection))
-                ->setImageId($this->mappedImage($page['image_id'] ?? null, $mediaMap))
-                ->setPublishAt(ImportedDate::parse($page['publish_at'] ?? null))
-                ->setUnpublishAt(ImportedDate::parse($page['unpublish_at'] ?? null));
+                titleBand: \array_key_exists('title_band', $page) ? (($page['title_band'] ?? true) ? 1 : 0) : ($existing->titleBand ?? 1),
+                fields: self::fieldsJson($page['fields'] ?? null),
+                imageId: $this->mappedImage($page['image_id'] ?? null, $mediaMap),
+                tagId: $this->taxonomy->tagIdOf($page, $report, $connection),
+                publishAt: ImportedDate::parse($page['publish_at'] ?? null),
+                unpublishAt: ImportedDate::parse($page['unpublish_at'] ?? null),
+                createdBy: $author,
+            );
 
-            foreach ($translations as $locale => $translation) {
-                $model->setLocale((string) $locale)
-                    ->setTitle((string) ($translation['title'] ?? ''))
-                    ->setChapo($this->summaryHtml($translation['chapo'] ?? null, $options))
-                    ->setDescription($this->summaryHtml($translation['description'] ?? null, $options))
-                    ->setFixedUrl(\is_string($translation['fixed_url'] ?? null) && '' !== trim($translation['fixed_url']) ? trim($translation['fixed_url']) : null)
-                    ->setMetaTitle($translation['meta_title'] ?? null)
-                    ->setMetaDescription($translation['meta_description'] ?? null)
-                    ->setOgTitle($translation['og_title'] ?? null)
-                    ->setOgDescription($translation['og_description'] ?? null)
-                    ->setOgImageId($this->mappedImage($translation['og_image_id'] ?? null, $mediaMap))
-                    ->setTwitterCard($translation['twitter_card'] ?? null)
-                    ->setCanonical($translation['canonical'] ?? null)
-                    ->setNoindex(($translation['noindex'] ?? false) ? 1 : 0)
-                    ->setNofollow(($translation['nofollow'] ?? false) ? 1 : 0)
-                    ->setTranslatedFields(self::fieldsJson($translation['fields'] ?? null));
+            // Imported by whoever runs the import, nobody from the command line. The creation, the texts and the
+            // contents go through the storage on the connection of the unit the importer holds.
+            if (null === $existing) {
+                $id = $this->pages->create($values);
+            } else {
+                $id = $existing->id;
+                $this->pages->overwrite($id, $values, $author);
             }
 
-            // Imported by whoever runs the import, nobody from the command line.
-            $this->authorship->stamp($model)->save($connection);
-            $pageIds[$uid] = (int) $model->getId();
+            foreach ($translations as $locale => $translation) {
+                // The segment of the address is the one the table holds: the address below rewrites it.
+                $this->pages->writeTexts($id, new StoredPageTexts(
+                    (string) $locale,
+                    (string) ($translation['title'] ?? ''),
+                    $this->pages->textsIn($id, (string) $locale)->slug,
+                    \is_string($translation['fixed_url'] ?? null) && '' !== trim($translation['fixed_url']) ? trim($translation['fixed_url']) : null,
+                    $this->summaryHtml($translation['chapo'] ?? null, $options),
+                    $this->summaryHtml($translation['description'] ?? null, $options),
+                    $translation['meta_title'] ?? null,
+                    $translation['meta_description'] ?? null,
+                    $translation['og_title'] ?? null,
+                    $translation['og_description'] ?? null,
+                    $this->mappedImage($translation['og_image_id'] ?? null, $mediaMap),
+                    $translation['twitter_card'] ?? null,
+                    $translation['canonical'] ?? null,
+                    ($translation['noindex'] ?? false) ? 1 : 0,
+                    ($translation['nofollow'] ?? false) ? 1 : 0,
+                    self::fieldsJson($translation['fields'] ?? null),
+                ), $author);
+            }
 
-            $this->importPageContents($model, $document->carriesDocuments() ? $page['contents'] ?? [] : [], $mediaMap, $options, $report, $connection, $demotedZone);
+            $pageIds[$uid] = $id;
+
+            $this->importPageContents($id, $modelColumn, $document->carriesDocuments() ? $page['contents'] ?? [] : [], $mediaMap, $options, $report, $demotedZone);
 
             // A hidden content has no address: it is drawn where its kind says, not served.
             foreach ($isZone || $isKind ? [] : $translations as $locale => $translation) {
-                $this->addresses->refresh($model, (string) $locale, $translation['slug'] ?? null, $report);
+                $this->addresses->refresh($id, (string) $locale, $translation['slug'] ?? null, $report);
             }
 
             null !== $existing ? $report->replaced('pages') : $report->created('pages');
@@ -203,69 +224,44 @@ final readonly class PagesStep
      * @param array<string, mixed> $contents
      * @param array<int, int>      $mediaMap
      */
-    private function importPageContents(CmsPage $page, array $contents, array $mediaMap, ImportOptions $options, ImportReport $report, ConnectionInterface $connection, bool $withoutPublished = false): void
+    private function importPageContents(int $pageId, int $pageModel, array $contents, array $mediaMap, ImportOptions $options, ImportReport $report, bool $withoutPublished = false): void
     {
         foreach ($contents as $locale => $content) {
             $locale = (string) $locale;
-            $where = \sprintf('page "%s" in %s', $page->setLocale($locale)->getTitle(), $locale);
-
-            $model = CmsPageContentQuery::create()
-                ->filterByPageId($page->getId())
-                ->filterByLocale($locale)
-                ->findOne()
-                ?? (new CmsPageContent())->setPageId($page->getId())->setLocale($locale);
+            $title = (string) $this->pages->textsIn($pageId, $locale)->title;
+            $where = \sprintf('page "%s" in %s', $title, $locale);
 
             // The model of a type is never published: a version the file
             // gives it, edited by hand or written elsewhere, is left out.
             // Nor is a zone left over, imported as a draft page.
-            $published = $withoutPublished || 1 === $page->getModel() ? [] : $content;
+            $published = $withoutPublished || 1 === $pageModel ? [] : $content;
             $publishedHtml = $this->content->html($published['published_html'] ?? null, $mediaMap, $options, $report, 'The published version of '.$where);
+            $publishedAt = ImportedDate::parse($published['published_at'] ?? null);
 
-            $model
-                ->setDraftDocument($this->content->document($content['draft_document'] ?? null, $mediaMap, $report, 'The draft of '.$where))
-                ->setDraftHtml($this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, 'The draft of '.$where))
-                ->setDraftProvenance(ProvenanceMark::normalize($content['draft_provenance'] ?? null))
-                // A draft replaced moves its version: a screen open on the one it
-                // replaces is refused rather than writing over the import.
-                ->setDraftVersion($model->isNew() ? 0 : (int) $model->getDraftVersion() + 1)
-                ->setPublishedDocument($this->content->document($published['published_document'] ?? null, $mediaMap, $report, 'The published version of '.$where))
-                ->setPublishedHtml($publishedHtml)
-                ->setPublishedProvenance(ProvenanceMark::normalize($published['published_provenance'] ?? null))
-                ->setPublishedAt(ImportedDate::parse($published['published_at'] ?? null));
-
-            // The back office reads "edited since it went live" from this
-            // column against the publication date. Saving without setting it
-            // stamps it with the time of the import, and every page of a
-            // restored site then asks to be published again.
-            $model->setUpdatedAt(
-                ImportedDate::parse($content['updated_at'] ?? null)
-                ?? $model->getPublishedAt()
-                ?? new \DateTimeImmutable(),
-            );
-
-            $model->save($connection);
+            // A draft replaced moves its version (the storage does it): a screen open on the one it
+            // replaces is refused rather than writing over the import.
+            // The back office reads "edited since it went live" from the date of the last update
+            // against the publication date: it is the one the file carries, or the publication, or now,
+            // else every page of a restored site asks to be published again.
+            $this->contents->overwrite($pageId, $locale, new ImportedPageContent(
+                $this->content->document($content['draft_document'] ?? null, $mediaMap, $report, 'The draft of '.$where),
+                $this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, 'The draft of '.$where),
+                ProvenanceNormalizer::normalize($content['draft_provenance'] ?? null),
+                $this->content->document($published['published_document'] ?? null, $mediaMap, $report, 'The published version of '.$where),
+                $publishedHtml,
+                ProvenanceNormalizer::normalize($published['published_provenance'] ?? null),
+                $publishedAt,
+                ImportedDate::parse($content['updated_at'] ?? null) ?? $publishedAt ?? Clock::get()->now(),
+            ));
 
             // Without this, an imported site answers nothing at all on its own
             // search page: the index is built at publish time, and importing is
             // not publishing.
             // A hidden content is in no search: it is no page of the site.
-            if (null !== $model->getPublishedAt() && ContentKinds::MODEL !== $page->getModel()) {
-                $this->index($page, $locale, $publishedHtml, $connection);
+            if (null !== $publishedAt && ContentKinds::MODEL !== $pageModel) {
+                $this->search->index($pageId, $locale, trim($title.' '.$this->searchText->extract($publishedHtml)));
             }
         }
-    }
-
-    private function index(CmsPage $page, string $locale, ?string $html, ConnectionInterface $connection): void
-    {
-        $index = CmsPageSearchQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($locale)
-            ->findOne()
-            ?? (new CmsPageSearch())->setPageId($page->getId())->setLocale($locale);
-
-        $page->setLocale($locale);
-
-        $index->setContent(trim($page->getTitle().' '.$this->searchText->extract($html)))->save($connection);
     }
 
     /**

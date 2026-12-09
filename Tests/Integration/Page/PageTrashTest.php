@@ -42,7 +42,7 @@ final class PageTrashTest extends CmsIntegrationTestCase
         $chain = $this->chainOfPages(self::DEPTH);
         $deepest = $chain[self::DEPTH - 1];
 
-        $binned = $this->writer()->moveToTrash($chain[0]);
+        $binned = $this->writer()->moveToTrash((int) $chain[0]->getId());
 
         self::assertCount(self::DEPTH, $binned, 'Every page of the chain is binned, however deep it sits.');
 
@@ -69,7 +69,7 @@ final class PageTrashTest extends CmsIntegrationTestCase
 
         self::assertNotSame('', $address, 'The fixture is only meaningful if the deepest page had an address.');
 
-        $this->writer()->moveToTrash($chain[0]);
+        $this->writer()->moveToTrash((int) $chain[0]->getId());
 
         self::assertNull(
             RewritingUrlQuery::create()->findOneByUrl($address),
@@ -92,7 +92,7 @@ final class PageTrashTest extends CmsIntegrationTestCase
 
         $top->setParent((int) $child->getId())->save();
 
-        $binned = $this->writer()->moveToTrash($top);
+        $binned = $this->writer()->moveToTrash((int) $top->getId());
 
         self::assertSame(
             [(int) $top->getId(), (int) $child->getId()],

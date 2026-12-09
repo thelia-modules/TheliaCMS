@@ -14,14 +14,94 @@ declare(strict_types=1);
 
 namespace TheliaCMS;
 
-use FlexyBundle\Toolkit\StoryProviderInterface;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
+use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
+use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
+use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
+use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Form\Countries;
+use OpenStudio\CmsBundle\Form\Mail\MailDelivery;
+use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
+use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Front\EditButtonLinks;
+use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Generation\AiSettingsWording;
+use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
+use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
+use OpenStudio\CmsBundle\Generation\ShopCurrency;
+use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Http\SharedPageCache;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
+use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
+use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
+use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaTags;
+use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionQueue;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Notice\NativeContentBanner;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Page\PageAnnouncer;
+use OpenStudio\CmsBundle\Page\ServedPage;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Partial\PartialFragmentRenderer;
+use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
+use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\AdministratorNames;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
+use OpenStudio\CmsBundle\Settings\Admin\SiteModeHost;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\HostValues;
+use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Settings\SiteFonts;
+use OpenStudio\CmsBundle\Settings\SiteIconSource;
+use OpenStudio\CmsBundle\Skill\SkillFiles;
+use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
+use OpenStudio\CmsBundle\Storage\TransactionBoundary;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
+use OpenStudio\CmsBundle\Zone\Admin\CompetingHeaderNotice;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\EventDispatcher\DependencyInjection\AddEventAliasesPass;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\UX\Icons\IconRegistryInterface;
 use Thelia\Core\Install\Database;
@@ -34,36 +114,96 @@ use Thelia\Model\ProfileResourceQuery;
 use Thelia\Model\Resource;
 use Thelia\Model\ResourceQuery;
 use Thelia\Module\BaseModule;
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Section\SectionStories;
+use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Address\TheliaPageUrls;
+use TheliaCMS\Catalogue\PropelItemContentRows;
+use TheliaCMS\Catalogue\PropelItemRevisionRows;
+use TheliaCMS\Catalogue\TheliaCatalogueItemTitles;
+use TheliaCMS\Catalogue\TheliaCatalogueRecords;
+use TheliaCMS\Compat\Legacy2x;
+use TheliaCMS\Compat\LegacyClassesBoot;
+use TheliaCMS\Compat\LegacyClassesCompiler;
+use TheliaCMS\Compat\LegacyModuleTemplatesCompiler;
+use TheliaCMS\Compat\LegacyServiceTagsCompiler;
+use TheliaCMS\Compat\LegacyTranslationDomainCompiler;
+use TheliaCMS\Content\Editing\PropelContentStepRows;
+use TheliaCMS\Content\Section\FlexyShowcase;
+use TheliaCMS\Content\Site\PropelComponentRows;
+use TheliaCMS\Form\PropelFormRows;
+use TheliaCMS\Form\PropelSubmissionRows;
+use TheliaCMS\Form\PropelThrottleCounter;
+use TheliaCMS\Form\TheliaCountries;
+use TheliaCMS\Form\TheliaMailDelivery;
+use TheliaCMS\Front\TheliaEditButtonLinks;
+use TheliaCMS\Generation\Admin\TheliaContentTargetResolver;
+use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Generation\Ai\AiAvailability;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaKeptPrompts;
+use TheliaCMS\Generation\Component\TheliaCatalogueSamples;
+use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
+use TheliaCMS\Generation\PropelGenerationLedger;
+use TheliaCMS\Generation\TheliaAiSettingsWording;
+use TheliaCMS\Generation\TheliaProvenanceMarks;
+use TheliaCMS\Generation\TheliaShopCurrency;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
+use TheliaCMS\Http\Admin\CmsAdminTemplatesCompiler;
+use TheliaCMS\Http\Admin\TheliaAdminAssets;
 use TheliaCMS\Http\SharedCache\CmsSharedCacheContributor;
 use TheliaCMS\Http\SharedCache\CoreSharedCache;
 use TheliaCMS\Http\SharedCache\SharedMaxAgeCapListener;
 use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
-use TheliaCMS\Media\Icon\CmsIconRegistry;
-use TheliaCMS\Media\Icon\IconCacheInvalidator;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
+use TheliaCMS\Locale\AlternateUrls;
+use TheliaCMS\Locale\CoreTranslationsCompiler;
+use TheliaCMS\Locale\ShopTranslationsCompiler;
+use TheliaCMS\Locale\TheliaLanguages;
+use TheliaCMS\Media\Icon\PropelIconNameRows;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
+use TheliaCMS\Media\Library\TheliaMediaTags;
+use TheliaCMS\Media\Library\TheliaSvgCleaner;
+use TheliaCMS\Media\Video\MessengerVideoConversionQueue;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
+use TheliaCMS\Menu\PropelMenuRows;
+use TheliaCMS\Menu\TheliaCatalogueMenuTargets;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
-use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\Kind\KindContents;
-use TheliaCMS\Page\PageAddressRemover;
-use TheliaCMS\Partial\PartialFragmentRenderer;
-use TheliaCMS\Partial\PartialFragmentRendererInterface;
+use TheliaCMS\Notice\NativeContentNotice;
+use TheliaCMS\Page\Admin\CmsActivityLog;
+use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageContentRows;
+use TheliaCMS\Page\PropelPageListRows;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRevisionRows;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Page\PropelPageSearchRows;
+use TheliaCMS\Page\PropelPageTagRows;
+use TheliaCMS\Page\PropelPageTypeRows;
+use TheliaCMS\Script\PropelScriptRows;
+use TheliaCMS\Search\ShowcaseSearchRoutes;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
 use TheliaCMS\Security\CmsAdminResourcesCompiler;
-use TheliaCMS\Security\CmsResources;
+use TheliaCMS\Security\TheliaAdministratorAccess;
+use TheliaCMS\Security\TheliaAdministratorNames;
 use TheliaCMS\Seo\CmsPageHreflangListener;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Seo\PageCanonicalListener;
-use TheliaCMS\Seo\StandInPageCanonicalListener;
-use TheliaCMS\Settings\CmsSettings;
+use TheliaCMS\Seo\RequestPageHead;
+use TheliaCMS\Settings\Admin\TheliaGeneratorSettingsHost;
+use TheliaCMS\Settings\Admin\TheliaSiteModeHost;
+use TheliaCMS\Settings\ModuleConfigSettingStore;
+use TheliaCMS\Settings\TheliaHostValues;
+use TheliaCMS\Settings\TheliaSiteIconSource;
+use TheliaCMS\Skill\PropelSkillRows;
+use TheliaCMS\Storage\PropelTransactionBoundary;
+use TheliaCMS\Theme\OpenStudioCmsTemplatesCompiler;
+use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
+use TheliaCMS\Webhook\PageWebhooks;
+use TheliaCMS\Webhook\SubmissionWebhook;
 use TheliaCMS\Webhook\WebhookEventsCompiler;
+use TheliaCMS\Zone\Admin\HeaderHighlightsNotice;
 // The class CmsPageIndex extends. Importing it costs nothing when TntSearch is
 // absent, and without the import the guard below would name TheliaCMS\BaseIndex.
 use TntSearch\Index\BaseIndex;
@@ -82,21 +222,21 @@ class TheliaCMS extends BaseModule
      * Whatever describes a response reads the request, not the render, so this
      * is how those readers are told the two do not agree.
      */
-    public const string STAND_IN_PAGE_ATTRIBUTE = '_cms_stand_in_page_id';
+    public const string STAND_IN_PAGE_ATTRIBUTE = ServedPage::STAND_IN;
 
     /**
      * Request attribute holding the id of the CMS page a response renders, set
      * before it is rendered, on its own address or in place of a missing one.
      * Never set by a preview: what reads it is told a visitor sees this page.
      */
-    public const string SERVED_PAGE_ATTRIBUTE = '_cms_served_page_id';
+    public const string SERVED_PAGE_ATTRIBUTE = ServedPage::PAGE;
 
     /**
-     * The canonical address the editor typed for the page a response renders,
-     * set before it is rendered: the head of the theme asks SEOne for it
-     * halfway through the rendering, and PageCanonicalListener answers.
+     * The head of the page a response renders (a PageHead of the core), computed
+     * before it is rendered: the theme, and SEOne halfway through the rendering,
+     * read it from the request.
      */
-    public const string PAGE_CANONICAL_ATTRIBUTE = '_cms_page_canonical';
+    public const string PAGE_HEAD_ATTRIBUTE = ServedPage::HEAD;
 
     public function preActivation(?ConnectionInterface $con = null): bool
     {
@@ -120,10 +260,7 @@ class TheliaCMS extends BaseModule
             // A site that lost this flag but kept its pages (a config purged by
             // hand, a restored dump) already has its home and legal pages, or
             // chose not to.
-            if (0 === CmsPageQuery::create()->count()) {
-                (new HomePageSeeder())->seed();
-                (new LegalPagesSeeder())->seed();
-            }
+            self::seedWhenNoPage();
 
             self::setConfigValue('is_initialized', '1');
         }
@@ -133,6 +270,24 @@ class TheliaCMS extends BaseModule
         (new MenuSeeder())->seed();
         $this->regenerateRewrittenUrls();
         $this->tellTheConsoleAboutTheExistingContents();
+    }
+
+    /**
+     * The home page and the legal pages, when the site holds no page at all: a site that lost its flag but kept its
+     * pages (a config purged by hand, a restored dump) has them already, or chose not to.
+     *
+     * @return bool whether the pages were seeded
+     */
+    public static function seedWhenNoPage(): bool
+    {
+        if (0 !== (new PropelPageRows())->count()) {
+            return false;
+        }
+
+        (new HomePageSeeder())->seed();
+        (new LegalPagesSeeder())->seed();
+
+        return true;
     }
 
     /**
@@ -232,7 +387,7 @@ class TheliaCMS extends BaseModule
 
         // A site already in showcase mode hides its prices from this version on,
         // without a save of the settings.
-        (new ShowcasePriceDisplay())->follow((new CmsSettings())->siteMode());
+        (new ShowcasePriceDisplay())->follow((new CmsSettings(new ModuleConfigSettingStore()))->siteMode());
     }
 
     /**
@@ -279,23 +434,12 @@ class TheliaCMS extends BaseModule
      */
     private function regenerateRewrittenUrls(): void
     {
-        $urls = new CmsUrlService();
+        $urls = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows());
 
         // A hidden content of a kind (the header zone included) has no address to put back.
-        $pages = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByModel(ContentKinds::MODEL, Criteria::NOT_EQUAL)
-            ->find();
-
-        foreach ($pages as $page) {
-            $locales = CmsPageContentQuery::create()
-                ->filterByPageId($page->getId())
-                ->select(['Locale'])
-                ->find()
-                ->toArray();
-
-            foreach (array_unique($locales) as $locale) {
-                $urls->rebuild($page, (string) $locale);
+        foreach ((new PropelPageRows())->idsOutOfTheBin(exceptModel: ContentKinds::MODEL) as $pageId) {
+            foreach ((new PropelPageContentRows())->locales($pageId) as $locale) {
+                $urls->rebuild($pageId, $locale);
             }
         }
     }
@@ -387,18 +531,35 @@ class TheliaCMS extends BaseModule
      */
     public function preDeactivation(?ConnectionInterface $con = null): bool
     {
-        (new PageAddressRemover())->removeOfAllPages($con);
+        (new TheliaPageAddresses())->removeOfAllPages();
 
         return true;
     }
 
     public static function getCompilers(): array
     {
-        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler()];
+        return [
+            new CmsAdminResourcesCompiler(),
+            new WebhookEventsCompiler(),
+            new CmsAdminTemplatesCompiler(),
+            new OpenStudioCmsTemplatesCompiler(),
+            new CoreTranslationsCompiler(),
+            // The services of the core say the texts a shop overrode in local/I18n (lot 9L).
+            new ShopTranslationsCompiler(),
+            // What a theme or a module written for 2.x names, deprecated until 4.0 (UPGRADE-3.0.md).
+            new AddEventAliasesPass(Legacy2x::EVENTS),
+            new LegacyServiceTagsCompiler(),
+            new LegacyClassesCompiler(),
+            new LegacyModuleTemplatesCompiler(),
+            new LegacyTranslationDomainCompiler(),
+        ];
     }
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
     {
+        // The core, under OpenStudio\CmsBundle\ in src/ of the bundle (openstudio/cms-bundle): it names no class of Thelia.
+        CoreServices::configure($servicesConfigurator);
+
         $servicesConfigurator->load(self::getModuleCode().'\\', __DIR__)
             ->exclude([
                 __DIR__.'/I18n/*',
@@ -409,89 +570,23 @@ class TheliaCMS extends BaseModule
                 // autoconfiguration would tag them and the editor would offer
                 // a "Fake" block in production.
                 __DIR__.'/Tests/*',
-                // Value objects: instantiated by the services that build them,
-                // never wired by the container.
-                __DIR__.'/Catalogue/CatalogueItem.php',
-                __DIR__.'/Evaluation/Run.php',
-                __DIR__.'/Evaluation/BriefReport.php',
-                __DIR__.'/Content/Document.php',
-                __DIR__.'/Content/Section.php',
-                __DIR__.'/Content/Pipeline/StimulusAttributeSanitizer.php',
-                __DIR__.'/Http/ContentSecurityPolicy.php',
-                __DIR__.'/Content/Prop.php',
-                __DIR__.'/Content/Editing/ContentKey.php',
-                __DIR__.'/Content/Editing/ContentSnapshot.php',
-                __DIR__.'/Content/Editing/Revision.php',
-                __DIR__.'/Content/Editing/RestorableDraft.php',
-                __DIR__.'/Content/Editing/TranslationSource.php',
-                __DIR__.'/Content/Editing/TranslationLink.php',
-                __DIR__.'/Generation/TranslationBackfillOutcome.php',
                 // Payloads of the webhooks: built by the transformer of the core.
                 __DIR__.'/Webhook/*Payload.php',
-                // Built per call by ContentTargets, around the page or the item they serve.
-                __DIR__.'/Page/Admin/PageContentTarget.php',
-                __DIR__.'/Page/Admin/PageContentRow.php',
-                // Built by LinkedPagesFinder for the drawer of the pages of an element.
-                __DIR__.'/Page/Admin/LinkedPage.php',
-                __DIR__.'/Page/Admin/LinkedPages.php',
-                __DIR__.'/Page/Admin/KindContentTarget.php',
-                // Raised with the refusal of the kind, never wired by the container.
-                __DIR__.'/Content/Kind/KindContentDeletionRefusedException.php',
+                // Built per call by ContentTargets, around the item they serve.
                 __DIR__.'/Catalogue/Admin/ItemContentTarget.php',
                 __DIR__.'/Catalogue/Admin/ItemContentRow.php',
-                __DIR__.'/Content/PropSchema.php',
-                __DIR__.'/Content/PropType.php',
-                __DIR__.'/Content/EmbedPlatform.php',
-                __DIR__.'/Content/EmbedAddress.php',
-                __DIR__.'/Content/InvalidDocumentException.php',
-                __DIR__.'/Content/UnknownSectionException.php',
                 // Built by their providers, one per partial or per component
                 // of the theme, never wired by the container.
-                __DIR__.'/Content/Partial/PartialSection.php',
-                __DIR__.'/Content/Theme/ThemeComponentSection.php',
-                __DIR__.'/Content/Theme/ThemeSections.php',
-                __DIR__.'/Content/Site/SiteComponentSection.php',
-                __DIR__.'/Content/Site/SiteComponent.php',
-                __DIR__.'/Content/Site/InvalidSiteComponentException.php',
-                __DIR__.'/Generation/Brief.php',
-                __DIR__.'/Generation/ReferenceFile.php',
-                __DIR__.'/Generation/ReferenceFileRefusedException.php',
-                __DIR__.'/Generation/Component/ComponentRequest.php',
-                __DIR__.'/Generation/Component/ComponentResult.php',
-                __DIR__.'/Generation/Component/ComponentCandidate.php',
-                __DIR__.'/Generation/Component/SampleMediaItem.php',
-                __DIR__.'/Generation/Component/SampleRecord.php',
-                __DIR__.'/Generation/GenerationRequest.php',
-                __DIR__.'/Generation/GenerationResult.php',
-                __DIR__.'/Generation/PageHeader.php',
-                __DIR__.'/Generation/HeaderOutcome.php',
-                __DIR__.'/Generation/Alongside.php',
-                __DIR__.'/Generation/GenerationTarget.php',
-                __DIR__.'/Generation/DocumentProblem.php',
-                __DIR__.'/Generation/Admin/ContentSubject.php',
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
-                __DIR__.'/Generation/Usage.php',
-                __DIR__.'/Skill/Skill.php',
+                // Defined by ShopTranslationsCompiler, which hands it to the services of the core.
+                __DIR__.'/Locale/ShopOverridingTranslator.php',
                 // Registered below, guarded: it implements an interface of the
                 // Flexy theme.
                 __DIR__.'/Content/Section/SectionStories.php',
+                // Same, for the pages given to the component showcase: it implements one of its interfaces.
+                __DIR__.'/Content/Section/SectionShowcasePages.php',
                 // Value objects and messages of the video conversion, built by the code that sends them.
                 __DIR__.'/Media/Video/ConvertVideo.php',
-                __DIR__.'/Media/Video/ProcessOutcome.php',
-                __DIR__.'/Page/Document/PageDocument.php',
-                __DIR__.'/Page/Document/PageDocumentLink.php',
-                __DIR__.'/Page/Document/PageDocumentUpload.php',
-                __DIR__.'/Page/Admin/PageDocumentRow.php',
-                __DIR__.'/Page/PageCard.php',
-                __DIR__.'/Page/PageImage.php',
-                __DIR__.'/Page/PageTagName.php',
-                __DIR__.'/Page/PageTemplate.php',
-                __DIR__.'/Page/PageTypeCode.php',
-                __DIR__.'/Page/PublishedPage.php',
-                __DIR__.'/Partial/Catalogue/PickableItem.php',
-                __DIR__.'/Partial/PartialProp.php',
-                __DIR__.'/Settings/ElementStyle.php',
-                __DIR__.'/Settings/SiteTypography.php',
                 // Registered below, guarded: it implements a SEOne interface.
                 __DIR__.'/Seo/*',
                 // Same, for TntSearch: the class extends one of its own, so
@@ -500,13 +595,26 @@ class TheliaCMS extends BaseModule
                 // Same, for the shared cache of the public pages of the core,
                 // absent from a core that predates it.
                 __DIR__.'/Http/SharedCache/*',
-                // Registered below: the pool of ux-icons is wired by hand, and
-                // the registry implements one of its interfaces.
-                __DIR__.'/Media/Icon/IconCacheInvalidator.php',
-                __DIR__.'/Media/Icon/CmsIconRegistry.php',
+                // Registered below, as a decorator of the route loader.
+                __DIR__.'/Search/ShowcaseSearchRoutes.php',
+                // The compiler passes and the table of what 2.x named: never services.
+                __DIR__.'/Compat/*',
+                // The aliases of the five classes 2.x documented (files at their old paths, each a class_alias() and a deprecation,
+                // read only when something names the old class): loaded as services they would register the classes of the bundle a
+                // second time, and every host would see the deprecations.
+                __DIR__.'/Content/Kind/ContentKind.php',
+                __DIR__.'/Page/Kind/KindContents.php',
+                __DIR__.'/Form/SubmissionCheckEvent.php',
+                __DIR__.'/Page/PublishedPage.php',
+                __DIR__.'/Page/PageImage.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
+
+        // The condition of the search route (a shop keeps `/search` for its product search): the core declares the route without it.
+        $servicesConfigurator->set(ShowcaseSearchRoutes::class)
+            ->decorate('routing.loader')
+            ->args([new Reference('.inner')]);
 
         // Public so the tests of the screens can replace it by an answer that
         // needs no AI connection, which the database of the tests has none of.
@@ -514,6 +622,28 @@ class TheliaCMS extends BaseModule
             ->autowire(true)
             ->autoconfigure(true)
             ->public();
+        // What the screens of the core ask before they offer a button that calls the generator, per usage.
+        $servicesConfigurator->alias(GeneratorAvailability::class, AiAvailability::class);
+        // The port of the core to the model, and what a call cost: the AI layer of Thelia and its usage log. Public because nothing
+        // asks for them before the callers move to the port, and a private alias nobody references is dropped (the test of the wiring reads them).
+        $servicesConfigurator->alias(Gateway::class, TheliaGateway::class)->public();
+        $servicesConfigurator->alias(CallCosts::class, TheliaCallCosts::class)->public();
+        // Whether the usage log of Thelia still keeps the prompt of a call: the ledger keeps its own as long (PromptPurger).
+        $servicesConfigurator->alias(KeptPrompts::class, TheliaKeptPrompts::class);
+        // The products, categories and folders the sample of a component may name: the catalogue of the shop.
+        $servicesConfigurator->alias(CatalogueSamples::class, TheliaCatalogueSamples::class);
+        // Whether the merchant's settings leave the judge of joined files out of a usage (the AI layer runs the judge).
+        $servicesConfigurator->alias(ReferenceFileJudging::class, ReferenceFileJudgeSetting::class);
+        // Where an editor is sent to set the AI up: the AI settings of Thelia.
+        $servicesConfigurator->alias(AiSettingsWording::class, TheliaAiSettingsWording::class);
+        // The client the generator reads the public web with: the one of the webhooks of the core of Thelia.
+        $servicesConfigurator->alias(PublicWebClient::class, TheliaPublicWebClient::class);
+        // The currency the model is told of: the default one of the shop.
+        $servicesConfigurator->alias(ShopCurrency::class, TheliaShopCurrency::class);
+        // Where the screens of the components link to the toolkit of the Flexy theme, where there is one.
+        $servicesConfigurator->alias(ToolkitAddresses::class, ToolkitLink::class);
+        // What the content screen is about: a page (the core's resolver) or a catalogue item of the shop.
+        $servicesConfigurator->alias(ContentTargetResolver::class, TheliaContentTargetResolver::class);
 
         // The API other modules call to write their contents of a kind: nothing of
         // this module takes it, so a private service would be dropped from the
@@ -523,6 +653,15 @@ class TheliaCMS extends BaseModule
             ->autowire(true)
             ->autoconfigure(true)
             ->public();
+        // Loads at every boot the alias files of the old class names the wired services mention (compiled by LegacyClassesCompiler).
+        $servicesConfigurator->set(LegacyClassesBoot::class)
+            ->autowire(true)
+            ->autoconfigure(true);
+
+        // A module of 2.x asks for it by its old name (a type written in a constructor is looked up under that name).
+        $servicesConfigurator->alias('TheliaCMS\Page\Kind\KindContents', KindContents::class)
+            ->public()
+            ->deprecate('thelia/cms-module', '3.0', 'The "%alias_id%" service is deprecated, use "'.KindContents::class.'" instead. The alias is removed in 4.0.');
         $servicesConfigurator->set(ContentKinds::class)
             ->autowire(true)
             ->autoconfigure(true)
@@ -531,6 +670,102 @@ class TheliaCMS extends BaseModule
         // Dynamic blocks are rendered through an interface so the substitution
         // of a page can be unit-tested without a theme behind it.
         $servicesConfigurator->alias(PartialFragmentRendererInterface::class, PartialFragmentRenderer::class);
+
+        // The access port of the core: who is signed in, what they may do, the token of a write.
+        $servicesConfigurator->alias(AdministratorAccess::class, TheliaAdministratorAccess::class);
+        // What an administrator is called on a screen: the first and last name, else the login.
+        // A page that went online or offline is told by the webhooks.
+        $servicesConfigurator->alias(PageAnnouncer::class, PageWebhooks::class);
+        $servicesConfigurator->alias(AdministratorNames::class, TheliaAdministratorNames::class);
+
+        // The activity log port of the core: the system log of the back office.
+        $servicesConfigurator->alias(ActivityLog::class, CmsActivityLog::class);
+        // The scripts and stylesheets of the screens: the adapter copies the source of the bundle under the public folder itself (module_asset() is no longer called), and refreshes the copy when it changes.
+        $servicesConfigurator->alias(AdminAssets::class, TheliaAdminAssets::class);
+
+        // The settings port of the core: the settings of the product in module_config, the values of the shop.
+        $servicesConfigurator->alias(SettingStore::class, ModuleConfigSettingStore::class);
+        $servicesConfigurator->alias(HostValues::class, TheliaHostValues::class);
+        // The icon of the site: the file the store form saves, in the image library of the shop.
+        $servicesConfigurator->alias(SiteIconSource::class, TheliaSiteIconSource::class);
+        // What only a shop has on the settings screen: the site mode and its profile, the AI layer of Thelia.
+        $servicesConfigurator->alias(SiteModeHost::class, TheliaSiteModeHost::class);
+        $servicesConfigurator->alias(GeneratorSettingsHost::class, TheliaGeneratorSettingsHost::class);
+
+        // The languages port of the core: the languages of the shop, of the visitor, of the edited translation.
+        $servicesConfigurator->alias(Languages::class, TheliaLanguages::class);
+        $servicesConfigurator->alias(LanguageAlternates::class, AlternateUrls::class);
+        $servicesConfigurator->alias(ProvenanceMarks::class, TheliaProvenanceMarks::class);
+        // The countries a form offers: the visible ones of the shop.
+        $servicesConfigurator->alias(Countries::class, TheliaCountries::class);
+
+        // The addresses port of the core: the addresses of the pages in rewriting_url, their absolute form.
+        $servicesConfigurator->alias(PageAddresses::class, TheliaPageAddresses::class);
+        $servicesConfigurator->alias(PageUrls::class, TheliaPageUrls::class);
+
+        // The media port of the core: TheliaLibrary holds the files, their records, their tags, the cleaning of a drawing.
+        $servicesConfigurator->alias(MediaLibrary::class, TheliaMediaLibrary::class);
+        $servicesConfigurator->alias(MediaTags::class, TheliaMediaTags::class);
+        $servicesConfigurator->alias(SvgCleaner::class, TheliaSvgCleaner::class);
+
+        // The files the site keeps outside the database, under the local directory of the host, which outlives the deployments.
+        $servicesConfigurator->set(PageDocumentStorage::class)
+            ->autowire(true)
+            ->arg('$directory', THELIA_LOCAL_DIR.'media'.\DIRECTORY_SEPARATOR.'documents'.\DIRECTORY_SEPARATOR.'cms-page'.\DIRECTORY_SEPARATOR);
+        $servicesConfigurator->set(SiteFonts::class)
+            ->autowire(true)
+            ->arg('$directory', THELIA_LOCAL_DIR.'media'.\DIRECTORY_SEPARATOR.'cms-fonts');
+
+        // The storage port of the core: one unit of work on the Propel connection, the tables of the module through Propel.
+        $servicesConfigurator->alias(TransactionBoundary::class, PropelTransactionBoundary::class);
+        $servicesConfigurator->alias(PageDocuments::class, PropelPageDocuments::class);
+        $servicesConfigurator->alias(IconNameRows::class, PropelIconNameRows::class);
+        $servicesConfigurator->alias(VideoConversionRows::class, PropelVideoConversionRows::class);
+        // The videos wait on the heavy queue of the core of Thelia.
+        $servicesConfigurator->alias(VideoConversionQueue::class, MessengerVideoConversionQueue::class);
+        $servicesConfigurator->alias(GenerationLedger::class, PropelGenerationLedger::class);
+        $servicesConfigurator->alias(MenuRows::class, PropelMenuRows::class);
+        // The records of the shop a document may name, read through the models of the core of Thelia.
+        $servicesConfigurator->alias(CatalogueRecords::class, TheliaCatalogueRecords::class);
+        // The items of the shop a menu entry points at.
+        $servicesConfigurator->alias(CatalogueMenuTargets::class, TheliaCatalogueMenuTargets::class);
+        // The names of the items the page drawers list.
+        $servicesConfigurator->alias(CatalogueItemTitles::class, TheliaCatalogueItemTitles::class);
+        // What the page screens ask of a shop: its own contents to announce, the intake of the images of the page form.
+        $servicesConfigurator->alias(NativeContentBanner::class, NativeContentNotice::class);
+        $servicesConfigurator->alias(ImageUploads::class, CmsMediaWriter::class);
+        // The module of the shop that draws where the header zone draws.
+        $servicesConfigurator->alias(CompetingHeaderNotice::class, HeaderHighlightsNotice::class);
+        // Where the edit button of the site leads: the language by its id, and the document of a catalogue item.
+        $servicesConfigurator->alias(EditButtonLinks::class, TheliaEditButtonLinks::class);
+        $servicesConfigurator->alias(FormRows::class, PropelFormRows::class);
+        $servicesConfigurator->alias(SubmissionRows::class, PropelSubmissionRows::class);
+        $servicesConfigurator->alias(ThrottleCounter::class, PropelThrottleCounter::class);
+        // The mails of a form go out by the mailer of the shop, a kept submission is told by the webhook of the module.
+        $servicesConfigurator->alias(MailDelivery::class, TheliaMailDelivery::class);
+        $servicesConfigurator->alias(SubmissionAnnouncer::class, SubmissionWebhook::class);
+        $servicesConfigurator->alias(ScriptRows::class, PropelScriptRows::class);
+        $servicesConfigurator->alias(ComponentRows::class, PropelComponentRows::class);
+        $servicesConfigurator->alias(SkillRows::class, PropelSkillRows::class);
+        // The skills of a shop: the adapter ships the text of `catalogue` and `page-structure` that talks of products, replacing the neutral one of the core. Public: the integration test reads it, and a private service read by one other is inlined away.
+        $servicesConfigurator->set(SkillFiles::class)
+            ->autowire(true)
+            ->public()
+            ->arg('$hostSkillsDirectories', [__DIR__.'/Skill/skills']);
+        $servicesConfigurator->alias(PageRevisionRows::class, PropelPageRevisionRows::class);
+        $servicesConfigurator->alias(ContentStepRows::class, PropelContentStepRows::class);
+        $servicesConfigurator->alias(PageTypeRows::class, PropelPageTypeRows::class);
+        $servicesConfigurator->alias(PageTagRows::class, PropelPageTagRows::class);
+        $servicesConfigurator->alias(PageRows::class, PropelPageRows::class);
+        $servicesConfigurator->alias(PageContentRows::class, PropelPageContentRows::class);
+        $servicesConfigurator->alias(PageListRows::class, PropelPageListRows::class);
+        $servicesConfigurator->alias(PageReportRows::class, PropelPageReportRows::class);
+        $servicesConfigurator->alias(PageSearchRows::class, PropelPageSearchRows::class);
+        $servicesConfigurator->alias(ItemContentRows::class, PropelItemContentRows::class);
+        $servicesConfigurator->alias(ItemRevisionRows::class, PropelItemRevisionRows::class);
+
+        // The front theme: the active template of Thelia, its parents and its parser.
+        $servicesConfigurator->alias(FrontTheme::class, TheliaFrontTheme::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a
@@ -544,9 +779,10 @@ class TheliaCMS extends BaseModule
                 ->autowire(true)
                 ->autoconfigure(true);
 
-            $servicesConfigurator->set(StandInPageCanonicalListener::class)
+            // Public so the tests can ask it directly what SEOne is told.
+            $servicesConfigurator->set(RequestPageHead::class)
                 ->autowire(true)
-                ->autoconfigure(true);
+                ->public();
 
             $servicesConfigurator->set(PageCanonicalListener::class)
                 ->autowire(true)
@@ -562,6 +798,8 @@ class TheliaCMS extends BaseModule
             $servicesConfigurator->set(CoreSharedCache::class)
                 ->autowire(true)
                 ->autoconfigure(true);
+
+            $servicesConfigurator->alias(SharedPageCache::class, CoreSharedCache::class);
 
             $servicesConfigurator->set(SharedMaxAgeCapListener::class)
                 ->autowire(true)
@@ -581,13 +819,8 @@ class TheliaCMS extends BaseModule
                 ->tag('ux_icons.registry', ['priority' => 0]);
         }
 
-        // The toolkit of the Flexy theme lists the sections of the module when
-        // the theme is there; another theme has no toolkit to list them in.
-        if (interface_exists(StoryProviderInterface::class)) {
-            $servicesConfigurator->set(SectionStories::class)
-                ->autowire(true)
-                ->autoconfigure(true);
-        }
+        // The two pages of sections: to the component showcase itself or to the toolkit of the Flexy theme, never both.
+        FlexyShowcase::registerPages($servicesConfigurator);
 
         // TntSearch is the other soft dependency. Its compiler pass collects
         // the `tntsearch.index` tag, so declaring the service is all it takes;

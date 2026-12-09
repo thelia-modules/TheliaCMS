@@ -14,22 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\MediaKind;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Media\Admin\MediaUsageFinder;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
@@ -63,7 +64,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -98,8 +99,8 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $image = $this->image('Fauteuil');
-        $video = Mp4Videos::row($library, $this->locale(), 'Clip A');
-        $other = Mp4Videos::row($library, $this->locale(), 'Clip B');
+        $video = Mp4VideoRows::row($library, $this->locale(), 'Clip A');
+        $other = Mp4VideoRows::row($library, $this->locale(), 'Clip B');
         $ids = fn (string $query): array => array_column($this->picker($query)['items'], 'id');
 
         self::assertSame([(int) $image->getId()], $ids(''), 'An image by default, as before.');
@@ -132,8 +133,8 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $image = $this->image('Fauteuil');
-        $video = Mp4Videos::row($library, $this->locale(), 'Clip A');
-        $library->retag($video, ['Films']);
+        $video = Mp4VideoRows::row($library, $this->locale(), 'Clip A');
+        $library->retag((int) $video->getId(), ['Films']);
         $ids = fn (string $query): array => array_column($this->picker($query)['items'], 'id');
 
         self::assertEqualsCanonicalizing([(int) $image->getId(), (int) $video->getId()], $ids('?kind=all'));
@@ -167,7 +168,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     public function testAVideoOfTheLibraryIsKeptAndAnImageOrAForeignFileIsNot(): void
     {
         $page = $this->pageWith(null);
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $image = $this->image('Fauteuil');
         $foreign = (new LibraryImage())->setFileName('produit.mp4')->setMimeType('video/mp4');
         $foreign->setLocale($this->locale())->setTitle('Video of a product');
@@ -192,7 +193,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
         $stored = $this->getService(CmsMediaLibrary::class)->ownedImage((int) $id, MediaKind::Video);
 
         self::assertNotNull($stored, 'The MP4 is a video of the library of the CMS, and the section holds its id.');
-        self::assertSame('video/mp4', $stored->getMimeType());
+        self::assertSame('video/mp4', $stored->mimeType);
     }
 
     public function testAnImageSentForTheVideoIsRefusedAndNothingJoinsTheLibrary(): void
@@ -215,7 +216,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     public function testTheVideoOfARowIsKeptWithItsRow(): void
     {
         $page = $this->pageWith(null);
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $form = $this->dialog($page)->filter('form[data-cms-section-form]')->form();
         $values = $form->getPhpValues();
         $values[self::FORM]['gallery'][0]['video'] = (string) $video->getId();
@@ -231,7 +232,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     public function testTheTemplateIsGivenTheAddressOfTheFileOnceTheVideoIsChosen(): void
     {
         $page = $this->pageWith(null);
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $this->save($page, (string) $video->getId());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
@@ -284,7 +285,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Video choisie', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('clips', 'Site:ClipCard', ['clip' => $videoId, 'gallery' => [['title' => 'One', 'video' => null]]]),
         ]));
 
@@ -297,7 +298,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

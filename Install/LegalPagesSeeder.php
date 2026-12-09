@@ -14,12 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Install;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Install\LegalPageTemplates;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Page\PropelPageContentRows;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Storage\PropelTransactionBoundary;
 
 /**
  * Creates the legal pages every French site owes its visitors, as drafts.
@@ -32,7 +41,10 @@ use TheliaCMS\Page\CmsUrlService;
 final readonly class LegalPagesSeeder
 {
     public function __construct(
-        private CmsUrlService $urls = new CmsUrlService(),
+        private CmsUrlService $urls = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows()),
+        private PageRows $pages = new PropelPageRows(),
+        private Transactions $transactions = new Transactions(new PropelTransactionBoundary()),
+        private PageContentRows $contents = new PropelPageContentRows(),
     ) {
     }
 
@@ -66,19 +78,18 @@ final readonly class LegalPagesSeeder
                 continue;
             }
 
-            $page = new CmsPage();
-            $page->setParent(0)
-                ->setPosition(++$position)
+            ++$position;
+            $pageId = $this->transactions->run(function () use ($locales, $translations, $position): int {
                 // Online, but with no published content: the page is a draft
                 // until someone writes the real text and hits publish.
-                ->setVisible(1)
-                ->setPageType('default');
+                $pageId = $this->pages->create(new NewPage(position: $position, visible: 1));
 
-            foreach ($locales as $locale) {
-                $page->setLocale($locale)->setTitle($translations[$locale]['title']);
-            }
+                foreach ($locales as $locale) {
+                    $this->pages->writeTexts($pageId, new StoredPageTexts($locale, $translations[$locale]['title']), null);
+                }
 
-            $page->save();
+                return $pageId;
+            });
 
             foreach ($locales as $locale) {
                 $translation = $translations[$locale];
@@ -87,19 +98,14 @@ final readonly class LegalPagesSeeder
                 // renders and publishes later, the same as any other page.
                 $html = LegalPageTemplates::html($translation);
 
-                (new CmsPageContent())
-                    ->setPageId($page->getId())
-                    ->setLocale($locale)
-                    ->setDraftDocument(Document::richText($html)->toJson())
-                    ->setDraftHtml($html)
-                    ->save();
+                $this->contents->create(new NewPageContent($pageId, $locale, Document::richText($html)->toJson(), $html));
 
                 // No explicit slug: the URL is derived from the localized
                 // title, exactly as it is on every later save. Forcing the
                 // English code here would give `legal-notice-2` to every
                 // locale after the first, and leave a pointless 301 behind as
                 // soon as the URLs are regenerated from the titles.
-                $this->urls->refresh($page, $locale);
+                $this->urls->refreshPage($pageId, $locale);
             }
         }
     }

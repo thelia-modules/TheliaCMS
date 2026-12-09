@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Front;
 
+use OpenStudio\CmsBundle\Front\PageDocumentController;
+use OpenStudio\CmsBundle\Http\ShownTags;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,11 +27,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
-use TheliaCMS\Front\PageDocumentController;
-use TheliaCMS\Http\ShownTags;
-use TheliaCMS\Page\Document\PageDocumentRepository;
-use TheliaCMS\Page\Document\PageDocumentStorage;
-use TheliaCMS\Page\Document\PageDocumentUrl;
+use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
 
 /**
  * What a download address may name, before any row is read.
@@ -55,7 +57,7 @@ final class PageDocumentControllerTest extends TestCase
     {
         // The repository would reach for Propel, which a unit test has not booted:
         // the exception below is the only way out.
-        $controller = new PageDocumentController(new PageDocumentRepository(), new PageDocumentStorage(sys_get_temp_dir()), new ShownTags(new RequestStack()));
+        $controller = new PageDocumentController(new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()), new PageDocumentStorage(sys_get_temp_dir()), new ShownTags(new RequestStack()));
 
         $this->expectException(NotFoundHttpException::class);
 

@@ -14,18 +14,22 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
+use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
+use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\UX\Icons\IconFactory;
 use Symfony\UX\Icons\Registry\CacheIconRegistry;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\CmsIconRegistry;
-use TheliaCMS\Media\Icon\IconCacheInvalidator;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\IconNameTakenException;
-use TheliaCMS\Media\Icon\InvalidIconNameException;
+use TheliaCMS\Media\Icon\PropelIconNameRows;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
+use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
@@ -160,7 +164,7 @@ final class IconNamesTest extends CmsIntegrationTestCase
     public function testEveryWriteThatChangesTheDrawingEmptiesTheCacheOfUxIcons(): void
     {
         $pool = new ArrayAdapter();
-        $names = new IconNames(new IconCacheInvalidator($pool));
+        $names = new IconNames(new IconCacheInvalidator($pool), $this->media(), new PropelIconNameRows());
         $chain = new CacheIconRegistry(new CmsIconRegistry($names, new IconFactory(), new NullLogger()), $pool);
         $image = $this->svgImage('<path d="M0 0h1v1z"/>');
 
@@ -185,16 +189,18 @@ final class IconNamesTest extends CmsIntegrationTestCase
         $writer = $this->getService(CmsMediaWriter::class);
         $chain = new CacheIconRegistry(new CmsIconRegistry($names, new IconFactory(), new NullLogger()), $pool);
         $image = $this->svgImage('<path d="M0 0h1v1z"/>');
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
         $names->assign($image->getId(), 'iconnames-writer');
         self::assertStringContainsString('M0 0h1v1z', $chain->get('cms:iconnames-writer')->getInnerSvg());
 
-        $writer->replaceWithPreparedSvg($image, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><path d="M3 3h1v1z"/></svg>', 'new.svg', $this->locale());
+        $record = $this->getService(CmsMediaLibrary::class)->find((int) $image->getId());
+        self::assertNotNull($record);
+        $writer->replaceWithPreparedSvg($record, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><path d="M3 3h1v1z"/></svg>', 'new.svg', $this->locale());
         $image->reload();
         $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
         self::assertStringContainsString('M3 3h1v1z', $chain->get('cms:iconnames-writer')->getInnerSvg());
 
-        $writer->delete($image);
+        $writer->delete($record);
         self::assertNull($names->fileOf('iconnames-writer'));
         self::assertSame(0, $this->rowsNamed('iconnames-writer'));
         self::assertSame('', $chain->get('cms:iconnames-writer')->getInnerSvg());
@@ -231,16 +237,16 @@ final class IconNamesTest extends CmsIntegrationTestCase
             {
                 throw new \RuntimeException('The cache is down.');
             }
-        }));
+        }), $this->media(), new PropelIconNameRows());
         $writer = new CmsMediaWriter(
-            $this->getService(\TheliaLibrary\Service\LibraryImageService::class),
+            $this->media(),
             $this->getService(CmsMediaLibrary::class),
-            $this->getService(\TheliaLibrary\Service\Svg\SvgSanitizerInterface::class),
-            $this->getService(\TheliaCMS\Media\Svg\PreparedSvgStore::class),
+            new TheliaSvgCleaner($this->getService(\TheliaLibrary\Service\Svg\SvgSanitizerInterface::class)),
+            $this->getService(\OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore::class),
             $failing,
             $this->getService(IconCacheInvalidator::class),
-            $this->getService(\TheliaCMS\Media\Video\VideoIntake::class),
-            $this->getService(\TheliaCMS\Media\Video\VideoConversions::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoIntake::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoConversions::class),
         );
         $before = LibraryImageQuery::create()->count();
 
@@ -275,6 +281,11 @@ final class IconNamesTest extends CmsIntegrationTestCase
         $statement->execute(['name' => $name]);
 
         return (int) $statement->fetchColumn();
+    }
+
+    private function media(): MediaLibrary
+    {
+        return new TheliaMediaLibrary($this->getService(\TheliaLibrary\Service\LibraryImageService::class));
     }
 
     private function svgImage(string $body): LibraryImage

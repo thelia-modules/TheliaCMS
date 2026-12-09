@@ -14,23 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\ImageSection;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\LinkedPagesFinder;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Admin\SectionUsageFinder;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\LinkedPagesFinder;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -65,7 +65,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         foreach ([$online, $draft, $binned] as $page) {
             $this->holdComponent($page, self::PROBE);
         }
-        $this->getService(CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
         $this->itemHoldingComponent(self::PROBE);
 
         $number = $this->numberOnScreen('/admin/cms/components', 'cms-component-pages-'.self::PROBE);
@@ -102,9 +102,9 @@ final class LinkedPagesTest extends AdminScreenTestCase
     }
 
     /**
-     * Sabotage: in PageTagRepository::pagesOf(), add `->filterByDeletedAt(null,
-     * Criteria::ISNULL)`: the binned page leaves the list but the number of the
-     * screen still counts it, and the equality goes red.
+     * Sabotage: in PageListSql::idsOfTag(), add `AND deleted_at IS NULL`: the
+     * binned page leaves the list but the number of the screen still counts it
+     * (`countsByTag()`), and the equality goes red.
      */
     public function testATagListsItsPagesTheBinIncluded(): void
     {
@@ -114,7 +114,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         $binned = $this->createPage('Tagged binned');
         $live->setTagId($tag->getId())->save();
         $binned->setTagId($tag->getId())->save();
-        $this->getService(CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
 
         $screen = $this->screen('/admin/cms/tags');
         $number = (int) $screen->filter('[data-testid="cms-tag-pages-'.$tag->getId().'"]')->text();
@@ -138,8 +138,8 @@ final class LinkedPagesTest extends AdminScreenTestCase
     }
 
     /**
-     * Sabotage: in PageTypeRepository::pagesOfType(), remove `filterByModel(0)`:
-     * the model of the type joins the list, which then outgrows the number.
+     * Sabotage: in PageListSql::idsOfType(), remove `AND model = 0`: the model
+     * of the type joins the list, which then outgrows the number.
      */
     public function testAPageTypeListsItsPagesAndNotItsModel(): void
     {
@@ -161,7 +161,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         self::assertSame(2, $this->totalOf($drawer), 'The model is not a page of the type.');
         self::assertSame(2, $drawer->filter('[data-testid="cms-linked-page"]')->count());
         self::assertStringContainsString('type=linked-recipe', (string) $drawer->filter('[data-testid="cms-linked-pages-list"]')->attr('href'));
-        self::assertSame(2, $this->getService(LinkedPagesFinder::class)->find(\TheliaCMS\Page\Admin\LinkedPageKind::PageType, 'linked-recipe', $this->locale(), 1)?->total);
+        self::assertSame(2, $this->getService(LinkedPagesFinder::class)->find(\OpenStudio\CmsBundle\Page\Admin\LinkedPageKind::PageType, 'linked-recipe', $this->locale())?->total);
     }
 
     /**
@@ -174,7 +174,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         $image = $this->cmsImage();
         $document = new Document([new Section('picture', ImageSection::NAME, ['image' => (int) $image->getId(), 'alt' => ''])]);
         $page = $this->createPage('Shows the image');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), $document);
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), $document);
         $this->getService(ContentWriter::class)->saveContent($this->itemTarget(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()), $document);
 
         $screen = $this->screen('/admin/cms/media');
@@ -188,6 +188,27 @@ final class LinkedPagesTest extends AdminScreenTestCase
         self::assertSame(2, $this->totalOf($drawer));
         self::assertSame(1, $drawer->filter('[data-testid="cms-linked-page"][data-type="page"]')->count());
         self::assertSame(1, $drawer->filter('[data-testid="cms-linked-page"][data-type="product"]')->count());
+    }
+
+    /**
+     * Sabotage: in LinkedPagesFinder::rows(), ask the titles of the items for nothing (an empty string) or in another
+     * language: the item is named by its number and the title the shop gave it is gone.
+     */
+    public function testAnItemThatUsesAnImageIsNamedByItsTitleInTheLanguageOfTheDrawer(): void
+    {
+        $image = $this->cmsImage();
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $product = $factory->product($factory->category(), $factory->taxRule(), $factory->currency(), ['title' => 'Linked shop product', 'locale' => $this->locale()]);
+        $this->getService(ContentWriter::class)->saveContent(
+            $this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()),
+            new Document([new Section('picture', ImageSection::NAME, ['image' => (int) $image->getId(), 'alt' => ''])]),
+        );
+
+        $named = $this->getService(LinkedPagesFinder::class)->find(\OpenStudio\CmsBundle\Page\Admin\LinkedPageKind::Media, (string) $image->getId(), $this->locale());
+
+        self::assertNotNull($named);
+        self::assertSame(['Linked shop product'], array_map(static fn ($row): string => $row->title, $named->shown));
+        self::assertSame(['#'.$product->getId()], array_map(static fn ($row): string => $row->title, $this->getService(LinkedPagesFinder::class)->find(\OpenStudio\CmsBundle\Page\Admin\LinkedPageKind::Media, (string) $image->getId(), 'xx_XX')->shown ?? []), 'Not written in that language: named by its number.');
     }
 
     /**
@@ -341,7 +362,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         $image->setDecorative(1);
         $image->setLocale($this->locale())->setFileName('linked.jpg')->setTitle('linked.jpg');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

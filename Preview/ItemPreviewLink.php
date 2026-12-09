@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Preview;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Catalogue\CatalogueItem;
-use TheliaCMS\Catalogue\CatalogueItemType;
 
 /**
  * Shareable links to the draft of the document of a catalogue item, signed

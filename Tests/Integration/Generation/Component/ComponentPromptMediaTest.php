@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation\Component;
 
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Front\BlockStyles;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\ComponentRequest;
-use TheliaCMS\Generation\Component\SampleMedia;
-use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
+use OpenStudio\CmsBundle\Generation\ShopContext;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -120,7 +120,7 @@ final class ComponentPromptMediaTest extends CmsIntegrationTestCase
         $image->setTitle($title);
         $image->setAlt($alt);
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return (int) $image->getId();
     }

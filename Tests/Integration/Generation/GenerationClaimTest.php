@@ -14,13 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\Usage;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GenerationUnavailableException;
-use TheliaCMS\Generation\Usage;
+use Thelia\Model\AdminQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
@@ -67,6 +69,42 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
     }
 
     /**
+     * Sabotage: pass `null` for the name in refusal().
+     */
+    public function testTheRefusalNamesTheEditorWhoStartedTheCall(): void
+    {
+        $this->getPropelConnection()->exec("INSERT INTO admin (firstname, lastname, login, password, locale, email, created_at, updated_at) VALUES ('Claire', 'Claim', 'claim-editor', 'x', 'en_US', 'claim@example.test', NOW(), NOW())");
+        $admin = AdminQuery::create()->findOneByLogin('claim-editor');
+        self::assertNotNull($admin);
+        $name = 'Claire Claim';
+        $page = $this->createPage('Services', published: false);
+        $first = $this->log->claim($this->request($page), 'prompt');
+        CmsPageGenerationQuery::create()->filterById($first)->update(['CreatedBy' => $admin->getId()]);
+
+        try {
+            $refusal = $this->refused(fn () => $this->log->claim($this->request($page), 'prompt'));
+        } finally {
+            $this->getPropelConnection()->exec("DELETE FROM admin WHERE login = 'claim-editor'");
+        }
+
+        self::assertStringEndsWith(' by '.$name.').', $refusal->getMessage());
+    }
+
+    /**
+     * Sabotage: leave the read of runningFor() out of claim().
+     */
+    public function testARunningCallWrittenWithoutAHoldRefusesAClaimAllTheSame(): void
+    {
+        $page = $this->createPage('Services', published: false);
+        $this->log->begin(GenerationRequest::text(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Un texte.')), 'prompt');
+
+        $refusal = $this->refused(fn () => $this->log->claim($this->request($page), 'prompt'));
+
+        self::assertMatchesRegularExpression('/^A generation is already running for this page in this language \(started at \d\d:\d\d by .+\)\.$/', $refusal->getMessage());
+        self::assertSame(1, CmsPageGenerationQuery::create()->filterByTargetId($page->getId())->count());
+    }
+
+    /**
      * Sabotage: leave `->filterByLocale($locale)` out of runningFor().
      */
     public function testAnotherLanguageTargetOrTypeIsNotHeldUp(): void
@@ -75,7 +113,7 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
         $other = $this->createPage('Autre', published: false);
         $this->log->claim($this->request($page), 'prompt');
 
-        $french = GenerationRequest::fromBrief(GenerationTarget::page($page, 'fr_FR'), 'fr_FR', new Brief('Un texte.'));
+        $french = GenerationRequest::fromBrief(TargetOfPage::of($page, 'fr_FR'), 'fr_FR', new Brief('Un texte.'));
         $product = GenerationRequest::fromBrief(GenerationTarget::field('product', (int) $page->getId(), 'Produit', $this->locale()), $this->locale(), new Brief('Un texte.'));
 
         self::assertGreaterThan(0, $this->log->claim($french, 'prompt'), 'Another language.');
@@ -107,7 +145,7 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
         $id = $this->log->claim($this->request($page), 'prompt');
         CmsPageGenerationQuery::create()->filterById($id)->update(['UpdatedAt' => date('Y-m-d H:i:s', time() - GenerationLog::STALE_AFTER - 60)]);
 
-        GenerationLog::interruptStale('page', (int) $page->getId(), $this->locale());
+        $this->log->interruptStale('page', (int) $page->getId(), $this->locale());
 
         self::assertSame(GenerationLog::STATUS_INTERRUPTED, CmsPageGenerationQuery::create()->findPk($id)?->getStatus());
         self::assertNull($this->claimOf($id));
@@ -120,7 +158,7 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
     public function testTheRowOfATextOrAComponentHoldsNothing(): void
     {
         $page = $this->createPage('Services', published: false);
-        $text = GenerationRequest::text(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Un texte.'));
+        $text = GenerationRequest::text(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Un texte.'));
 
         $id = $this->log->begin($text, 'prompt');
         $component = $this->log->beginComponent((int) $page->getId(), $this->locale(), 'brief', 'Un composant.');
@@ -147,7 +185,7 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
             self::fail('The second claim should have been refused.');
         } catch (\Throwable $exception) {
             $cause = $exception->getPrevious() ?? $exception;
-            self::assertStringContainsString(GenerationLog::CLAIM_INDEX, $exception->getMessage().$cause->getMessage());
+            self::assertStringContainsString(GenerationLedger::CLAIM_INDEX, $exception->getMessage().$cause->getMessage());
         }
     }
 
@@ -178,7 +216,7 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
             ],
             $this->readable($seeded, $first),
         );
-        self::assertSame(1, $this->scalar("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'cms_page_generation' AND index_name = '".GenerationLog::CLAIM_INDEX."' AND column_name = 'running_claim'"));
+        self::assertSame(1, $this->scalar("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'cms_page_generation' AND index_name = '".GenerationLedger::CLAIM_INDEX."' AND column_name = 'running_claim'"));
 
         $this->migrate();
 
@@ -197,7 +235,7 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
 
     private function request(\TheliaCMS\Model\CmsPage $page): GenerationRequest
     {
-        return GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Une page qui présente nos services.'));
+        return GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Une page qui présente nos services.'));
     }
 
     private function refused(\Closure $claim): GenerationUnavailableException
@@ -221,7 +259,7 @@ final class GenerationClaimTest extends CmsIntegrationTestCase
     private function useTheTableOfTheSiteBeforeTheUpdate(): void
     {
         $connection = $this->getPropelConnection();
-        $connection->exec('ALTER TABLE cms_page_generation DROP INDEX '.GenerationLog::CLAIM_INDEX);
+        $connection->exec('ALTER TABLE cms_page_generation DROP INDEX '.GenerationLedger::CLAIM_INDEX);
         $connection->exec('ALTER TABLE cms_page_generation DROP COLUMN running_claim');
     }
 

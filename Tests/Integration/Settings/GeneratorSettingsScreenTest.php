@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Settings;
 
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Symfony\Component\DomCrawler\Form;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 

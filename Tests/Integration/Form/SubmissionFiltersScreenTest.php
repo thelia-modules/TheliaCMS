@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionRepository;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\Admin\SubmissionRepository;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Model\CmsFormField;
+use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
@@ -32,6 +33,8 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
  */
 final class SubmissionFiltersScreenTest extends AdminScreenTestCase
 {
+    use ReadsStoredForms;
+
     public function testEachFilterAloneAndTogetherOnTheScreenAndInTheExport(): void
     {
         $form = $this->createForm('filters-each');
@@ -115,9 +118,9 @@ final class SubmissionFiltersScreenTest extends AdminScreenTestCase
         self::assertSame(1, $screen->filter('#cms-submissions-bulk input[type="hidden"][name="answer[topic]"][value="Sales"]')->count(), 'The bulk form carries the answer asked for.');
     }
 
-    private function answers(CmsForm $form): string
+    private function answers(StoredForm $form): string
     {
-        return '/admin/cms/forms/'.$form->getId().'/submissions';
+        return '/admin/cms/forms/'.$form->id.'/submissions';
     }
 
     /**
@@ -138,7 +141,7 @@ final class SubmissionFiltersScreenTest extends AdminScreenTestCase
     /**
      * @return list<int>
      */
-    private function exportedIds(CmsForm $form, string $query): array
+    private function exportedIds(StoredForm $form, string $query): array
     {
         self::assertSame(200, $this->send('GET', $this->answers($form).'/export.json'.$query));
         $rows = json_decode((string) $this->client->getInternalResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
@@ -146,11 +149,9 @@ final class SubmissionFiltersScreenTest extends AdminScreenTestCase
         return array_map(static fn (array $row): int => (int) $row['id'], $rows);
     }
 
-    private function createForm(string $code): CmsForm
+    private function createForm(string $code): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: $code,
             active: true,
             recipients: '',
@@ -167,13 +168,14 @@ final class SubmissionFiltersScreenTest extends AdminScreenTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
 
         return $form;
     }
 
-    private function choiceField(CmsForm $form, string $name, FieldType $type, string $choices, ?CmsFormField $field = null): CmsFormField
+    private function choiceField(StoredForm $form, string $name, FieldType $type, string $choices, ?StoredFormField $field = null): StoredFormField
     {
-        return $this->getService(CmsFormWriter::class)->saveField($form, $field, $this->locale(), new FieldData(
+        $id = $this->getService(CmsFormWriter::class)->saveField($form, $field, $this->locale(), new FieldData(
             type: $type,
             name: $name,
             label: ucfirst($name),
@@ -183,12 +185,14 @@ final class SubmissionFiltersScreenTest extends AdminScreenTestCase
             choices: $choices,
             rows: 0,
         ));
+
+        return (new PropelFormRows())->field($form->id, $id) ?? throw new \LogicException('The field was not stored.');
     }
 
     /**
      * @param array<string, string> $values by name of the question
      */
-    private function submission(CmsForm $form, string $createdAt, array $values, ?string $email = null, string $status = 'new'): int
+    private function submission(StoredForm $form, string $createdAt, array $values, ?string $email = null, string $status = 'new'): int
     {
         $answers = [];
 
@@ -197,7 +201,7 @@ final class SubmissionFiltersScreenTest extends AdminScreenTestCase
         }
 
         $submission = (new CmsFormSubmission())
-            ->setFormId($form->getId())
+            ->setFormId($form->id)
             ->setLocale($this->locale())
             ->setEmail($email)
             ->setData(json_encode($answers, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE))

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouterInterface;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
  * The rules every route of the CMS back office follows, read from the router
@@ -179,7 +179,7 @@ final class WriteRoutesTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Token screens');
         $trashed = $this->createPage('Token trashed');
-        $this->getService(CmsPageWriter::class)->moveToTrash($trashed);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $trashed->getId());
 
         $menu = (new CmsMenu())->setCode('token-screens-menu');
         $menu->setLocale($this->locale())->setTitle('Token screens menu');
@@ -273,7 +273,7 @@ final class WriteRoutesTest extends AdminScreenTestCase
         foreach ($router->getRouteCollection()->all() as $name => $route) {
             $controller = $route->getDefault('_controller');
 
-            if (\is_string($controller) && str_starts_with($controller, 'TheliaCMS\\') && str_starts_with($route->getPath(), self::PREFIX)) {
+            if (\is_string($controller) && (str_starts_with($controller, 'TheliaCMS\\') || str_starts_with($controller, 'OpenStudio\\CmsBundle\\')) && str_starts_with($route->getPath(), self::PREFIX)) {
                 $routes[$name] = $route;
             }
         }

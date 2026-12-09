@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
-use TheliaCMS\Media\Admin\MediaCatalog;
+use OpenStudio\CmsBundle\Media\Admin\MediaCatalog;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -39,7 +41,7 @@ final class MediaThumbnailTest extends CmsIntegrationTestCase
         self::assertStringContainsString('/320,!/0/default.jpg', (string) $raster->thumbnailUrl);
     }
 
-    private function image(string $fileName, int $width, int $height): LibraryImage
+    private function image(string $fileName, int $width, int $height): MediaRecord
     {
         $image = new LibraryImage();
         $image->setLocale($this->locale())
@@ -50,6 +52,6 @@ final class MediaThumbnailTest extends CmsIntegrationTestCase
             ->setFileSize(1000);
         $image->save();
 
-        return $image;
+        return $this->getService(CmsMediaLibrary::class)->find((int) $image->getId()) ?? throw new \LogicException('The image just saved is in the library.');
     }
 }

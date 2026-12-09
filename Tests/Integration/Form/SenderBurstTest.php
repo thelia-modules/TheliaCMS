@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\SubmissionRateLimiter;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Propel\Runtime\ServiceContainer\StandardServiceContainer;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Form\SubmissionRateLimiter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -66,12 +66,15 @@ final class SenderBurstTest extends CmsIntegrationTestCase
     {
         $this->forgetTheSender();
 
-        foreach (glob($this->results.'/*') ?: [] as $file) {
-            unlink($file);
-        }
+        // A test skipped in setUp() made no directory (the empty path would glob the root).
+        if ('' !== $this->results) {
+            foreach (glob($this->results.'/*') ?: [] as $file) {
+                unlink($file);
+            }
 
-        if (is_dir($this->results)) {
-            rmdir($this->results);
+            if (is_dir($this->results)) {
+                rmdir($this->results);
+            }
         }
 
         ConfigQuery::resetCache();

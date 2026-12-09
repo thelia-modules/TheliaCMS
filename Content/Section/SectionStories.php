@@ -30,7 +30,7 @@ final readonly class SectionStories implements StoryProviderInterface
     public const string CATEGORY = 'CMS';
 
     /** The slug the toolkit gives the page that lists every section: the category and the name. */
-    public const string ALL_SECTIONS_SLUG = 'cms-all-sections';
+    public const string ALL_SECTIONS_SLUG = SectionPages::ALL_SECTIONS;
 
     public function stories(): array
     {

@@ -14,23 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentCallers;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentCallers;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SitePropReader;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\ComponentRequest;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsComponentQuery;
-use TheliaCMS\Preview\ComponentPreviewLink;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 

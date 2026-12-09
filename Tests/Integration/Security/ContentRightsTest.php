@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Admin;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Who may do what on the content screen, for both families of content: the

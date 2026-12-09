@@ -14,22 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Sitemap;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
+use OpenStudio\CmsBundle\Sitemap\SitemapEntry;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Model\LangQuery;
 use Thelia\Tools\URL;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Sitemap\SitemapCache;
-use TheliaCMS\Sitemap\SitemapEntry;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -126,7 +127,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $this->emptyTheCache();
         self::assertStringContainsString('<lastmod>'.$yesterday->format('c').'</lastmod>', $this->render($this->languages[0]));
 
-        $this->writer()->publish($page, $this->languages[0]);
+        $this->writer()->publish((int) $page->getId(), $this->languages[0]);
 
         self::assertStringNotContainsString($yesterday->format('c'), $this->render($this->languages[0]));
     }
@@ -136,7 +137,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page dépubliée', $this->languages[0]);
         self::assertStringContainsString('page-depubliee', $this->render($this->languages[0]));
 
-        $this->writer()->unpublish($page, $this->languages[0]);
+        $this->writer()->unpublish((int) $page->getId(), $this->languages[0]);
 
         self::assertStringNotContainsString('page-depubliee', $this->render($this->languages[0]));
     }
@@ -146,7 +147,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page masquée', $this->languages[0]);
         self::assertStringContainsString('page-masquee', $this->render($this->languages[0]));
 
-        $this->writer()->toggleVisibility($page);
+        $this->writer()->toggleVisibility((int) $page->getId());
 
         self::assertStringNotContainsString('page-masquee', $this->render($this->languages[0]));
     }
@@ -156,7 +157,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page à la corbeille', $this->languages[0]);
         self::assertStringContainsString('page-a-la-corbeille', $this->render($this->languages[0]));
 
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
 
         self::assertStringNotContainsString('page-a-la-corbeille', $this->render($this->languages[0]));
     }
@@ -167,7 +168,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         self::assertStringContainsString('page-a-ne-pas-indexer', $this->render($this->languages[0]));
 
         $page->setLocale($this->languages[0])->setNoindex(1);
-        $this->writer()->saveDraft($page, $this->languages[0], new PageDraft(title: 'Page à ne pas indexer'));
+        SavedDraft::of($this->writer(), $page, $this->languages[0], new PageDraft(title: 'Page à ne pas indexer'));
 
         self::assertStringNotContainsString('page-a-ne-pas-indexer', $this->render($this->languages[0]));
     }
@@ -177,7 +178,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page qui déménage', $this->languages[0]);
         self::assertStringContainsString('page-qui-demenage', $this->render($this->languages[0]));
 
-        $this->writer()->saveDraft($page, $this->languages[0], new PageDraft(title: 'Page qui déménage', slug: 'nouvelle-adresse-du-sitemap'));
+        SavedDraft::of($this->writer(), $page, $this->languages[0], new PageDraft(title: 'Page qui déménage', slug: 'nouvelle-adresse-du-sitemap'));
 
         $xml = $this->render($this->languages[0]);
         self::assertStringContainsString('nouvelle-adresse-du-sitemap', $xml);
@@ -305,9 +306,9 @@ final class SitemapCostTest extends CmsIntegrationTestCase
             $page = $this->createPage($label, $this->languages[0]);
 
             $title = $label.' (second language)';
-            $this->writer()->saveDraft($page, $this->languages[1], new PageDraft(title: $title));
-            $this->writer()->saveContent($page, $this->languages[1], Document::richText('<h2>'.$title.'</h2>'));
-            $this->writer()->publish($page, $this->languages[1]);
+            SavedDraft::of($this->writer(), $page, $this->languages[1], new PageDraft(title: $title));
+            $this->writer()->saveContent((int) $page->getId(), $this->languages[1], Document::richText('<h2>'.$title.'</h2>'));
+            $this->writer()->publish((int) $page->getId(), $this->languages[1]);
 
             $pages[] = $page;
         }

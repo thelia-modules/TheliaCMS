@@ -1,0 +1,512 @@
+<title>Pages - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-pages-list" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#pages" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Pages
+            <span class="badge bg-secondary">N</span>
+            </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                            <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages?inside=@PARENT@&amp;edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/pages?inside=@PARENT@&amp;edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages?inside=@PARENT@&amp;edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages?inside=@PARENT@&amp;edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/trash?edit_language_id=2" data-testid="cms-pages-trash-link">
+                <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                Bin
+                <span class="badge bg-secondary ms-1">N</span>            </a>
+            <a class="btn btn-sm btn-primary" href="/admin/cms/pages/new?edit_language_id=2" data-testid="cms-pages-new">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                New page
+            </a>
+            </div>
+</div>
+
+        <div class="alert alert-warning" data-testid="cms-sample-text-warning">
+        <h2 class="h6 alert-heading">
+            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+            Some pages are online with our example text still on them
+        </h2>
+        <p class="mb-2">
+            Visitors read these pages, and so do search engines. Open each one and write it, or take it offline until it is written.
+        </p>
+        <ul class="mb-0">
+                            <li>
+                    <a class="alert-link" href="/admin/cms/pages/@SAMPLE@/content?edit_language_id=2">Bytes sample text</a>
+                    <span>(English)</span>
+                </li>
+                    </ul>
+            </div>
+        <div class="alert alert-warning" data-testid="cms-accessibility-warning">
+        <h2 class="h6 alert-heading">
+            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+            Some pages are online with an image that has no description, or a link that says nothing
+        </h2>
+        <p class="mb-2">
+            Visitors who use a screen reader cannot tell what these images and links are. Open each page and fix what is listed.
+        </p>
+        <ul class="mb-0">
+                            <li>
+                    <a class="alert-link" href="/admin/cms/pages/@ACCESS@/content?edit_language_id=2">Bytes accessibility</a>
+                    <span>(English)</span>
+                    <span class="d-block small">An image has no description. Describe it in the media library, or mark it decorative.</span>
+                </li>
+                    </ul>
+            </div>
+    
+    
+            <form method="get" action="/admin/cms/pages" class="card mb-3 cms-filter-card" data-testid="cms-pages-filters" data-cms-pages-filters>
+            <input type="hidden" name="edit_language_id" value="2">
+            <input type="hidden" name="inside" value="@PARENT@">
+    
+    <div class="card-body py-2">
+        <div class="cms-filter-bar" data-testid="cms-pages-filter-bar">
+            <div class="input-group cms-filter-bar__search">
+                <label class="visually-hidden" for="cms-pages-search">Find a page</label>
+                <input type="search" class="form-control" id="cms-pages-search" name="q"
+                       value=""
+                       placeholder="Find a page"
+                       data-testid="cms-pages-search-input">
+                <button type="submit" class="btn btn-primary" data-testid="cms-pages-search-submit">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span class="visually-hidden">Search</span>
+                </button>
+            </div>
+
+            <details class="cms-filter-menu" data-cms-filter-menu data-testid="cms-pages-status-menu">
+                <summary class="btn btn-outline-secondary">
+                    Status
+                                    </summary>
+                <div class="cms-filter-menu__panel">
+                    <fieldset class="mb-3">
+                        <legend class="form-label mb-2">Publication</legend>
+                        <div class="d-flex flex-wrap gap-2" data-testid="cms-pages-status-filters">
+                                                            <input type="checkbox" class="btn-check" name="status[]"
+                                       id="cms-pages-status-draft" value="draft"
+                                        autocomplete="off">
+                                <label class="btn btn-sm btn-outline-secondary"
+                                       for="cms-pages-status-draft">
+                                    Draft <span data-testid="cms-pages-status-count-draft">(N)</span>
+                                </label>
+                                                            <input type="checkbox" class="btn-check" name="status[]"
+                                       id="cms-pages-status-scheduled" value="scheduled"
+                                        autocomplete="off">
+                                <label class="btn btn-sm btn-outline-secondary"
+                                       for="cms-pages-status-scheduled">
+                                    Scheduled <span data-testid="cms-pages-status-count-scheduled">(N)</span>
+                                </label>
+                                                            <input type="checkbox" class="btn-check" name="status[]"
+                                       id="cms-pages-status-published" value="published"
+                                        autocomplete="off">
+                                <label class="btn btn-sm btn-outline-secondary"
+                                       for="cms-pages-status-published">
+                                    Published <span data-testid="cms-pages-status-count-published">(N)</span>
+                                </label>
+                                                            <input type="checkbox" class="btn-check" name="status[]"
+                                       id="cms-pages-status-modified" value="modified"
+                                        autocomplete="off">
+                                <label class="btn btn-sm btn-outline-secondary"
+                                       for="cms-pages-status-modified">
+                                    Modified since publication <span data-testid="cms-pages-status-count-modified">(N)</span>
+                                </label>
+                                                            <input type="checkbox" class="btn-check" name="status[]"
+                                       id="cms-pages-status-unpublished" value="unpublished"
+                                        autocomplete="off">
+                                <label class="btn btn-sm btn-outline-secondary"
+                                       for="cms-pages-status-unpublished">
+                                    Unpublished <span data-testid="cms-pages-status-count-unpublished">(N)</span>
+                                </label>
+                                                    </div>
+                    </fieldset>
+                    <div class="mb-3">
+                        <label class="form-label" for="cms-pages-visibility">On the site</label>
+                        <select class="form-select" id="cms-pages-visibility" name="visibility"
+                                data-testid="cms-pages-visibility">
+                            <option value="">No preference</option>
+                            <option value="online" >Shown on the site</option>
+                            <option value="offline" >Hidden from the site</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </div>
+            </details>
+
+                            <div>
+                    <label class="visually-hidden" for="cms-pages-tag">Tag</label>
+                    <select class="form-select" id="cms-pages-tag" name="tag" data-testid="cms-pages-tag">
+                        <option value="">Any tag</option>
+                                                    <option value="none" >Pages without a tag</option>
+                                                    <option value="@TAG@" >Bytes tag</option>
+                                            </select>
+                </div>
+            
+                            <div>
+                    <label class="visually-hidden" for="cms-pages-type">Page type</label>
+                    <select class="form-select" id="cms-pages-type" name="type" data-testid="cms-pages-type">
+                        <option value="">Any type</option>
+                                                    <option value="default" >default</option>
+                                                    <option value="full-width" >full-width</option>
+                                                    <option value="landing" >landing</option>
+                                            </select>
+                </div>
+            
+            <details class="cms-filter-menu" data-cms-filter-menu data-testid="cms-pages-period-menu">
+                <summary class="btn btn-outline-secondary">
+                    Date
+                                    </summary>
+                <div class="cms-filter-menu__panel">
+                    <div class="mb-3">
+                        <label class="form-label" for="cms-pages-date">Date</label>
+                        <select class="form-select" id="cms-pages-date" name="date"
+                                aria-describedby="cms-pages-date-help" data-testid="cms-pages-date">
+                                                            <option value="modified" selected>Last modified</option>
+                                                            <option value="created" >Creation date</option>
+                                                            <option value="published" >Publication date</option>
+                                                            <option value="publish_on" >Publish on</option>
+                                                            <option value="unpublish_on" >Unpublish on</option>
+                                                    </select>
+                        <div class="form-text" id="cms-pages-date-help">The publication is the one of the language listed; the scheduled dates are shared by every language.</div>
+                    </div>
+
+                                        <div class="row g-2 mb-1">
+                        <div class="col-6">
+                            <label class="form-label" for="cms-pages-from">From</label>
+                            <input type="date" class="form-control" id="cms-pages-from" name="from"
+                                   value="" placeholder="DATE" pattern="\d{4}-\d{2}-\d{2}"
+                                   aria-describedby="cms-pages-period-help" data-testid="cms-pages-from">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="cms-pages-to">To</label>
+                            <input type="date" class="form-control" id="cms-pages-to" name="to"
+                                   value="" placeholder="DATE" pattern="\d{4}-\d{2}-\d{2}"
+                                   aria-describedby="cms-pages-period-help" data-testid="cms-pages-to">
+                        </div>
+                    </div>
+                    <div class="form-text mb-3" id="cms-pages-period-help">Both days included, as DATE.</div>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </div>
+            </details>
+
+            
+                        <div class="cms-filter-bar__sort">
+                <label class="visually-hidden" for="cms-pages-sort">Sort by</label>
+                <select class="form-select" id="cms-pages-sort" name="sort" data-testid="cms-pages-sort">
+                    <option value="">Default order</option>
+                                            <option value="title" >Title</option>
+                                            <option value="modified" >Last modified</option>
+                                            <option value="created" >Creation date</option>
+                                    </select>
+            </div>
+        </div>
+    </div>
+
+            <div class="card-footer d-flex flex-wrap align-items-center gap-2 py-2" data-testid="cms-pages-active-filters">
+                            <span class="text-muted small">Showing only</span>
+                                    <a class="badge rounded-pill text-bg-light border text-decoration-none d-inline-flex align-items-center gap-1"
+                       href="/admin/cms/pages?edit_language_id=2">
+                        Inside &quot;Bytes parent&quot;
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        <span class="visually-hidden">Remove this filter</span>
+                    </a>
+                                                                    <a href="/admin/cms/pages?edit_language_id=2" class="btn btn-sm btn-link ms-auto" data-testid="cms-pages-reset">
+                    Clear
+                </a>
+                    </div>
+    </form>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/page-filters.js?v=VERSION" defer></script>
+
+        <div class="card">
+                                            <div class="card-header" data-testid="cms-pages-section">
+                    <nav aria-label="Where these pages sit">
+                        <ol class="breadcrumb small mb-1">
+                            <li class="breadcrumb-item"><a href="/admin/cms/pages?edit_language_id=2" data-testid="cms-pages-section-all">All pages</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">Bytes parent</li>
+                        </ol>
+                    </nav>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <h2 class="h6 mb-0">
+                            Pages inside “Bytes parent”
+                            <span class="text-muted fw-normal small ms-1" data-testid="cms-pages-result-count">
+                                                                    N page(s)
+                                                            </span>
+                        </h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@PARENT@?edit_language_id=2&amp;return=inside%3D@PARENT@">Settings of this page</a>
+                            <a class="btn btn-sm btn-primary" href="/admin/cms/pages/new?edit_language_id=2&amp;parent=@PARENT@&amp;return=inside%3D@PARENT@" data-testid="cms-pages-section-create">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Create a page here
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            
+                                                                    <form method="post" id="cms-pages-bulk" action="/admin/cms/pages/bulk?edit_language_id=2&amp;inside=@PARENT@" data-cms-pages-bulk data-testid="cms-pages-bulk"
+                          class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom bg-body-tertiary">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        <span class="small text-body-secondary me-1" data-cms-pages-selected aria-live="polite" hidden
+                              data-none="No page selected"
+                              data-some="%count% page(s) selected"></span>
+                        <label class="visually-hidden" for="cms-pages-bulk-action">With the selected pages</label>
+                        <select class="form-select form-select-sm w-auto" id="cms-pages-bulk-action" name="action" data-cms-pages-bulk-action>
+                            <option value="">With the selected pages…</option>
+                                                            <option value="show">Show on the site</option>
+                                <option value="hide">Hide from the site</option>
+                                                                                        <option value="tag">Set the tag</option>
+                                                        <option value="trash">Move to the bin…</option>
+                                                            <option value="publish">Publish in “English”…</option>
+                                <option value="unpublish">Unpublish in “English”</option>
+                                                    </select>
+                                                    <span data-cms-pages-bulk-tag>
+                                <label class="visually-hidden" for="cms-pages-bulk-tag">Tag to give</label>
+                                <select class="form-select form-select-sm w-auto" id="cms-pages-bulk-tag" name="set_tag">
+                                    <option value="">Tag to give…</option>
+                                                                            <option value="@TAG@">Bytes tag</option>
+                                                                        <option value="none">No tag (take it off)</option>
+                                </select>
+                            </span>
+                                                <button type="submit" class="btn btn-sm btn-primary" data-cms-pages-bulk-apply>Apply</button>
+                    </form>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <caption class="visually-hidden">
+                            Pages matching your search, with the pages they sit under
+                        </caption>
+                        <thead>
+                            <tr>
+                                                                    <th scope="col" class="cms-pages-select">
+                                        <input class="form-check-input" type="checkbox" id="cms-pages-select-all" data-cms-pages-select-all hidden>
+                                        <label class="visually-hidden" for="cms-pages-select-all">Select every page of this list</label>
+                                    </th>
+                                                                                                                                <th scope="col">
+                                    <a href="/admin/cms/pages?edit_language_id=2&amp;sort=title&amp;inside=@PARENT@" class="link-body-emphasis text-decoration-none" data-testid="cms-pages-sort-title">
+                                        Title
+                                        <i class="bi bi-arrow-down-up text-body-tertiary" aria-hidden="true"></i>
+                                    </a>
+                                </th>
+                                <th scope="col">Publication</th>
+                                                                <th scope="col" class="text-nowrap">
+                                    <a href="/admin/cms/pages?edit_language_id=2&amp;sort=modified&amp;inside=@PARENT@" class="link-body-emphasis text-decoration-none" data-testid="cms-pages-sort-modified">
+                                        Modified
+                                        <i class="bi bi-arrow-down-up text-body-tertiary" aria-hidden="true"></i>
+                                    </a>
+                                </th>
+                                                                <th scope="col" class="d-none d-xl-table-cell">Type</th>
+                                <th scope="col">Address</th>
+                                <th scope="col" class="text-end datatable-sticky-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody data-cms-page-place="/admin/cms/pages/{id}/place?edit_language_id=2&amp;inside=@PARENT@">
+                                                            <tr data-testid="cms-page-row-@CHILD@" data-row-id="@CHILD@" data-parent="@PARENT@" id="cms-page-@CHILD@"
+                                    class="cms-page-row">
+                                                                            <td class="cms-pages-select">
+                                            <input class="form-check-input" type="checkbox" form="cms-pages-bulk" name="pages[]" value="@CHILD@"
+                                                   id="cms-pages-select-@CHILD@" data-cms-pages-select data-testid="cms-page-select-@CHILD@">
+                                            <label class="visually-hidden" for="cms-pages-select-@CHILD@">Select Bytes child</label>
+                                        </td>
+                                                                                                            <td class="text-wrap" style="min-width: 14rem">
+                                                                                <div class="d-flex align-items-baseline">
+                                                                                                                                <span class="cms-page-drag me-1" draggable="true" data-cms-page-drag
+                                                  title="Drag to move. Drop on the right of a page to put it inside. The arrows and the parent page of its settings do the same without a mouse."
+                                                  data-testid="cms-page-drag-@CHILD@">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </span>
+                                                                                
+                                        <div class="flex-grow-1" style="min-width: 0">
+                                        <a href="/admin/cms/pages/@CHILD@?edit_language_id=2&amp;return=inside%3D@PARENT@" class="fw-medium ">Bytes child</a>
+
+                                                                                                                                                                                                                                                    <span class="badge  ms-2" style="background-color: #dc4a7b; color: #ffffff;" data-testid="cms-page-tag-@CHILD@">
+                                                <i class="bi bi-tag me-1" aria-hidden="true"></i>Bytes tag
+                                            </span>
+                                                                                                                        
+                                                                                </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">Published</span></td>
+                                    <td class="text-muted small text-nowrap" data-testid="cms-page-modified-@CHILD@">
+                                        <time datetime="DATE">DATE</time>                                    </td>
+                                    <td class="text-muted small d-none d-xl-table-cell" data-testid="cms-page-type-@CHILD@">default</td>
+                                    <td class="text-muted small cms-page-address"
+                                        title="/bytes-child">
+                                                                                                                                <a href="http://localhost/bytes-child" target="_blank" rel="noopener" class="link-secondary"
+                                               data-testid="cms-page-address-link-@CHILD@">
+                                                <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>/bytes-child<span class="visually-hidden"> (Opens in a new tab)</span>
+                                            </a>
+                                                                            </td>
+                                    <td class="text-end datatable-sticky-actions">
+                                        <div class="d-inline-flex gap-1">
+                                                                                            <form method="post" action="/admin/cms/pages/@CHILD@/move/up?edit_language_id=2&amp;inside=@PARENT@">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                            aria-label="Move Bytes child up"
+                                                            disabled>
+                                                        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
+                                                <form method="post" action="/admin/cms/pages/@CHILD@/move/down?edit_language_id=2&amp;inside=@PARENT@">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                            aria-label="Move Bytes child down"
+                                                            >
+                                                        <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
+                                                                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@CHILD@/content?edit_language_id=2&amp;return=inside%3D@PARENT@"
+                                               aria-label="Edit the content of Bytes child">
+                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                            </a>
+                                                                                            <form method="post" action="/admin/cms/pages/@CHILD@/visibility?edit_language_id=2&amp;inside=@PARENT@">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                                        Hide
+                                                    </button>
+                                                </form>
+                                                                                        <form method="post" action="/admin/cms/pages/@CHILD@/delete?edit_language_id=2&amp;inside=@PARENT@"
+                                                  onsubmit="return confirm('Move\u0020this\u0020page\u0020and\u0020everything\u0020under\u0020it\u0020to\u0020the\u0020bin\u003F')">
+                                                <input type="hidden" name="_token" value="TOKEN">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit"
+                                                        aria-label="Move Bytes child to the bin">
+                                                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                                                                            <tr data-testid="cms-page-row-@SECOND@" data-row-id="@SECOND@" data-parent="@PARENT@" id="cms-page-@SECOND@"
+                                    class="cms-page-row">
+                                                                            <td class="cms-pages-select">
+                                            <input class="form-check-input" type="checkbox" form="cms-pages-bulk" name="pages[]" value="@SECOND@"
+                                                   id="cms-pages-select-@SECOND@" data-cms-pages-select data-testid="cms-page-select-@SECOND@">
+                                            <label class="visually-hidden" for="cms-pages-select-@SECOND@">Select Bytes second child</label>
+                                        </td>
+                                                                                                            <td class="text-wrap" style="min-width: 14rem">
+                                                                                <div class="d-flex align-items-baseline">
+                                                                                                                                <span class="cms-page-drag me-1" draggable="true" data-cms-page-drag
+                                                  title="Drag to move. Drop on the right of a page to put it inside. The arrows and the parent page of its settings do the same without a mouse."
+                                                  data-testid="cms-page-drag-@SECOND@">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </span>
+                                                                                
+                                        <div class="flex-grow-1" style="min-width: 0">
+                                        <a href="/admin/cms/pages/@SECOND@?edit_language_id=2&amp;return=inside%3D@PARENT@" class="fw-medium ">Bytes second child</a>
+
+                                                                                                                                                                                                                                                                                        
+                                                                                </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">Published</span></td>
+                                    <td class="text-muted small text-nowrap" data-testid="cms-page-modified-@SECOND@">
+                                        <time datetime="DATE">DATE</time>                                    </td>
+                                    <td class="text-muted small d-none d-xl-table-cell" data-testid="cms-page-type-@SECOND@">default</td>
+                                    <td class="text-muted small cms-page-address"
+                                        title="/bytes-second-child">
+                                                                                                                                <a href="http://localhost/bytes-second-child" target="_blank" rel="noopener" class="link-secondary"
+                                               data-testid="cms-page-address-link-@SECOND@">
+                                                <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>/bytes-second-child<span class="visually-hidden"> (Opens in a new tab)</span>
+                                            </a>
+                                                                            </td>
+                                    <td class="text-end datatable-sticky-actions">
+                                        <div class="d-inline-flex gap-1">
+                                                                                            <form method="post" action="/admin/cms/pages/@SECOND@/move/up?edit_language_id=2&amp;inside=@PARENT@">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                            aria-label="Move Bytes second child up"
+                                                            >
+                                                        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
+                                                <form method="post" action="/admin/cms/pages/@SECOND@/move/down?edit_language_id=2&amp;inside=@PARENT@">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                            aria-label="Move Bytes second child down"
+                                                            disabled>
+                                                        <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
+                                                                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@SECOND@/content?edit_language_id=2&amp;return=inside%3D@PARENT@"
+                                               aria-label="Edit the content of Bytes second child">
+                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                            </a>
+                                                                                            <form method="post" action="/admin/cms/pages/@SECOND@/visibility?edit_language_id=2&amp;inside=@PARENT@">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                                        Hide
+                                                    </button>
+                                                </form>
+                                                                                        <form method="post" action="/admin/cms/pages/@SECOND@/delete?edit_language_id=2&amp;inside=@PARENT@"
+                                                  onsubmit="return confirm('Move\u0020this\u0020page\u0020and\u0020everything\u0020under\u0020it\u0020to\u0020the\u0020bin\u003F')">
+                                                <input type="hidden" name="_token" value="TOKEN">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit"
+                                                        aria-label="Move Bytes second child to the bin">
+                                                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                                                                    </tbody>
+                    </table>
+                </div>
+
+                                    </div>
+    
+            <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/page-bulk.js?v=VERSION" defer></script>
+                    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/page-drag.js?v=VERSION" defer></script>
+                            
+                    </main>

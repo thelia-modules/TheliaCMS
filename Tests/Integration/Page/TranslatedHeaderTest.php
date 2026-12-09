@@ -14,18 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Generation\HeaderOutcome;
+use OpenStudio\CmsBundle\Generation\PageHeader;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Thelia\Model\AdminLogQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Model\RewritingUrlQuery;
-use TheliaCMS\Generation\HeaderOutcome;
-use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -44,7 +49,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos ateliers');
         $this->in($other, $page)->setChapo('<p>Le résumé de l’éditeur.</p>')->setOgTitle('   ')->save();
 
-        $outcome = $this->writer()->saveTranslatedHeader($page, $other, new PageHeader('Our workshops', '<p>A machine summary.</p>', '<p>Where we work.</p>', 'Our workshops, shared', 'Come and see'));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops', '<p>A machine summary.</p>', '<p>Where we work.</p>', 'Our workshops, shared', 'Come and see'));
 
         $held = $this->in($other, $page);
         self::assertSame(['title', 'description', 'og_title', 'og_description'], $outcome->written, 'A column of blanks is empty.');
@@ -54,7 +59,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         self::assertSame('<p>Where we work.</p>', $held->getDescription());
         self::assertSame(['Our workshops, shared', 'Come and see'], [$held->getOgTitle(), $held->getOgDescription()]);
 
-        $again = $this->writer()->saveTranslatedHeader($page, $other, new PageHeader('Another title', '<p>Another.</p>', '<p>Other.</p>', 'Other', 'Other'));
+        $again = $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Another title', '<p>Another.</p>', '<p>Other.</p>', 'Other', 'Other'));
 
         self::assertSame([], $again->written, 'Nothing is empty any more: nothing is written, however often it is asked.');
         self::assertSame(self::ALL, $again->kept);
@@ -66,7 +71,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $other = $this->secondLocale();
         $page = $this->createPage('Nos ateliers');
 
-        $outcome = $this->writer()->saveTranslatedHeader($page, $other, new PageHeader(description: '   '));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader(description: '   '));
 
         self::assertTrue($outcome->isEmpty());
         self::assertNull($page->getRewrittenUrl($other));
@@ -76,14 +81,14 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
     {
         $other = $this->secondLocale();
         $parent = $this->createPage('Notre société');
-        $this->writer()->saveDraft($parent, $other, new PageDraft(title: 'Our company'));
+        SavedDraft::of($this->writer(), $parent, $other, new PageDraft(title: 'Our company'));
         $child = $this->createPage('Nos ateliers', parent: (int) $parent->getId());
 
-        $outcome = $this->writer()->saveTranslatedHeader($child, $other, new PageHeader('Our workshops'));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $child->getId(), $other, new PageHeader('Our workshops'));
 
         self::assertSame(HeaderOutcome::ADDRESS_WRITTEN, $outcome->address);
         self::assertSame('our-company/our-workshops', $child->getRewrittenUrl($other));
-        self::assertSame('our-workshops', $this->getService(CmsUrlService::class)->slugOf($child, $other));
+        self::assertSame('our-workshops', $this->getService(CmsUrlService::class)->slugOf((int) $child->getId(), $other));
         self::assertSame('notre-societe/nos-ateliers', $child->getRewrittenUrl($this->locale()), 'The other language keeps its address.');
     }
 
@@ -93,23 +98,23 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $taken = $this->createPage('Mentions des témoins');
         $page = $this->createPage('Gestion des cookies');
 
-        $this->writer()->saveTranslatedHeader($page, $other, new PageHeader('Mentions des témoins'));
+        $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Mentions des témoins'));
 
         self::assertSame('mentions-des-temoins', $taken->getRewrittenUrl($this->locale()), 'The page that had it keeps it.');
         self::assertSame('mentions-des-temoins-2', $page->getRewrittenUrl($other));
-        self::assertSame('mentions-des-temoins', $this->getService(CmsUrlService::class)->slugOf($page, $other), 'The suffix is in the address, not in the slug.');
+        self::assertSame('mentions-des-temoins', $this->getService(CmsUrlService::class)->slugOf((int) $page->getId(), $other), 'The suffix is in the address, not in the slug.');
     }
 
     public function testALanguageThatHasAnAddressKeepsItEvenWhenItsTitleWasBlank(): void
     {
         $other = $this->secondLocale();
         $page = $this->createPage('Nos ateliers');
-        $this->writer()->saveDraft($page, $other, new PageDraft(title: 'Ancien titre'));
+        SavedDraft::of($this->writer(), $page, $other, new PageDraft(title: 'Ancien titre'));
         $this->in($other, $page)->setTitle('')->save();
         $rows = $this->rewritingRows($page);
         $page = $this->in($other, $page);
 
-        $outcome = $this->writer()->saveTranslatedHeader($page, $other, new PageHeader('Our workshops'));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops'));
 
         self::assertSame(['title'], $outcome->written);
         self::assertSame('ancien-titre', $page->getRewrittenUrl($other), 'An address that exists is never touched: the page may be online at it.');
@@ -125,8 +130,8 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $slugged = $this->createPage('Notre histoire');
         $this->in($other, $slugged)->setSlug('histoire-choisie')->save();
 
-        $this->writer()->saveTranslatedHeader($fixed, $other, new PageHeader('Our workshops'));
-        $this->writer()->saveTranslatedHeader($slugged, $other, new PageHeader('Our story'));
+        $this->writer()->saveTranslatedHeader((int) $fixed->getId(), $other, new PageHeader('Our workshops'));
+        $this->writer()->saveTranslatedHeader((int) $slugged->getId(), $other, new PageHeader('Our story'));
 
         self::assertSame('Our workshops', $this->in($other, $fixed)->getTitle());
         self::assertNull($fixed->getRewrittenUrl($other), 'A fixed address is typed whole, never derived.');
@@ -138,7 +143,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $other = $this->secondLocale();
         $page = $this->createPage('Chercher');
 
-        $outcome = $this->writer()->saveTranslatedHeader($page, $other, new PageHeader('Search', '<p>Look for something.</p>'));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Search', '<p>Look for something.</p>'));
 
         self::assertSame(['title', 'chapo'], $outcome->written, 'The texts stay written.');
         self::assertSame(HeaderOutcome::ADDRESS_RESERVED, $outcome->address);
@@ -151,10 +156,10 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $other = $this->secondLocale();
         $parent = $this->createPage('Nos ateliers');
         $child = $this->createPage('Poterie', parent: (int) $parent->getId());
-        $this->writer()->saveDraft($child, $other, new PageDraft(title: 'Pottery'));
+        SavedDraft::of($this->writer(), $child, $other, new PageDraft(title: 'Pottery'));
         self::assertSame('pottery', $child->getRewrittenUrl($other), 'Before its parent is translated, the child answers at the root.');
 
-        $outcome = $this->writer()->saveTranslatedHeader($parent, $other, new PageHeader('Our workshops'));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $parent->getId(), $other, new PageHeader('Our workshops'));
 
         self::assertSame('our-workshops', $parent->getRewrittenUrl($other));
         self::assertSame('our-workshops/pottery', CmsPageQuery::create()->findPk($child->getId())?->getRewrittenUrl($other));
@@ -167,7 +172,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $parent = $this->createPage('Nos ateliers');
         $child = $this->createPage('Poterie', parent: (int) $parent->getId());
 
-        $outcome = $this->writer()->saveTranslatedHeader($child, $other, new PageHeader('Pottery'));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $child->getId(), $other, new PageHeader('Pottery'));
 
         self::assertSame('pottery', $child->getRewrittenUrl($other), 'It answers at the root until the parent has its own address.');
         self::assertTrue($outcome->parentNotAddressed);
@@ -179,7 +184,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $model = $this->createPage('Modèle', published: false);
         $model->setModel(1)->save();
 
-        $outcome = $this->writer()->saveTranslatedHeader($model, $other, new PageHeader('Model', '<p>Summary.</p>'));
+        $outcome = $this->writer()->saveTranslatedHeader((int) $model->getId(), $other, new PageHeader('Model', '<p>Summary.</p>'));
 
         self::assertSame(['title', 'chapo'], $outcome->written);
         self::assertNull($model->getRewrittenUrl($other), 'A model is not a page of the site: it gets no address.');
@@ -191,7 +196,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $zone = $this->createPage('Zone', published: false);
         $zone->setModel(2)->save();
 
-        $this->writer()->saveTranslatedHeader($zone, $other, new PageHeader('Zone', '<p>Summary.</p>'));
+        $this->writer()->saveTranslatedHeader((int) $zone->getId(), $other, new PageHeader('Zone', '<p>Summary.</p>'));
 
         self::assertNull($zone->getRewrittenUrl($other), 'The zone is no page of the site: it gets no address.');
     }
@@ -201,7 +206,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $other = $this->secondLocale();
         $page = $this->createPage('Nos ateliers');
 
-        $this->writer()->saveTranslatedHeader($page, $other, new PageHeader('Our workshops', '<p onclick="x()">Summary.</p><script>alert(1)</script>', '<p>Description.</p><script>alert(2)</script><iframe src="https://example.com"></iframe>'));
+        $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops', '<p onclick="x()">Summary.</p><script>alert(1)</script>', '<p>Description.</p><script>alert(2)</script><iframe src="https://example.com"></iframe>'));
 
         $held = $this->in($other, $page);
         self::assertStringNotContainsString('alert', (string) $held->getChapo());
@@ -218,7 +223,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos ateliers');
         $this->in($this->locale(), $page)->setChapo('<p>Résumé.</p>')->save();
 
-        $this->writer()->saveTranslatedHeader($page, $other, new PageHeader('Our workshops', '<p>Summary.</p>', '<p>Description.</p>', 'Share', 'Share it'));
+        $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops', '<p>Summary.</p>', '<p>Description.</p>', 'Share', 'Share it'));
 
         $source = $this->in($this->locale(), $page);
         self::assertSame(['Nos ateliers', '<p>Résumé.</p>', null], [$source->getTitle(), $source->getChapo(), $source->getOgTitle()]);
@@ -241,15 +246,137 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos ateliers');
         $child = $this->createPage('Poterie', parent: (int) $page->getId());
 
-        $writer->saveTranslatedHeader($page, $other, new PageHeader(description: '<p>Only a description.</p>'));
+        $writer->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader(description: '<p>Only a description.</p>'));
         self::assertContains(CacheTags::page((int) $page->getId()), $purger->purged);
         self::assertNotContains(CacheTags::page((int) $child->getId()), $purger->purged, 'A description is on the page and in the lists only.');
 
         $purger->purged = [];
-        $writer->saveTranslatedHeader($page, $other, new PageHeader('Our workshops'));
+        $writer->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops'));
 
         self::assertContains(CacheTags::page((int) $page->getId()), $purger->purged);
         self::assertContains(CacheTags::page((int) $child->getId()), $purger->purged, 'A title and an address appeared: the pages under it name it in their breadcrumb.');
+    }
+
+    public function testTheOtherColumnsOfTheLanguageAreKeptAndTheAuthorIsSigned(): void
+    {
+        $other = $this->secondLocale();
+        $page = $this->createPage('Nos ateliers');
+        $this->in($other, $page)->setMetaTitle('Titre de la balise')->setMetaDescription('Description de la balise')->setTwitterCard('summary')->setCanonical('https://example.com/atelier')->setNoindex(1)->setNofollow(1)->setOgImageId(4242)->setTranslatedFields('{"couleur":"bleu"}')->save();
+
+        $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops'));
+
+        $texts = (new PropelPageRows())->textsIn((int) $page->getId(), $other);
+        self::assertSame(['Our workshops', 'Titre de la balise', 'Description de la balise', 'summary', 'https://example.com/atelier', 1, 1], [$texts->title, $texts->metaTitle, $texts->metaDescription, $texts->twitterCard, $texts->canonical, $texts->noindex, $texts->nofollow]);
+        self::assertSame('our-workshops', $texts->slug, 'The segment of the address derived from the title is stored with the texts.');
+        self::assertSame([4242, '{"couleur":"bleu"}'], [$texts->ogImageId, $texts->translatedFields], 'The image of the share and the fields of the language are kept.');
+        self::assertSame((new PropelPageRows())->find((int) $page->getId())?->updatedBy, $this->getService(PageAuthorship::class)->author(), 'The page is signed by whoever wrote the header.');
+    }
+
+    public function testAnAddressHeldWithoutAStoredSegmentIsKept(): void
+    {
+        $other = $this->secondLocale();
+        $page = $this->createPage('Nos ateliers');
+        SavedDraft::of($this->writer(), $page, $other, new PageDraft(title: 'Our workshops'));
+        $this->getPropelConnection()->prepare('UPDATE cms_page_i18n SET slug = NULL, title = NULL WHERE id = ? AND locale = ?')->execute([$page->getId(), $other]);
+        $held = $this->in($other, $page)->getRewrittenUrl($other);
+
+        $outcome = $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Another title'));
+
+        self::assertSame(HeaderOutcome::ADDRESS_KEPT, $outcome->address, 'The page answers on an address in that language: it stays there.');
+        self::assertSame($held, $this->in($other, $page)->getRewrittenUrl($other));
+    }
+
+    public function testAWrittenHeaderIsLoggedWithItsColumnsAndTheAddress(): void
+    {
+        $other = $this->secondLocale();
+        $page = $this->createPage('Nos ateliers');
+
+        $this->writer()->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops', description: '<p>Where we work.</p>'));
+
+        $messages = array_map(static fn ($entry): string => (string) $entry->getMessage(), iterator_to_array(AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->filterByResourceId($page->getId())->filterByMessage('%header%', Criteria::LIKE)->find(), false));
+        self::assertSame([\sprintf('CMS page #%d header (title, description, address) written in %s', $page->getId(), $other)], $messages);
+    }
+
+    public function testATitleWrittenOnAPageThatKeepsItsAddressStillDropsThePagesThatShowIt(): void
+    {
+        $other = $this->secondLocale();
+        $purger = new class implements CachePurgerInterface {
+            /** @var list<string> */
+            public array $purged = [];
+
+            public function purge(array $tags): void
+            {
+                array_push($this->purged, ...$tags);
+            }
+        };
+        $writer = $this->writerPurgingWith($purger);
+        $page = $this->createPage('Nos ateliers');
+        $child = $this->createPage('Poterie', parent: (int) $page->getId());
+        // The language holds an address and no title: the header writes the title and keeps the address.
+        SavedDraft::of($writer, $page, $other, new PageDraft(title: 'Ancien titre'));
+        $this->getPropelConnection()->prepare('UPDATE cms_page_i18n SET title = NULL WHERE id = ? AND locale = ?')->execute([$page->getId(), $other]);
+        $purger->purged = [];
+
+        $outcome = $writer->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops'));
+
+        self::assertSame(['title'], $outcome->written);
+        self::assertNotSame(HeaderOutcome::ADDRESS_WRITTEN, $outcome->address);
+        self::assertContains(CacheTags::page((int) $child->getId()), $purger->purged, 'The title is what the breadcrumb of the pages under it shows.');
+    }
+
+    public function testAnAddressWrittenOnAPageThatHoldsItsTitleDropsThePagesThatShowIt(): void
+    {
+        $other = $this->secondLocale();
+        $purger = new class implements CachePurgerInterface {
+            /** @var list<string> */
+            public array $purged = [];
+
+            public function purge(array $tags): void
+            {
+                array_push($this->purged, ...$tags);
+            }
+        };
+        $writer = $this->writerPurgingWith($purger);
+        $page = $this->createPage('Nos ateliers');
+        $child = $this->createPage('Poterie', parent: (int) $page->getId());
+        // A title and no address in that language, written below the layer that gives one.
+        $this->getPropelConnection()->prepare('INSERT INTO cms_page_i18n (id, locale, title) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE title = VALUES(title), slug = NULL')->execute([$page->getId(), $other, 'Our workshops']);
+        $purger->purged = [];
+
+        $outcome = $writer->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader(description: '<p>Where we work.</p>'));
+
+        self::assertSame(['description'], $outcome->written);
+        self::assertSame(HeaderOutcome::ADDRESS_WRITTEN, $outcome->address);
+        self::assertContains(CacheTags::page((int) $child->getId()), $purger->purged, 'An address appeared: the pages under it name it in their breadcrumb.');
+    }
+
+    public function testTheEffectsOfAHeaderWaitForTheOutermostUnitOfWork(): void
+    {
+        $other = $this->secondLocale();
+        $purger = new class implements CachePurgerInterface {
+            /** @var list<string> */
+            public array $purged = [];
+
+            public function purge(array $tags): void
+            {
+                array_push($this->purged, ...$tags);
+            }
+        };
+        $writer = $this->writerPurgingWith($purger);
+        $page = $this->createPage('Nos ateliers');
+        $transactions = $this->getService(Transactions::class);
+
+        try {
+            $transactions->run(static function () use ($writer, $page, $other): void {
+                $writer->saveTranslatedHeader((int) $page->getId(), $other, new PageHeader('Our workshops'));
+
+                throw new \RuntimeException('The unit fails after the header.');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        self::assertSame([], $purger->purged, 'Nothing reaches the cache for a header the unit did not commit.');
+        self::assertSame([], array_map(static fn ($entry): string => (string) $entry->getMessage(), iterator_to_array(AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->filterByResourceId($page->getId())->filterByMessage('%header%', Criteria::LIKE)->find(), false)), 'And no line of the log.');
     }
 
     private function secondLocale(): string

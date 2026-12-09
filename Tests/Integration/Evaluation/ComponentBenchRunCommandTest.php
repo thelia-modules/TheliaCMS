@@ -14,34 +14,42 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\ShopContext;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentUsage;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Evaluation\ComponentBench\BenchPreviews;
+use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchRunCommand;
-use TheliaCMS\Evaluation\ComponentBench\TrialFiles;
-use TheliaCMS\Front\BlockStyles;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Generation\ShopContext;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
+use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Preview\ComponentPreviewLink;
-use TheliaCMS\Skill\SkillRepository;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * `thelia_cms:component-bench:run`, played against the fake gateway: what a
@@ -138,7 +146,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
     {
         $this->getService(SiteComponentRepository::class)->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
         $variant = PriceTable::component();
-        $variant = new \TheliaCMS\Content\Site\SiteComponent('PriceTableDark', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template, $variant->css);
+        $variant = new \OpenStudio\CmsBundle\Content\Site\SiteComponent('PriceTableDark', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template, $variant->css);
         $this->writeCase('table-dark');
         $this->api
             ->answer(ComponentOutcome::copy('Site:PriceTable', 'A dark look of Site:PriceTable.'))
@@ -247,7 +255,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
         $router = static::getContainer()->get('router');
         $link = new ComponentPreviewLink($router, (string) static::getContainer()->getParameter('kernel.secret'));
         $command = new ComponentBenchRunCommand(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             new ComponentBenchGenerators(
                 $this->getService(GeneratorSettings::class),
                 new ComponentPrompt($this->getService(SkillRepository::class), $this->getService(SectionCatalog::class), $this->getService(ShopContext::class), new BlockStyles()),
@@ -255,12 +263,13 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
                 $this->getService(SiteComponentRepository::class),
                 $this->getService(GenerationLog::class),
                 new NullLogger(),
-                new GatewayFailures($this->getService(TranslatorInterface::class)),
-                new SiteComponentUsage(),
+                new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
+                new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
                 $this->getService(SectionCatalog::class),
             ),
-            new BenchPreviews($link),
+            new BenchPreviews($link, new TheliaHostValues()),
             $this->getService(BenchShopRequest::class),
+            new PropelGenerationLedger(),
         );
         $tester = new CommandTester($command);
         $tester->execute($options + ['--cases' => $this->directory.'/cases', '--out' => $this->directory.'/out']);

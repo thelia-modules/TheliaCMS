@@ -1,5 +1,10 @@
 # Left out of the archive Composer installs: what develops and checks the
 # module, not what runs it.
+#
+# This file is the one of the module as a repository of its own (mirrored at
+# the root of TheliaCMS, where .claude/, .github/ and REVIEW.md also sit); the
+# .gitattributes at the root of openstudio/cms-bundle holds the same lines under
+# /thelia-module/ for the archive of that repository.
 /.claude export-ignore
 /.github export-ignore
 /.gitattributes export-ignore
@@ -7,7 +12,6 @@
 /.php-cs-fixer.dist.php export-ignore
 /REVIEW.md export-ignore
 /Tests export-ignore
-/docs export-ignore
 /phpstan-baseline.neon export-ignore
 /phpstan-bootstrap.php export-ignore
 /phpstan.dist.neon export-ignore

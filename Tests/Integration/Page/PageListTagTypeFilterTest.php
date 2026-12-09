@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageTypeDefinition;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageFilters;
-use TheliaCMS\Page\Admin\PageListPresenter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -145,7 +146,7 @@ final class PageListTagTypeFilterTest extends AdminScreenTestCase
         // What the pagination of the listing builds its links from.
         $context = $this->getService(PageListPresenter::class)->present(
             new PageFilters(tag: (int) $news->getId(), type: 'default'),
-            Lang::getDefaultLanguage(),
+            TheliaLanguages::from(Lang::getDefaultLanguage()),
         );
 
         self::assertSame((string) $news->getId(), $context['filter_query']['tag'] ?? null);

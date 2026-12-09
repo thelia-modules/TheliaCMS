@@ -14,33 +14,34 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\ColumnsSection;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\HeadingSection;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Content\SectionAvailability;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Theme\ThemeSections;
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Preview\PreviewLink;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\ColumnsSection;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\HeadingSection;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAppearance;
-use TheliaCMS\Content\SectionAvailability;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Theme\ThemeSections;
-use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Preview\PreviewLink;
-use TheliaCMS\Security\CmsResources;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A section changed by hand on the content screen: a form read from the
@@ -371,7 +372,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
         self::assertSame('bi bi-text-paragraph', $freeText->filter('.cms-content__add-icon i')->attr('class'));
         self::assertStringNotContainsString('cms:richtext', $freeText->text(), 'The name of the component is not shown to an editor.');
         self::assertSame(
-            $this->getService(TranslatorInterface::class)->trans('Paragraphs, headings and lists.', [], TheliaCMS::DOMAIN_NAME),
+            $this->getService(TranslatorInterface::class)->trans('Paragraphs, headings and lists.', [], TranslationDomain::NAME),
             trim($freeText->filter('.cms-content__add-description')->text()),
         );
     }
@@ -418,7 +419,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
 
         $styles = $form->filter('[name="cms_section_title[style]"]')->each(static fn (Crawler $field): string => (string) ($field->attr('value') ?? ''));
         $styles = [] !== array_filter($styles) ? $styles : $form->filter('[name="cms_section_title[style]"] option')->each(static fn (Crawler $option): string => (string) $option->attr('value'));
-        self::assertSame([HeadingSection::LEVEL_STYLE, ...array_keys(ThemeSections::FLEXY_HEADING_STYLES)], array_values(array_filter($styles)), 'The look of the level, then the headings of the toolkit.');
+        self::assertSame([HeadingSection::LEVEL_STYLE, ...array_keys(ThemeSections::HEADING_LOOKS)], array_values(array_filter($styles)), 'The look of the level, then the headings of the toolkit.');
 
         $values = $form->form()->getPhpValues();
         $values['cms_section_title']['level'] = 'h3';
@@ -588,10 +589,10 @@ final class SectionEditScreenTest extends AdminScreenTestCase
         $dialog = $this->screen($this->url($page))->filter('[data-testid="cms-section-edit-bandeau"]');
         $help = $dialog->filter('.cms-content__help')->each(static fn (Crawler $node): string => trim($node->text()));
 
-        self::assertNotSame($themeWords, $translator->trans($themeWords, [], TheliaCMS::DOMAIN_NAME), 'The module says it in its own words, in every language.');
-        self::assertContains($translator->trans($themeWords, [], TheliaCMS::DOMAIN_NAME), $help, 'The help of a prop of the theme goes through the translator.');
+        self::assertNotSame($themeWords, $translator->trans($themeWords, [], TranslationDomain::NAME), 'The module says it in its own words, in every language.');
+        self::assertContains($translator->trans($themeWords, [], TranslationDomain::NAME), $help, 'The help of a prop of the theme goes through the translator.');
         self::assertNotContains($themeWords, $help);
-        self::assertStringContainsString($translator->trans('Heading level', [], TheliaCMS::DOMAIN_NAME), $dialog->text(), 'The label of a prop reads as words.');
+        self::assertStringContainsString($translator->trans('Heading level', [], TranslationDomain::NAME), $dialog->text(), 'The label of a prop reads as words.');
     }
 
     public function testAPageOfATemplateNamesItAndLinksToItsSettings(): void
@@ -654,7 +655,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
     {
         $page = new CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $this->locale(), new PageDraft(title: 'Empty page'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $this->locale(), new PageDraft(title: 'Empty page'));
         $this->renderedOnce();
 
         $screen = $this->screen($this->url($page));
@@ -819,8 +820,8 @@ final class SectionEditScreenTest extends AdminScreenTestCase
         self::assertSame('cms_section_hl[blocks]', $form->filter('[data-cms-items]')->attr('data-cms-items-name'), 'The script renames the fields of the rows from the name of the collection.');
         self::assertSame(3, $form->filter('li[data-cms-item] > .cms-content__item-tools > button[data-cms-item-up]')->count());
         self::assertSame(3, $form->filter('li[data-cms-item] > .cms-content__item-tools > button[data-cms-item-down]')->count());
-        self::assertSame($translator->trans('Move this row up', [], TheliaCMS::DOMAIN_NAME), $form->filter('[data-cms-item-up]')->first()->attr('aria-label'));
-        self::assertSame($translator->trans('Move this row down', [], TheliaCMS::DOMAIN_NAME), $form->filter('[data-cms-item-down]')->first()->attr('aria-label'));
+        self::assertSame($translator->trans('Move this row up', [], TranslationDomain::NAME), $form->filter('[data-cms-item-up]')->first()->attr('aria-label'));
+        self::assertSame($translator->trans('Move this row down', [], TranslationDomain::NAME), $form->filter('[data-cms-item-down]')->first()->attr('aria-label'));
         self::assertSame(0, $form->filter('summary button')->count(), 'No button inside a summary.');
     }
 
@@ -831,7 +832,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
 
         $grips = $form->filter('li[data-cms-item] > [data-cms-item-grip]');
         self::assertSame(3, $grips->count(), 'Every row has its handle, beside its fold.');
-        self::assertSame($translator->trans('Drag to move this row', [], TheliaCMS::DOMAIN_NAME), $grips->first()->attr('title'));
+        self::assertSame($translator->trans('Drag to move this row', [], TranslationDomain::NAME), $grips->first()->attr('title'));
         self::assertSame('true', $grips->first()->attr('aria-hidden'), 'The arrows are the way to move a row from the keyboard.');
         self::assertSame(0, $form->filter('[data-cms-grip]')->count(), 'The handle of a section would drag the whole section.');
     }
@@ -906,14 +907,14 @@ final class SectionEditScreenTest extends AdminScreenTestCase
         $summaries = $form->filter('li[data-cms-item] > details > summary')
             ->each(static fn (Crawler $summary): string => trim((string) preg_replace('/\s+/', ' ', $summary->text())));
 
-        self::assertSame(['Voir tout le catalogue', 'En savoir plus', '/contact', $translator->trans('A row without a title', [], TheliaCMS::DOMAIN_NAME)], $summaries, 'The words of a row before its link; a link alone still names its row.');
+        self::assertSame(['Voir tout le catalogue', 'En savoir plus', '/contact', $translator->trans('A row without a title', [], TranslationDomain::NAME)], $summaries, 'The words of a row before its link; a link alone still names its row.');
         self::assertSame('cms_section_band_button_0_label', $form->filter('summary [data-cms-item-source]')->first()->attr('data-cms-item-source'), 'The script follows the words, not the link.');
         self::assertSame('cms_section_band_links_1_label', $form->filter('summary [data-cms-item-source]')->eq(3)->attr('data-cms-item-source'), 'An empty row is named by the field of its words as they are typed.');
 
         $add = static fn (string $name): string => trim($form->filter(\sprintf('[data-cms-items][data-cms-items-name="cms_section_band[%s]"] [data-cms-items-add]', $name))->text());
 
-        self::assertSame($translator->trans('Add %label%', ['%label%' => 'Button'], TheliaCMS::DOMAIN_NAME), $add('button'), 'A list of one row at most is added by its name.');
-        self::assertSame($translator->trans('Add a row', [], TheliaCMS::DOMAIN_NAME), $add('links'));
+        self::assertSame($translator->trans('Add %label%', ['%label%' => 'Button'], TranslationDomain::NAME), $add('button'), 'A list of one row at most is added by its name.');
+        self::assertSame($translator->trans('Add a row', [], TranslationDomain::NAME), $add('links'));
     }
 
     public function testTheTitleOfARowTakesTheLineAndTheKeptPartOfItsPictureIsFolded(): void
@@ -1046,7 +1047,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Edited by hand', published: false);
         $this->renderedOnce();
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document($sections));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document($sections));
 
         return $page;
     }

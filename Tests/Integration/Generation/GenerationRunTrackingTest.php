@@ -14,6 +14,43 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\DocumentChecker;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Generation\PromptBuilder;
+use OpenStudio\CmsBundle\Generation\ShopContext;
+use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
+use OpenStudio\CmsBundle\Generation\Text\TextPrompt;
+use OpenStudio\CmsBundle\Generation\Text\TextRequest;
+use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -24,46 +61,18 @@ use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 use Thelia\Domain\Ai\Stream\TextDelta;
 use Thelia\Model\AiUsageLog;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentUsage;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Front\BlockStyles;
-use TheliaCMS\Generation\Admin\GenerationRunner;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\ComponentRequest;
-use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationObserverInterface;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GenerationUnavailableException;
-use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Generation\Text\TextField;
-use TheliaCMS\Generation\Text\TextGenerator;
-use TheliaCMS\Generation\Text\TextPrompt;
-use TheliaCMS\Generation\Text\TextRequest;
-use TheliaCMS\Generation\Text\TextSanitizer;
-use TheliaCMS\Generation\Tool\GeneratorTools;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
+use TheliaCMS\Catalogue\PropelItemContentRows;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
+use TheliaCMS\Generation\PropelGenerationLedger;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Skill\SkillRepository;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The ledger follows a call from its first request: a `running` row seen
@@ -170,21 +179,21 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
     public function testARunningRowNotTouchedForThirtyMinutesIsReadAsInterrupted(): void
     {
         $page = $this->createPage('Nos services', published: false);
-        $target = GenerationTarget::page($page, $this->locale());
+        $target = TargetOfPage::of($page, $this->locale());
         $log = $this->getService(GenerationLog::class);
         $dead = $log->begin($this->request($page), 'prompt');
         $alive = $log->begin($this->request($page), 'prompt');
         $this->touchedAt($dead, 31 * 60);
         $this->touchedAt($alive, 29 * 60);
 
-        $statuses = array_column(array_map(static fn ($row): array => ['id' => (int) $row->getId(), 'status' => $row->getStatus()], $log->history($target, $this->locale())), 'status', 'id');
+        $statuses = array_column(array_map(static fn ($row): array => ['id' => $row->id, 'status' => $row->values->status], $log->history($target, $this->locale())), 'status', 'id');
 
         self::assertSame(GenerationLog::STATUS_INTERRUPTED, $statuses[$dead], 'The history writes it.');
         self::assertSame(GenerationLog::STATUS_RUNNING, $statuses[$alive], 'A call touched 29 minutes ago may be running still.');
 
         $another = $log->begin($this->request($page), 'prompt');
         $this->touchedAt($another, 40 * 60);
-        self::assertSame(GenerationLog::STATUS_INTERRUPTED, $log->find($another, $target, $this->locale())?->getStatus(), 'find() writes it too.');
+        self::assertSame(GenerationLog::STATUS_INTERRUPTED, $log->find($another, $target, $this->locale())?->values->status, 'find() writes it too.');
     }
 
     public function testTheGuardRefusesAFreshRunningCallAndLetsAStaleOnePass(): void
@@ -235,6 +244,25 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
         self::assertSame([1, 0, 777], [(int) $row->getRetries(), (int) $row->getCorrections(), (int) $row->getLogId()]);
         self::assertSame(GenerationLog::STATUS_DONE, $row->getStatus());
         self::assertSame(0.005, $this->getService(GenerationLog::class)->spentSince(new \DateTimeImmutable('-1 hour')), 'The spend of the site counts it.');
+    }
+
+    public function testAStreamOfToolCallsAloneCutHalfWayCountsAsReceivedAndIsAskedAgainOnce(): void
+    {
+        $page = $this->createPage('Nos services', published: false);
+        $cutLog = $this->coreLog('0.004000');
+        $this->api
+            ->cutAfter([], new AiProviderUnavailableException('anthropic-main', true, 'overloaded_error', null, $cutLog), [new AiToolCall('toolu_1', 'search_pages', ['query' => 'tarif'])])
+            ->streamed([], FakeAiGateway::response(self::document(), logId: 778));
+        $observer = new ObservingProbe();
+
+        $result = $this->pages()->generate($this->request($page), $observer);
+
+        self::assertCount(2, $this->api->requests, 'A call received is something received: the cut is asked again, not failed.');
+        self::assertSame(1, $observer->cuts, 'The screen is told.');
+        self::assertSame(1, $result->turns, 'A cut is not a turn.');
+        $row = CmsPageGenerationQuery::create()->findPk($result->logId);
+        self::assertSame([1, 0, 778], [(int) $row?->getRetries(), (int) $row->getCorrections(), (int) $row->getLogId()]);
+        self::assertSame('0.005000', $row->getCostUsd(), 'The cost of the cut request is added.');
     }
 
     public function testAStreamThatEndsWithoutItsLastEventIsAskedAgainOnce(): void
@@ -336,7 +364,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
         $row = CmsPageGenerationQuery::create()->findPk($result->logId);
         self::assertSame('low', $row?->getEffort());
         self::assertSame([1, 0], [(int) $row->getCorrections(), (int) $row->getRetries()]);
-        self::assertSame(['search_pages' => 2, 'search_products' => 1], GenerationLog::toolsOf($row));
+        self::assertSame(['search_pages' => 2, 'search_products' => 1], GenerationLog::toolsOf($this->ledgerEntry($result->logId)));
     }
 
     public function testTheColumnsSayWhatTheTextAndTheComponentNeeded(): void
@@ -352,7 +380,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
         $component = $this->components()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()));
 
         $textRow = CmsPageGenerationQuery::create()->findPk($text->logId);
-        self::assertSame(['search_pages' => 1], GenerationLog::toolsOf($textRow));
+        self::assertSame(['search_pages' => 1], GenerationLog::toolsOf($this->ledgerEntry($text->logId)));
         self::assertNull($textRow->getEffort(), 'No effort was sent: the one of the core applies, and the row does not claim one.');
 
         $componentRow = CmsPageGenerationQuery::create()->findPk($component->logId);
@@ -438,7 +466,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
 
     private function request(CmsPage $page, ?string $effort = null): GenerationRequest
     {
-        $request = GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Une page qui présente nos services de conseil.'));
+        $request = GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Une page qui présente nos services de conseil.'));
 
         return null === $effort ? $request : $request->withEffort($effort);
     }
@@ -489,18 +517,18 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
 
     private function failures(): GatewayFailures
     {
-        return new GatewayFailures($this->getService(TranslatorInterface::class));
+        return new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording());
     }
 
     private function pages(): PageGenerator
     {
         return new PageGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            new ReadUrlTool(),
+            new ReadUrlTool(new TheliaPublicWebClient()),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),
@@ -509,14 +537,14 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
             $this->failures(),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
-            $this->getService(\TheliaCMS\Generation\EditorValues::class),
+            $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),
         );
     }
 
     private function texts(): TextGenerator
     {
         return new TextGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new TextPrompt($this->getService(SkillRepository::class), $this->getService(ShopContext::class)),
             $this->getService(GeneratorTools::class),
@@ -531,7 +559,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
     private function components(): ComponentGenerator
     {
         return new ComponentGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new ComponentPrompt($this->getService(SkillRepository::class), $this->getService(SectionCatalog::class), $this->getService(ShopContext::class), new BlockStyles()),
             new SiteComponentValidator(),
@@ -539,9 +567,14 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             $this->logger,
             $this->failures(),
-            new SiteComponentUsage(),
+            new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
         );
+    }
+
+    private function ledgerEntry(int $id): LedgerEntry
+    {
+        return (new PropelGenerationLedger())->find($id) ?? throw new \LogicException(\sprintf('No row #%d in the ledger.', $id));
     }
 }
 

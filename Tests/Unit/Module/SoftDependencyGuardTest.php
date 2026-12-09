@@ -39,11 +39,13 @@ final class SoftDependencyGuardTest extends TestCase
         self::assertNotEmpty($guards, 'The module is expected to guard its optional dependencies.');
 
         foreach ($guards as $guarded) {
-            self::assertStringStartsNotWith(
-                'TheliaCMS\\',
-                $guarded,
-                \sprintf('The guard on "%s" resolves inside the module, so it is always false: import the class it means.', $guarded),
-            );
+            foreach (['TheliaCMS\\', 'OpenStudio\\CmsBundle\\'] as $own) {
+                self::assertStringStartsNotWith(
+                    $own,
+                    $guarded,
+                    \sprintf('The guard on "%s" resolves inside the module, so it is always false: import the class it means.', $guarded),
+                );
+            }
         }
     }
 

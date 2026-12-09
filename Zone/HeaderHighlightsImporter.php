@@ -14,24 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\HighlightsSection;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Locale\DefaultFirst;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Zone\HeaderHighlightsImport;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Thelia\Model\ConfigQuery;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\HighlightsSection;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaLibrary\Service\LibraryImageService;
-use TheliaLibrary\TheliaLibrary;
 
 /**
  * Copies the banner of the HeaderHighlights module into the header zone, as a
@@ -64,12 +66,14 @@ final readonly class HeaderHighlightsImporter
     private const string SECTION_ID = 'highlights';
 
     public function __construct(
+        private Languages $languages,
         private HeaderZone $zones,
         private CmsPageWriter $writer,
         private CmsMediaLibrary $library,
-        private LibraryImageService $images,
+        private MediaLibrary $images,
         private DocumentValidator $validator,
         private ConsoleRequest $request,
+        private PageContentRows $contents,
     ) {
     }
 
@@ -99,14 +103,13 @@ final readonly class HeaderHighlightsImporter
             return new HeaderHighlightsImport(false, problems: $problems);
         }
 
-        /** @var list<Lang> $languages */
-        $languages = iterator_to_array(LangQuery::create()->filterByActive(true)->orderByByDefault('desc')->find(), false);
+        $languages = DefaultFirst::of($this->languages);
         $zone = $this->zones->find();
         $outcomes = [];
         $plans = [];
 
         foreach ($languages as $language) {
-            $locale = (string) $language->getLocale();
+            $locale = $language->locale;
             $items = $this->itemsOf($blocks, $locale, $problems);
 
             if (!$this->hasText($items)) {
@@ -115,7 +118,7 @@ final readonly class HeaderHighlightsImporter
                 continue;
             }
 
-            if (!$replace && null !== $zone && $this->holdsADraft((int) $zone->getId(), $locale)) {
+            if (!$replace && null !== $zone && $this->holdsADraft($zone->id, $locale)) {
                 $outcomes[$locale] = ['status' => HeaderHighlightsImport::KEPT, 'blocks' => \count($items)];
 
                 continue;
@@ -131,13 +134,13 @@ final readonly class HeaderHighlightsImporter
         $reused = 0;
 
         if ([] !== $plans) {
-            [$mediaIds, $created, $reused] = $this->media($plans, $titles, (string) $languages[0]->getLocale(), $dryRun, $problems);
+            [$mediaIds, $created, $reused] = $this->media($plans, $titles, $languages[0]->locale, $dryRun, $problems);
         }
 
         $failures = [];
 
         if (!$dryRun && [] !== $plans) {
-            $zone = $this->zones->ensure();
+            $zone = $this->zones->ensure()->id;
 
             foreach ($plans as $locale => $items) {
                 try {
@@ -342,8 +345,8 @@ final readonly class HeaderHighlightsImporter
 
     private function holdsADraft(int $zoneId, string $locale): bool
     {
-        $content = CmsPageContentQuery::create()->filterByPageId($zoneId)->filterByLocale($locale)->findOne();
-        $document = null === $content ? null : Document::fromJson($content->getDraftDocument());
+        $content = $this->contents->find($zoneId, $locale);
+        $document = null === $content ? null : Document::fromJson($content->draftDocument);
 
         return null !== $document && !$document->isEmpty();
     }
@@ -353,7 +356,7 @@ final readonly class HeaderHighlightsImporter
      * language, or in the first language that has one.
      *
      * @param array<int, array{desktop: array{texts: array<string, array<string, string>>, file: ?string}, mobile: ?array{texts: array<string, array<string, string>>, file: ?string}}> $blocks
-     * @param list<Lang>                                                                                                                                                                $languages default first
+     * @param list<Language>                                                                                                                                                            $languages default first
      *
      * @return array<int, string>
      */
@@ -363,7 +366,7 @@ final readonly class HeaderHighlightsImporter
 
         foreach ($blocks as $number => $block) {
             foreach ($languages as $language) {
-                $title = $block['desktop']['texts'][(string) $language->getLocale()]['title'] ?? '';
+                $title = $block['desktop']['texts'][$language->locale]['title'] ?? '';
 
                 if ('' !== $title) {
                     $titles[$number] = $title;
@@ -438,14 +441,14 @@ final readonly class HeaderHighlightsImporter
         (new Filesystem())->copy($path, $copy);
 
         try {
-            $image = $this->images->createImage(new File($copy), $title, $locale);
+            $image = $this->images->store(new File($copy), $title, $locale);
         } finally {
             (new Filesystem())->remove($copy);
         }
 
-        $this->library->tag($image);
+        $this->library->tag($image->id);
 
-        return (int) $image->getId();
+        return $image->id;
     }
 
     /**
@@ -456,11 +459,10 @@ final readonly class HeaderHighlightsImporter
         $known = [];
 
         foreach ($this->library->images(limit: \PHP_INT_MAX) as $image) {
-            $fileName = $image->getFileName();
-            $path = null === $fileName ? null : TheliaLibrary::getImageDirectory().$fileName;
+            $path = $this->images->pathOf($image);
 
             if (null !== $path && is_file($path)) {
-                $known[(string) sha1_file($path)] ??= (int) $image->getId();
+                $known[(string) sha1_file($path)] ??= $image->id;
             }
         }
 

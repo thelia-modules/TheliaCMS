@@ -14,17 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAppearance;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -32,12 +38,8 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsPageTypeDefinitionTableMap;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
@@ -63,8 +65,8 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         // A page the generator wrote, then published: the file carries the mark
         // of its draft and of its publication.
         $generated = $this->createPage('Page générée', published: false);
-        $this->writer()->saveContent($generated, $this->locale(), Document::richText('<h1>Page générée</h1><p>Écrite par le modèle.</p>'), FakeAiGateway::provenance());
-        $this->writer()->publish($generated, $this->locale());
+        $this->writer()->saveContent((int) $generated->getId(), $this->locale(), Document::richText('<h1>Page générée</h1><p>Écrite par le modèle.</p>'), ProvenanceMark::encode(FakeAiGateway::provenance()->toArray()));
+        $this->writer()->publish((int) $generated->getId(), $this->locale());
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName('round-trip-page-image.jpg')->setTitle('Image de page');
         $image->save();
@@ -181,10 +183,10 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
     public function testThePreciseRoomOfASectionComesBackFromTheExport(): void
     {
         $page = $this->createPage('Page a l espace', published: false);
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', RichTextSection::NAME, ['html' => '<p>Texte</p>'], new SectionAppearance(background: '#f8d7d7', padding_top: '0px', padding_bottom: '64px', margin_top: '2rem')),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $before = $this->snapshot();
         self::assertStringContainsString('padding-top:0px;padding-bottom:64px;margin-top:2rem', (string) $before['page-a-l-espace']['published_html']);
@@ -363,11 +365,11 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         $types->describe('recipe-round-trip', $this->locale(), 'Recette', 'Les recettes.', new Brief('Une recette de saison.', 'chaleureux'), instructions: '- 300 mots au plus.');
         $types->saveField('recipe-round-trip', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $types->saveField('recipe-round-trip', null, $this->locale(), ['code' => 'tip', 'kind' => 'text', 'label' => 'Astuce', 'translated' => true]);
-        $model = $this->writer()->createModel('recipe-round-trip', $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveFields($model, $this->locale(), ['servings' => 4]);
+        $model = SavedDraft::model($this->writer(), 'recipe-round-trip', $this->locale(), 'Recette (modèle)');
+        $this->writer()->saveFields((int) $model->getId(), $this->locale(), ['servings' => 4]);
         $page = $this->createPage('Tarte aux pommes');
         $page->setPageType('recipe-round-trip');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: 'Tarte aux pommes', fields: ['servings' => 6, 'tip' => 'Servir tiède.']));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: 'Tarte aux pommes', fields: ['servings' => 6, 'tip' => 'Servir tiède.']));
 
         $document = $this->getService(SiteExporter::class)->export();
 
@@ -392,7 +394,7 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         CmsPageTableMap::clearInstancePool();
         $imported = CmsPageQuery::create()->filterByPageType('recipe-round-trip')->filterByModel(0)->findOne();
         self::assertNotNull($imported);
-        self::assertSame(['servings' => 6, 'tip' => 'Servir tiède.'], $this->getService(PageFields::class)->valuesOf($imported, $this->locale()));
+        self::assertSame(['servings' => 6, 'tip' => 'Servir tiède.'], SavedDraft::fieldValues($this->getService(PageFields::class), (int) $imported->getId(), $this->locale()));
     }
 
     /**
@@ -404,7 +406,7 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
     public function testAModelImportedWithAPublishedVersionIsNotOnline(): void
     {
         $this->getService(PageTypeWriter::class)->add('recipe-model-online');
-        $model = $this->writer()->createModel('recipe-model-online', $this->locale(), 'Recette (modèle) en ligne');
+        $model = SavedDraft::model($this->writer(), 'recipe-model-online', $this->locale(), 'Recette (modèle) en ligne');
 
         $document = $this->getService(SiteExporter::class)->export();
 
@@ -428,12 +430,12 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         $imported = $this->getService(PageTypeRepository::class)->modelOf('recipe-model-online');
 
         self::assertNotNull($imported, 'The model comes back as the model.');
-        self::assertSame(0, $imported->getVisible(), 'A model comes in offline, whatever the file says.');
+        self::assertSame(0, $imported->visible, 'A model comes in offline, whatever the file says.');
         self::assertNull(
-            $this->getService(PublishedPageRepository::class)->find((int) $imported->getId(), $this->locale()),
+            $this->getService(PublishedPageRepository::class)->find($imported->id, $this->locale()),
             'The model of a type is never served to a visitor.',
         );
-        self::assertSame([], $this->getService(PublishedPageRepository::class)->publishedLocales((int) $imported->getId()), 'The model is published in no language.');
+        self::assertSame([], $this->getService(PublishedPageRepository::class)->publishedLocales($imported->id), 'The model is published in no language.');
         unset($model);
     }
 

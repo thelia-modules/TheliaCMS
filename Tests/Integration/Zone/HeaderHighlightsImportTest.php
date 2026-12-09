@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Zone;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Zone\HeaderHighlightsImporter;
-use TheliaCMS\Zone\HeaderZone;
-use TheliaCMS\Zone\HeaderZoneThemeHook;
 use TheliaCMS\Zone\ImportHeaderHighlightsCommand;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -58,7 +58,7 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images(limit: \PHP_INT_MAX) as $image) {
-            $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->files[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->files as $file) {
@@ -118,8 +118,8 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
         $library = $this->getService(CmsMediaLibrary::class);
         self::assertCount(4, $library->images());
         $lead = $library->ownedImage((int) $ids[0]);
-        self::assertInstanceOf(LibraryImage::class, $lead);
-        self::assertSame('Winter sale', $lead->setLocale('en_US')->getTitle(), 'Titled after the block title of the default language.');
+        self::assertInstanceOf(MediaRecord::class, $lead);
+        self::assertSame('Winter sale', $lead->textsIn('en_US')->title, 'Titled after the block title of the default language.');
 
         $second = $this->import(['--replace' => true]);
 
@@ -131,8 +131,8 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     public function testALanguageWithADraftIsSkippedAndTheOthersAreWritten(): void
     {
         $this->banner();
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, 'en_US', Document::richText('<p>Written by hand.</p>'));
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), 'en_US', Document::richText('<p>Written by hand.</p>'));
         $before = $this->draft('en_US');
 
         $output = $this->import([]);
@@ -146,16 +146,16 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     public function testReplaceWritesOverTheDraftAndKeepsItAsAPreviousDraft(): void
     {
         $this->banner();
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, 'en_US', Document::richText('<p>Written by hand.</p>'));
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), 'en_US', Document::richText('<p>Written by hand.</p>'));
 
         $this->import(['--replace' => true]);
 
         self::assertCount(3, $this->draftBlocks('en_US'), 'The banner replaces the draft.');
-        $kept = $this->writer()->previousDrafts($zone, 'en_US');
+        $kept = $this->writer()->previousDrafts((int) $zone->getId(), 'en_US');
         self::assertCount(1, $kept, 'The draft it replaced is a revision of the content screen.');
         self::assertSame(1, $kept[0]['sections']);
-        self::assertSame([], $this->writer()->previousDrafts($zone, 'fr_FR'), 'Nothing to keep where there was no draft.');
+        self::assertSame([], $this->writer()->previousDrafts((int) $zone->getId(), 'fr_FR'), 'Nothing to keep where there was no draft.');
     }
 
     public function testADryRunWritesNothingAndSaysWhatWouldBeWritten(): void
@@ -192,14 +192,14 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
 
         $this->import([]);
 
-        $zone = $this->getService(HeaderZone::class)->find();
+        $zone = $this->foundZone();
         self::assertNotNull($zone);
-        self::assertSame([], $this->getService(HeaderZone::class)->publishedLocales($zone), 'Published in no language.');
+        self::assertSame([], $this->getService(HeaderZone::class)->publishedLocales((int) $zone->getId()), 'Published in no language.');
         $content = $this->content('en_US');
         self::assertNotNull($content);
         self::assertNull($content->getPublishedHtml());
         self::assertNull($content->getPublishedDocument());
-        self::assertSame('', $this->getService(HeaderZoneThemeHook::class)->render('layout.header.bottom', []), 'The zone is drawn nowhere.');
+        self::assertSame('', $this->getService(HeaderZonePlaceWriter::class)->write('layout.header.bottom', []), 'The zone is drawn nowhere.');
     }
 
     public function testATextTheSectionRefusesFailsTheCommandAndWritesNothingInThatLanguage(): void
@@ -344,8 +344,8 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     private function sha1OfLibraryImage(mixed $id): string
     {
         $image = $this->getService(CmsMediaLibrary::class)->ownedImage((int) $id);
-        self::assertInstanceOf(LibraryImage::class, $image, 'The block points at an image of the CMS library.');
+        self::assertInstanceOf(MediaRecord::class, $image, 'The block points at an image of the CMS library.');
 
-        return (string) sha1_file(TheliaLibrary::getImageDirectory().$image->getFileName());
+        return (string) sha1_file(TheliaLibrary::getImageDirectory().$image->fileName);
     }
 }

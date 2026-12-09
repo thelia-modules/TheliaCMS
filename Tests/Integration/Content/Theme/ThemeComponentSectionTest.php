@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
+use OpenStudio\CmsBundle\Content\Theme\ThemeSections;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Theme\ComponentPropsReader;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\Content\Theme\ThemeSections;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -57,15 +57,6 @@ final class ThemeComponentSectionTest extends CmsIntegrationTestCase
         self::assertStringContainsString('Optional secondary text', $props['date']->help ?? '');
         self::assertSame('#', $props['href']->default);
         self::assertFalse($props['description']->required, 'Documented as nullable.');
-    }
-
-    public function testAnUndocumentedComponentStillReadsItsDeclaredProps(): void
-    {
-        $read = $this->getService(ComponentPropsReader::class)->read('Molecules:Button:Base');
-        $names = array_map(static fn ($prop) => $prop->name, $read['schema']->props);
-
-        self::assertContains('icon_left', $names, 'camelCase in Twig, snake_case in a document.');
-        self::assertContains('fill', $names);
     }
 
     public function testAComponentTheThemeDoesNotShipIsAnError(): void

@@ -14,6 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
+use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\StalePages;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
@@ -23,18 +32,9 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Editing\TranslationLink;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\StalePages;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -241,7 +241,7 @@ final class TranslatedHeaderScreenTest extends AdminScreenTestCase
         self::assertSame([], $this->getService(StalePages::class)->ids($target->getLocale(), [(int) $page->getId()]));
         self::assertSame(0, $this->screen($this->url($page, $target))->filter('[data-testid="cms-content-translation-stale"]')->count());
 
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([new Section('content', 'cms:richtext', ['html' => '<h1>Nos tarifs</h1><p>Changé.</p>'])]));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('content', 'cms:richtext', ['html' => '<h1>Nos tarifs</h1><p>Changé.</p>'])]));
         self::assertTrue($this->link($page, $target)->isStale(), 'A section of an old record is still followed.');
         self::assertFalse($this->link($page, $target)->header);
 
@@ -261,7 +261,7 @@ final class TranslatedHeaderScreenTest extends AdminScreenTestCase
         $this->api->answer($this->answer([]));
         $this->translate($page, $target);
 
-        $copy = $this->getService(CmsPageWriter::class)->duplicate($page, $this->locale(), 'copie');
+        $copy = CmsPageQuery::create()->findPk($this->getService(CmsPageWriter::class)->duplicate((int) $page->getId(), $this->locale(), 'copie'));
 
         self::assertFalse($this->link($copy, $target)->isStale(), 'The title of a copy carries a suffix: it is not a change of the header the translation was written from.');
 
@@ -351,7 +351,7 @@ final class TranslatedHeaderScreenTest extends AdminScreenTestCase
     {
         $targets = $this->getService(ContentTargets::class);
 
-        return $this->getService(TranslationFreshness::class)->link($targets->forPage($page, $target->getLocale()), static fn (string $source) => $targets->forPage($page, $source)) ?? throw new \LogicException('The translation follows a source.');
+        return $this->getService(TranslationFreshness::class)->link($targets->forPage((int) $page->getId(), $target->getLocale()), static fn (string $source) => $targets->forPage((int) $page->getId(), $source)) ?? throw new \LogicException('The translation follows a source.');
     }
 
     private function otherLanguage(): Lang

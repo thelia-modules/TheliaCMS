@@ -14,11 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu;
 
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuRepository;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Thelia\Core\Event\TheliaEvents;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CacheTags;
-use TheliaCMS\Menu\Admin\CmsMenuRepository;
 
 /**
  * Drops the cached menus whenever a content, a folder, a category or a product

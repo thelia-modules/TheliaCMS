@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\BackOffice;
 
+use OpenStudio\CmsBundle\Security\CmsAdminGuard;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -24,9 +27,6 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Test\Trait\LogsInAsAdmin;
 use TheliaCMS\Hook\CmsDashboardHook;
 use TheliaCMS\Hook\CmsSideNavHook;
-use TheliaCMS\Security\CmsAdminGuard;
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

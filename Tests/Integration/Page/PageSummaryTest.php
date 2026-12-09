@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -69,7 +69,7 @@ final class PageSummaryTest extends CmsIntegrationTestCase
             ->setDescription('<p>Description copiée.</p>')
             ->save();
 
-        $copy = $this->writer()->duplicate($page, $locale, '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $locale, '(copie)'));
         $copy->setLocale($locale);
 
         self::assertSame('<p>Résumé copié.</p>', $copy->getChapo());
@@ -88,7 +88,7 @@ final class PageSummaryTest extends CmsIntegrationTestCase
             ->setChapo('<p>Le résumé.</p><script>alert(1)</script>')
             ->setDescription('<p>La description.</p><iframe src="https://example.com"></iframe>');
 
-        $this->writer()->saveDraft($page, $locale, new PageDraft(title: 'Page filtrée'));
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(title: 'Page filtrée'));
 
         $saved = $this->reloaded($page)->setLocale($locale);
 

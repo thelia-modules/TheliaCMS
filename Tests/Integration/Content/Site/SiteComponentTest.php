@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Site;
 
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\InvalidSiteComponentException;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentSection;
-use TheliaCMS\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * A component the site made and kept is a section like any other: in the
@@ -65,11 +65,11 @@ final class SiteComponentTest extends CmsIntegrationTestCase
             self::assertStringContainsString('name', implode(' ', $exception->problems));
         }
 
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', 'cms:richtext', ['html' => '<h1>Tarifs</h1>']),
             new Section('plans', 'Site:PriceTable', ['title' => 'Nos formules', 'plans' => [['name' => 'Studio', 'price' => '40 €', 'details' => '<p>Une heure</p><script>alert(1)</script>']]]),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
         self::assertNotNull($content);

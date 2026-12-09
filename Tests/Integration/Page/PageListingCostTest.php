@@ -14,17 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\PageDate;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
+use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageDate;
-use TheliaCMS\Page\Admin\PageFilters;
-use TheliaCMS\Page\Admin\PageListPresenter;
-use TheliaCMS\Page\Admin\PageSort;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
@@ -280,7 +281,7 @@ final class PageListingCostTest extends CmsIntegrationTestCase
             ));
         }
 
-        $context = $presenter->present(new PageFilters(), $this->language($locale));
+        $context = $presenter->present(new PageFilters(), TheliaLanguages::from($this->language($locale)));
         $shown = array_column($context['rows'], 'id');
 
         self::assertContains((int) $child->getId(), $shown, 'a small site is not shown whole');

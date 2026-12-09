@@ -1,0 +1,11 @@
+known status=200 type=application/json
+{"html":"    \u003Csection class=\u0022cms-form\u0022 id=\u0022cms-form-bytes-contact\u0022 aria-labelledby=\u0022cms-form-bytes-contact-title\u0022\u003E\n                \u003Ch2 class=\u0022cms-form__title\u0022 id=\u0022cms-form-bytes-contact-title\u0022\u003EBytes contact\u003C\/h2\u003E\n\n                                \u003C\/section\u003E\n"}
+
+unknown status=404 type=application/json
+{"error":"No block named \u0022no-such-partial\u0022 is registered."}
+
+missing-prop status=200 type=application/json
+{"html":"","notice":"Choose a value for \u0022Form\u0022 to show this block."}
+
+locale-not-offered status=200 type=application/json
+{"html":"    \u003Csection class=\u0022cms-form\u0022 id=\u0022cms-form-bytes-contact\u0022 aria-labelledby=\u0022cms-form-bytes-contact-title\u0022\u003E\n                \u003Ch2 class=\u0022cms-form__title\u0022 id=\u0022cms-form-bytes-contact-title\u0022\u003EBytes contact\u003C\/h2\u003E\n\n                                \u003C\/section\u003E\n"}

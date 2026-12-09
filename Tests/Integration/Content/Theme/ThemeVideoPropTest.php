@@ -14,19 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Video\VideoPoster;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use Psr\Log\NullLogger;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\Theme\ComponentPropsReader;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -44,7 +45,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
 
     public function testAVideoReachesTheTemplateAsTheAddressOfItsFileAtTheTopAndInTheRows(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $image = $this->image();
         $section = $this->section();
 
@@ -62,7 +63,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
 
     public function testAnIdThatIsNoVideoOfTheLibraryIsNothingAndAVideoIsNoImage(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $image = $this->image();
         $section = $this->section();
 
@@ -94,7 +95,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
      */
     public function testThePublishedPageKeepsTheVideoTheTemplatePrintsAndTheControllerData(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $section = $this->section(static fn (array $props): string => \sprintf(
             '<div data-controller="%1$s"><button type="button" data-action="%1$s#play" data-organisms--videos--base-src-param="%2$s">Play</button>'
             .'<video preload="none" muted playsinline src="%2$s"></video><video controls><source src="%2$s" type="video/mp4"></video></div>',
@@ -129,7 +130,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
             Prop::items('videos', 'videos', [Prop::text('title', 'title'), Prop::video('video', 'video'), Prop::image('image', 'image')]),
         ]);
 
-        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer);
+        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer, posters: new VideoPoster(new PropelVideoConversionRows()));
     }
 
     private function image(): LibraryImage
@@ -157,13 +158,8 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
             @rmdir($directory);
         });
 
-        $theme = $this->createStub(TemplateDefinition::class);
-        $theme->method('getAbsolutePath')->willReturn($directory);
-        $theme->method('getParentList')->willReturn([]);
+        $theme = new InMemoryFrontTheme([$directory]);
 
-        $templates = $this->createStub(TemplateHelperInterface::class);
-        $templates->method('getActiveFrontTemplate')->willReturn($theme);
-
-        return new PublishedContentSanitizer(theme: new ThemeComponentSections($templates, $this->getService(ComponentPropsReader::class), $this->createStub(ComponentRendererInterface::class), new NullLogger()));
+        return new PublishedContentSanitizer(theme: new ThemeComponentSections($theme, $this->getService(ComponentPropsReader::class), new NullLogger(), $this->createStub(ComponentRendererInterface::class)));
     }
 }

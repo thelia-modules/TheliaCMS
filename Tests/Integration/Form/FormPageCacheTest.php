@@ -14,6 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Http\PageCacheListener;
+use OpenStudio\CmsBundle\Http\PageCachePolicy;
+use OpenStudio\CmsBundle\Partial\Definition\FormPartial;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -26,16 +36,6 @@ use Thelia\Core\SharedCache\SharedCacheKeyCollector;
 use Thelia\Core\SharedCache\SharedCacheMode;
 use Thelia\Core\SharedCache\SharedCachePolicy;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Http\CacheTags;
-use TheliaCMS\Http\PageCacheListener;
-use TheliaCMS\Http\PageCachePolicy;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Partial\Definition\FormPartial;
-use TheliaCMS\Partial\PartialRenderer;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -48,6 +48,8 @@ use TheliaCMS\TheliaCMS;
  */
 final class FormPageCacheTest extends CmsIntegrationTestCase
 {
+    use ReadsStoredForms;
+
     private string $moduleTtl = '0';
 
     protected function setUp(): void
@@ -83,7 +85,7 @@ final class FormPageCacheTest extends CmsIntegrationTestCase
 
         try {
             $html = $this->getService(PartialRenderer::class)->substitute(
-                \sprintf('<div data-cms-partial="%s" data-props="{&quot;form&quot;:%d}"></div>', FormPartial::NAME, $form->getId()),
+                \sprintf('<div data-cms-partial="%s" data-props="{&quot;form&quot;:%d}"></div>', FormPartial::NAME, $form->id),
                 $this->locale(),
             );
         } finally {
@@ -152,11 +154,9 @@ final class FormPageCacheTest extends CmsIntegrationTestCase
         self::assertFalse($withAForm->headers->has('Surrogate-Control'));
     }
 
-    private function createForm(): CmsForm
+    private function createForm(): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: 'contact-test-cache',
             active: true,
             recipients: '',
@@ -173,6 +173,7 @@ final class FormPageCacheTest extends CmsIntegrationTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
         // A form with no field to fill in is not shown at all.
         $this->getService(CmsFormWriter::class)->saveField($form, null, $this->locale(), new FieldData(FieldType::Email, 'email', 'Email', true, '', '', '', 0));
 

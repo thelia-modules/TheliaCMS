@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -58,7 +58,7 @@ final class ThemeHeadingTagTest extends CmsIntegrationTestCase
         $page = $this->createPage('Bandeau', published: false);
         $writer = $this->getService(CmsPageWriter::class);
 
-        $writer->saveContent($page, $this->locale(), new Document([new Section('band', self::BAND, ['title' => 'alert(2)', 'tag' => $tag])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('band', self::BAND, ['title' => 'alert(2)', 'tag' => $tag])]));
         $draft = (string) $this->content($page)->getDraftHtml();
 
         self::assertDoesNotMatchRegularExpression(self::SCRIPT, $draft, 'The draft holds no script.');
@@ -70,7 +70,7 @@ final class ThemeHeadingTagTest extends CmsIntegrationTestCase
             $this->expectException(EmptyPageContentException::class);
         }
 
-        $writer->publish($page, $this->locale());
+        $writer->publish((int) $page->getId(), $this->locale());
 
         self::assertDoesNotMatchRegularExpression(self::SCRIPT, (string) $this->content($page)->getPublishedHtml(), 'The published page holds no script.');
     }

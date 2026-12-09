@@ -1,0 +1,137 @@
+<title>New form - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-form-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#forms" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    New form
+                        </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to forms
+            </a>
+            </div>
+</div>
+
+    
+        
+    <div class="row g-3">
+        <div class="col-lg-8">
+            
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <span>Form settings</span>
+                            <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/forms/new?edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/forms/new?edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/forms/new?edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/forms/new?edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+                </div>
+                <div class="card-body">
+                    <form name="cms_form" method="post" action="/admin/cms/forms/new?edit_language_id=2">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        
+
+                        <div class="mb-3"><label for="cms_form_title" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Shown above the form on the site.</small></label><input type="text" id="cms_form_title" name="cms_form[title]" required="required" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_form_code" class="form-label required">
+            <span class="bo-form-label__text">Code</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">How a page refers to this form, for example contact. Letters, digits, dashes.</small></label><input type="text" id="cms_form_code" name="cms_form[code]" required="required" class="form-control" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_active" name="cms_form[active]" class="form-check-input" value="1" checked="checked"><label for="cms_form_active" class="form-check-label">This form accepts answers</label></div>
+                        <div class="mb-3"><label for="cms_form_description" class="form-label">
+            <span class="bo-form-label__text">Introduction</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">A sentence or two shown before the first field.</small></label><textarea id="cms_form_description" name="cms_form[description]" rows="3" class="form-control"></textarea></div>
+                        <div class="mb-3"><label for="cms_form_submitLabel" class="form-label">
+            <span class="bo-form-label__text">Button label</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Leave empty for Send.</small></label><input type="text" id="cms_form_submitLabel" name="cms_form[submitLabel]" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_form_successMessage" class="form-label">
+            <span class="bo-form-label__text">Message after sending</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Shown in place of the form once it has been sent.</small></label><textarea id="cms_form_successMessage" name="cms_form[successMessage]" rows="2" class="form-control"></textarea></div>
+
+                        <hr>
+                        <h3 class="h6 text-uppercase text-muted">What visitors are told</h3>
+                        <div class="mb-3"><label for="cms_form_legalNotice" class="form-label">
+            <span class="bo-form-label__text">Legal notice</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Says what the answers are used for, how long they are kept and who to ask to see or delete them. Shown just above the button.</small></label><textarea id="cms_form_legalNotice" name="cms_form[legalNotice]" rows="4" class="form-control"></textarea></div>
+                        <div class="mb-3"><label for="cms_form_privacyPolicyPageId" class="form-label">
+            <span class="bo-form-label__text">Privacy policy page</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Linked from the legal notice. Leave empty for no link.</small></label><input type="number" id="cms_form_privacyPolicyPageId" name="cms_form[privacyPolicyPageId]" min="1" data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+
+                        <hr>
+                        <h3 class="h6 text-uppercase text-muted">Where the answers go</h3>
+                        <div class="mb-3"><label for="cms_form_recipients" class="form-label">
+            <span class="bo-form-label__text">Send answers to</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">One or several email addresses, separated by commas. Leave empty to only store the answers.</small></label><input type="text" id="cms_form_recipients" name="cms_form[recipients]" class="form-control" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_sendReceipt" name="cms_form[sendReceipt]" class="form-check-input" value="1"><label for="cms_form_sendReceipt" class="form-check-label">Send a receipt to the person who wrote</label></div>
+                        <div class="mb-3"><label for="cms_form_receiptSubject" class="form-label">
+            <span class="bo-form-label__text">Receipt subject</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="cms_form_receiptSubject" name="cms_form[receiptSubject]" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_form_receiptBody" class="form-label">
+            <span class="bo-form-label__text">Receipt message</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">The whole text of the receipt. It never repeats the answers: its address is typed by whoever sends the form.</small></label><textarea id="cms_form_receiptBody" name="cms_form[receiptBody]" rows="3" class="form-control"></textarea></div>
+
+                        <hr>
+                        <h3 class="h6 text-uppercase text-muted">How long they are kept</h3>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_storeSubmissions" name="cms_form[storeSubmissions]" class="form-check-input" value="1" checked="checked"><label for="cms_form_storeSubmissions" class="form-check-label">Keep the answers in the back office</label></div>
+                        <div class="mb-3"><label for="cms_form_retentionDays" class="form-label required">
+            <span class="bo-form-label__text">Delete answers after</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">In days. 0 keeps them until you delete them, which is rarely what a privacy policy says.</small></label><input type="number" id="cms_form_retentionDays" name="cms_form[retentionDays]" required="required" class="form-control" value="365" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_leadEvent" name="cms_form[leadEvent]" class="form-check-input" value="1" checked="checked"><label for="cms_form_leadEvent" class="form-check-label">Report a sent form to the measurement tools</label></div>
+
+                        <button type="submit" class="btn btn-primary" data-testid="cms-form-settings-submit">
+                            Create this form
+                        </button>
+
+                                            <input type="hidden" id="cms_form__token" name="cms_form[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                </div>
+            </div>
+        </div>
+
+            </div>
+                        
+                    </main>

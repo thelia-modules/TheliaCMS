@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Model\LibraryImageTagQuery;
@@ -43,15 +43,15 @@ final class MediaBulkTest extends AdminScreenTestCase
         $other = $this->image('Autre');
 
         self::assertSame(302, $this->bulk('tag-add', [$first, $second], 'Salon'));
-        self::assertSame(['Salon'], $library->tagsOf($this->reloaded($first)));
-        self::assertSame(['Salon'], $library->tagsOf($this->reloaded($second)));
-        self::assertSame([], $library->tagsOf($this->reloaded($other)), 'An image not selected keeps its tags.');
+        self::assertSame(['Salon'], $library->tagsOf((int) $first->getId()));
+        self::assertSame(['Salon'], $library->tagsOf((int) $second->getId()));
+        self::assertSame([], $library->tagsOf((int) $other->getId()), 'An image not selected keeps its tags.');
 
         $this->bulk('tag-add', [$first], 'Salon');
         self::assertSame(2, LibraryImageTagQuery::create()->filterByImageId($first->getId())->count(), 'A tag given twice is carried once, beside the one of the CMS.');
 
         $this->bulk('tag-remove', [$first], 'Salon');
-        self::assertSame([], $library->tagsOf($this->reloaded($first)));
+        self::assertSame([], $library->tagsOf((int) $first->getId()));
         self::assertNotNull($library->ownedImage((int) $first->getId()), 'The tag of the CMS stays.');
     }
 
@@ -70,7 +70,7 @@ final class MediaBulkTest extends AdminScreenTestCase
     public function testAVideoAmongTheSelectedImagesIsLeftOutOfTheDecorativeAnswerAndOfItsCount(): void
     {
         $image = $this->image('Séparateur');
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
 
         self::assertSame(302, $this->bulk('decorative', [$image, $video]));
         $this->client->followRedirect();
@@ -137,8 +137,9 @@ final class MediaBulkTest extends AdminScreenTestCase
      */
     private function bulk(string $action, array $images, string $tag = ''): int
     {
-        // The token of the back office, which every form of the list carries.
-        $token = $this->tokenOfTheForm($this->screen(self::LIST), self::LIST);
+        // The token of the back office, which the bulk form carries, or the upload form where no image is listed.
+        $screen = $this->screen(self::LIST);
+        $token = $this->tokenOfTheForm($screen, $screen->filter('form#cms-media-bulk')->count() > 0 ? self::BULK : self::LIST);
 
         return $this->send('POST', self::BULK, [
             '_token' => $token,
@@ -170,7 +171,7 @@ final class MediaBulkTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title)->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

@@ -14,22 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\ComponentOracle;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Evaluation\ComponentBench\BenchCase;
-use TheliaCMS\Evaluation\ComponentBench\BenchPreviews;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchRunCommand;
-use TheliaCMS\Evaluation\ComponentBench\ComponentOracle;
-use TheliaCMS\Evaluation\ComponentBench\TrialFiles;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
+use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\RepositoryFiles;
 
 /**
  * Replays the answers a round of the bench recorded (`Tests/Fixtures/component-bench/<round>/`)
@@ -52,6 +56,10 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
 
     protected function setUp(): void
     {
+        if (!RepositoryFiles::available()) {
+            self::markTestSkipped('The bench (docs/evaluation/, its cases and its seed) lives in the repository openstudio-fr/cms-bundle, not in the module alone.');
+        }
+
         parent::setUp();
 
         $this->directory = THELIA_ROOT.'var/tests/component-bench-replay/'.bin2hex(random_bytes(4));
@@ -60,13 +68,15 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
         ConfigQuery::write('store_name', self::STORE_NAME);
 
         // The rounds start from the seed: an `existing` or a `copy` names its components.
-        $seed = \dirname(__DIR__, 3).'/docs/evaluation/components/seed.json';
+        $seed = RepositoryFiles::path('docs/evaluation/components/seed.json');
         $this->getService(SiteImporter::class)->import(SiteDocument::fromJson((string) file_get_contents($seed)), new ImportOptions());
     }
 
     protected function tearDown(): void
     {
-        (new Filesystem())->remove($this->directory);
+        if (isset($this->directory)) {
+            (new Filesystem())->remove($this->directory);
+        }
 
         parent::tearDown();
     }
@@ -135,13 +145,14 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
 
         $out = $this->directory.'/'.$recording['case'].'-'.$recording['run'];
         $command = new ComponentBenchRunCommand(
-            $api,
+            new TheliaGateway($api, new TheliaGatewayTranslation()),
             $this->getService(ComponentBenchGenerators::class),
             $this->getService(BenchPreviews::class),
             $this->getService(BenchShopRequest::class),
+            new PropelGenerationLedger(),
         );
         $tester = new CommandTester($command);
-        $tester->execute(['--round' => 'replay', '--case' => [$recording['case']], '--runs' => '1', '--out' => $out]);
+        $tester->execute(['--round' => 'replay', '--cases' => RepositoryFiles::path('docs/evaluation/components/cases'), '--case' => [$recording['case']], '--runs' => '1', '--out' => $out]);
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
 
         return [TrialFiles::read($out.'/replay/'.$recording['case'].'/1.json'), $api->remaining()];
@@ -168,6 +179,6 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
     {
         static $cases = null;
 
-        return $cases ??= BenchCase::loadAll(ComponentBenchRunCommand::defaultCases());
+        return $cases ??= BenchCase::loadAll(RepositoryFiles::path('docs/evaluation/components/cases'));
     }
 }

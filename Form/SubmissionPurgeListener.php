@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\SubmissionPurger;
+use OpenStudio\CmsBundle\Form\Throttle;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Thelia\Core\Event\Maintenance\MaintenancePurgeEvent;
 use Thelia\Core\Event\TheliaEvents;
@@ -39,18 +41,7 @@ final readonly class SubmissionPurgeListener
     {
         // `--dry-run` reports and deletes nothing: personal data is no place to
         // find out the option was not honoured.
-        $dryRun = $event->isDryRun();
-        $verb = $dryRun ? 'to delete' : 'deleted';
-
-        $event->addResult(\sprintf(
-            '<comment>CMS form submissions past their retention:</comment> <info>%d %s</info>',
-            $this->purger->purge(dryRun: $dryRun),
-            $verb,
-        ));
-        $event->addResult(\sprintf(
-            '<comment>CMS form counters past their window:</comment> <info>%d %s</info>',
-            $this->throttle->purge(dryRun: $dryRun),
-            $verb,
-        ));
+        $event->addResult($this->purger->purgeDue($event->isDryRun())->line());
+        $event->addResult($this->throttle->purgeDue($event->isDryRun())->line());
     }
 }

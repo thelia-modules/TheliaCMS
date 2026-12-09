@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -38,7 +38,7 @@ final class IconReplacementTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->files[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->files as $file) {
@@ -53,15 +53,16 @@ final class IconReplacementTest extends AdminScreenTestCase
     public function testAnIconIsNotReplacedByARasterImage(): void
     {
         $icon = $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::CLEAN, 'raster-refused.svg', $this->locale(), 'raster-refused');
-        $before = md5_file(TheliaLibrary::getImageDirectory().$icon->getFileName());
+        $before = md5_file(TheliaLibrary::getImageDirectory().$icon->fileName);
 
         $this->sendPng($icon);
 
         self::assertSame(200, $this->client->getResponse()->getStatusCode(), 'The sheet is shown again, not saved.');
         self::assertStringContainsString($this->said('An icon can only be replaced by an SVG file.'), html_entity_decode((string) $this->client->getResponse()->getContent()));
-        $icon->reload();
-        self::assertStringEndsWith('.svg', $icon->getFileName());
-        self::assertSame($before, md5_file(TheliaLibrary::getImageDirectory().$icon->getFileName()), 'The file is unchanged.');
+        $icon = $this->getService(CmsMediaLibrary::class)->find($icon->id);
+        self::assertNotNull($icon);
+        self::assertStringEndsWith('.svg', $icon->fileName);
+        self::assertSame($before, md5_file(TheliaLibrary::getImageDirectory().$icon->fileName), 'The file is unchanged.');
     }
 
     public function testAnOrdinaryImageStillTakesARasterImage(): void
@@ -73,9 +74,9 @@ final class IconReplacementTest extends AdminScreenTestCase
         self::assertSame(302, $this->client->getResponse()->getStatusCode());
     }
 
-    private function sendPng(LibraryImage $image): void
+    private function sendPng(MediaRecord $image): void
     {
-        $sheet = \sprintf('/admin/cms/media/%d', $image->getId());
+        $sheet = \sprintf('/admin/cms/media/%d', $image->id);
         $form = $this->screen($sheet)->filter('form:not([data-cms-media-delete])')->reduce(
             static fn (Crawler $candidate): bool => $candidate->filter('[name="cms_media[title]"]')->count() > 0,
         )->first()->form();
@@ -90,7 +91,7 @@ final class IconReplacementTest extends AdminScreenTestCase
 
     private function said(string $english): string
     {
-        return $this->getService(TranslatorInterface::class)->trans($english, [], TheliaCMS::DOMAIN_NAME, $this->locale());
+        return $this->getService(TranslatorInterface::class)->trans($english, [], TranslationDomain::NAME, $this->locale());
     }
 
     private function png(string $name): UploadedFile

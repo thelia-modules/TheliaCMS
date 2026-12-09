@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\ProductQuery;
 use Thelia\Model\RewritingUrlQuery;

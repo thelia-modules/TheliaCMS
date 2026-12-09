@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentTarget;
 
 /**
  * The target of a catalogue item for the shared writer, from the container.

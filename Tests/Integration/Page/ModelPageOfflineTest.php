@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Search\PageSearch;
+use OpenStudio\CmsBundle\Search\SearchTerms;
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Search\PageSearch;
-use TheliaCMS\Search\SearchTerms;
-use TheliaCMS\Sitemap\SitemapCache;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -51,7 +51,7 @@ final class ModelPageOfflineTest extends CmsIntegrationTestCase
     {
         $tag = $this->getService(PageTagWriter::class)->add('Modèle du test hors ligne');
         $page = $this->createPage('Gabarit lithographie', html: '<h1>Gabarit lithographie</h1><p>Une chromolithographie de démonstration.</p>');
-        $page->setTagId($tag->getId())->save();
+        $page->setTagId($tag->id)->save();
 
         $repository = $this->getService(PublishedPageRepository::class);
 

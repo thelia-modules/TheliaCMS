@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -69,7 +69,7 @@ final class AdoptRollbackTest extends CmsIntegrationTestCase
         $failed = false;
 
         try {
-            $this->getService(KindContents::class)->adopt($page, 'test_guide');
+            $this->getService(KindContents::class)->adopt((int) $page->getId(), 'test_guide');
         } catch (\Throwable) {
             $failed = true;
         }

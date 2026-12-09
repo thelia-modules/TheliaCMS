@@ -14,12 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Template\TemplateDefinition;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -103,7 +104,7 @@ final class PageSeoModulesScreenTest extends AdminScreenTestCase
 
         $this->getService(PageTypeWriter::class)->add(self::TYPE);
         $writer = $this->getService(CmsPageWriter::class);
-        $model = $writer->createModel(self::TYPE, $this->locale(), 'Modèle');
+        $model = SavedDraft::model($writer, self::TYPE, $this->locale(), 'Modèle');
 
         self::assertSame(0, $this->screen(\sprintf('/admin/cms/pages/%d', $model->getId()))->filter('[data-testid="cms-page-tab-seo-modules"], #tab-seo-modules')->count(), 'A model is never published.');
     }
@@ -119,6 +120,6 @@ final class PageSeoModulesScreenTest extends AdminScreenTestCase
     {
         $translator = $this->getService(TranslatorInterface::class);
 
-        return $translator->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $translator->trans($message, [], TranslationDomain::NAME);
     }
 }

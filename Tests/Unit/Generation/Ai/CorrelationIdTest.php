@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
 use PHPUnit\Framework\TestCase;
 use Thelia\Domain\Ai\AiMessage;
 use Thelia\Domain\Ai\AiRequest;
-use TheliaCMS\Generation\Ai\CorrelationId;
 
 /**
  * The identifier that groups the requests of one task in the log of the core.

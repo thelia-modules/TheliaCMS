@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Twig;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use Thelia\Domain\Ai\Twig\AiTransparencyExtension;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Catalogue\PrintedDocuments;
-use TheliaCMS\Partial\PartialRenderer;
 use TheliaCMS\Preview\ItemDraftRequest;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -38,7 +37,7 @@ final class ItemContentExtension extends AbstractExtension
     public function __construct(
         private readonly ItemContentRepository $contents,
         private readonly PartialRenderer $partials,
-        private readonly LangService $langService,
+        private readonly Languages $languages,
         private readonly ItemDraftRequest $draftRequest,
         private readonly AiTransparencyExtension $transparency,
         private readonly PrintedDocuments $printed,
@@ -71,10 +70,10 @@ final class ItemContentExtension extends AbstractExtension
             return '';
         }
 
-        $locale ??= $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale ??= $this->languages->visitor()->locale;
         $draft = $this->draftRequest->opensDraftOf($itemType, $itemId, $locale);
         $content = $this->contents->find($itemType, $itemId, $locale);
-        $html = $draft ? $content?->getDraftHtml() : $this->contents->publishedHtml($itemType, $itemId, $locale);
+        $html = $draft ? $content?->draftHtml : $this->contents->publishedHtml($itemType, $itemId, $locale);
 
         if (null === $html) {
             return '';
@@ -91,7 +90,7 @@ final class ItemContentExtension extends AbstractExtension
         // it does not know, so the element is added here, and only for a
         // marked document. The mark is stored apart from the HTML, whose
         // sanitizer removes every `data-*` attribute it does not know.
-        $attributes = $this->transparency->provenanceAttributes($draft ? $content?->getDraftProvenance() : $content?->getPublishedProvenance());
+        $attributes = $this->transparency->provenanceAttributes($draft ? $content?->draftProvenance : $content?->publishedProvenance);
 
         return '' === $attributes ? $html : '<div class="cms-item-content" '.$attributes.'>'.$html.'</div>';
     }

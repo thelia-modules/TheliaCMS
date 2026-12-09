@@ -5,21 +5,22 @@
     "description": "All-in-one CMS for Thelia 3: page tree, pages written from a brief through the AI layer of Thelia, menus, forms and media.",
     "require": {
         "php": ">=8.3",
+        "openstudio/cms-bundle": "^1.0.2",
+        "symfony/clock": "^7.4|^8.0",
         "thelia/core": "^3.4",
         "thelia/installer": "~1.6",
-        "smalot/pdfparser": "^2.13",
-        "symfony/clock": "^7.4|^8.0",
-        "symfony/html-sanitizer": "^7.4",
-        "symfony/process": "^7.4|^8.0",
-        "thelia/thelia-library-module": "^2.7",
-        "mathiasreker/php-svg-optimizer": "^10.0"
+        "thelia/thelia-library-module": "^2.7"
     },
     "suggest": {
         "thelia/seone-module": "Publishes the SEO metadata, canonical and hreflang tags of CMS pages.",
         "thelia/rewrite-url-module": "Back-office management of redirections and a log of 404s.",
         "thelia/tnt-search-module": "Indexes CMS pages for the TntSearch front-office search.",
         "thelia/google-tag-manager-module": "Sends CMS page views to the data layer.",
-        "thelia/tiptap-module": "Rich-text editing of the html props of a section on the content screen (a plain textarea without it); 1.1.0 or later reduces the toolbar of a free text."
+        "thelia/tiptap-module": "Rich-text editing of the html props of a section on the content screen (a plain textarea without it); 1.1.0 or later reduces the toolbar of a free text.",
+        "openstudio/ux-showcase-bundle": "Lists the sections of the catalogue as a library of the component showcase (^0.4 or ^0.5), each drawn in the theme of the site by the signed preview of the bundle."
+    },
+    "conflict": {
+        "openstudio/ux-showcase-bundle": "<0.4 || >=0.6"
     },
     "autoload": {
         "psr-4": {
@@ -42,15 +43,15 @@
     "scripts": {
         "test": "../../../vendor/bin/phpunit -c phpunit.xml.dist",
         "test:integration": "../../../vendor/bin/phpunit -c phpunit.integration.xml.dist",
-        "stan": "../../../vendor/bin/phpstan analyse -c phpstan.dist.neon --memory-limit=-1",
-        "cs": "../../../vendor/bin/php-cs-fixer fix --dry-run --diff",
-        "cs:fix": "../../../vendor/bin/php-cs-fixer fix"
+        "stan": "../../../vendor/bin/phpstan analyse -c phpstan.dist.neon --autoload-file=phpstan-bootstrap.php --memory-limit=-1",
+        "cs": "../../../vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff",
+        "cs:fix": "../../../vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php"
     },
     "scripts-descriptions": {
-        "test": "Unit tests, with the tools of the Thelia install the module sits in (local/modules/TheliaCMS).",
+        "test": "Unit tests of the module, with the tools of the Thelia install the module is mounted in (packages/cms-bundle/thelia-module). Those of the bundle run from its own vendor.",
         "test:integration": "Integration tests, after php bin/test-prepare in the Thelia install; under DDEV, unset DATABASE_NAME first.",
-        "stan": "PHPStan at level 5 against the baseline; needs the Propel models built by php bin/test-prepare.",
-        "cs": "Checks the code style against the rules of the Thelia core.",
+        "stan": "PHPStan at level 5 against the baseline, over the module and its tests; needs the Propel models built by php bin/test-prepare. The bundle is analysed on its own.",
+        "cs": "Checks the code style of the module against the rules of the Thelia core.",
         "cs:fix": "Applies the code style of the Thelia core."
     }
 }

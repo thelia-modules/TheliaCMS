@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\Admin\ItemAccessibilityException;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
-use TheliaCMS\Page\Admin\AccessibilityException;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\HeadingStructureException;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
@@ -47,7 +47,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
 
         $this->withMode('block', function () use ($page): void {
             try {
-                $this->pages()->publish($page, $this->locale());
+                $this->pages()->publish((int) $page->getId(), $this->locale());
                 self::fail('The page should have been refused.');
             } catch (AccessibilityException $exception) {
                 self::assertCount(1, $exception->problems);
@@ -65,7 +65,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         $page = $this->pageHolding($this->image());
 
         $this->withMode('warn', function () use ($page): void {
-            $warnings = $this->pages()->publish($page, $this->locale());
+            $warnings = $this->pages()->publish((int) $page->getId(), $this->locale());
 
             self::assertCount(1, $warnings);
             self::assertStringContainsString('no description', $warnings[0]);
@@ -78,7 +78,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
     {
         $this->withMode('block', function (): void {
             foreach ([$this->image(decorative: true), $this->image(alt: 'Un fauteuil')] as $image) {
-                self::assertSame([], $this->pages()->publish($this->pageHolding($image), $this->locale()));
+                self::assertSame([], $this->pages()->publish((int) $this->pageHolding($image)->getId(), $this->locale()));
             }
         });
     }
@@ -86,12 +86,12 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
     public function testALinkThatSaysNothingIsRefusedToo(): void
     {
         $page = $this->createPage('Liens', published: false);
-        $this->pages()->saveContent($page, $this->locale(), Document::richText(\sprintf('<p><a href="/contact">%s</a></p>', str_starts_with($this->locale(), 'fr') ? 'Cliquez ici' : 'Click here')));
+        $this->pages()->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<p><a href="/contact">%s</a></p>', str_starts_with($this->locale(), 'fr') ? 'Cliquez ici' : 'Click here')));
 
         $this->withMode('block', function () use ($page): void {
             $this->expectException(AccessibilityException::class);
 
-            $this->pages()->publish($page, $this->locale());
+            $this->pages()->publish((int) $page->getId(), $this->locale());
         });
     }
 
@@ -100,13 +100,13 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         $page = $this->pageHolding($this->image());
 
         $this->withMode('warn', function () use ($page): void {
-            self::assertCount(1, $this->pages()->assertPublishable($page, $this->locale()));
+            self::assertCount(1, $this->pages()->assertPublishable((int) $page->getId(), $this->locale()));
         });
 
         $this->withMode('block', function () use ($page): void {
             $this->expectException(AccessibilityException::class);
 
-            $this->pages()->assertPublishable($page, $this->locale());
+            $this->pages()->assertPublishable((int) $page->getId(), $this->locale());
         });
 
         self::assertNull($this->pageContent($page)->getPublishedAt());
@@ -139,7 +139,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         $page = $this->pageHolding($this->image());
 
         $this->withMode('strict', function () use ($page): void {
-            self::assertCount(1, $this->pages()->publish($page, $this->locale()));
+            self::assertCount(1, $this->pages()->publish((int) $page->getId(), $this->locale()));
         });
     }
 
@@ -149,7 +149,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
 
         $this->withMode('warn', function () use ($page): void {
             $this->withHeadingMode('block', function () use ($page): void {
-                self::assertCount(1, $this->pages()->publish($page, $this->locale()));
+                self::assertCount(1, $this->pages()->publish((int) $page->getId(), $this->locale()));
             });
         });
     }
@@ -157,22 +157,22 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
     public function testTheAccessibilitySettingAloneDoesNotBlockOnHeadings(): void
     {
         $page = $this->createPage('Titres', published: false);
-        $this->pages()->saveContent($page, $this->locale(), Document::richText('<h2>Un</h2><h4>Saut</h4>'));
+        $this->pages()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Un</h2><h4>Saut</h4>'));
 
         $this->withMode('block', function () use ($page): void {
             $this->withHeadingMode('warn', function () use ($page): void {
-                self::assertCount(1, $this->pages()->publish($page, $this->locale()));
+                self::assertCount(1, $this->pages()->publish((int) $page->getId(), $this->locale()));
             });
         });
 
         $second = $this->createPage('Titres bloqués', published: false);
-        $this->pages()->saveContent($second, $this->locale(), Document::richText('<h2>Un</h2><h4>Saut</h4>'));
+        $this->pages()->saveContent((int) $second->getId(), $this->locale(), Document::richText('<h2>Un</h2><h4>Saut</h4>'));
 
         $this->withMode('warn', function () use ($second): void {
             $this->withHeadingMode('block', function () use ($second): void {
                 $this->expectException(HeadingStructureException::class);
 
-                $this->pages()->publish($second, $this->locale());
+                $this->pages()->publish((int) $second->getId(), $this->locale());
             });
         });
     }
@@ -186,7 +186,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         $this->withMode('block', function () use ($page): void {
             $this->expectException(AccessibilityException::class);
 
-            $this->pages()->publish($page, $this->locale());
+            $this->pages()->publish((int) $page->getId(), $this->locale());
         });
     }
 
@@ -199,7 +199,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         $page = $this->pageHolding($this->image(alt: 'Un fauteuil en rotin'));
 
         $this->withMode('block', function () use ($page): void {
-            self::assertSame([], $this->pages()->publish($page, $this->locale()));
+            self::assertSame([], $this->pages()->publish((int) $page->getId(), $this->locale()));
         });
 
         self::assertStringContainsString('alt="Un fauteuil en rotin"', (string) $this->pageContent($page)->getPublishedHtml());
@@ -212,7 +212,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         $page = $this->pageHolding($image);
 
         $this->withMode('warn', function () use ($page): void {
-            self::assertCount(1, $this->pages()->publish($page, $this->locale()));
+            self::assertCount(1, $this->pages()->publish((int) $page->getId(), $this->locale()));
         });
 
         $html = (string) $this->pageContent($page)->getPublishedHtml();
@@ -229,7 +229,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
     private function pageHolding(LibraryImage $image): CmsPage
     {
         $page = $this->createPage('Image '.$image->getId(), published: false);
-        $this->pages()->saveContent($page, $this->locale(), Document::richText($this->holding($image)));
+        $this->pages()->saveContent((int) $page->getId(), $this->locale(), Document::richText($this->holding($image)));
 
         return $page;
     }
@@ -249,7 +249,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         }
 
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

@@ -14,35 +14,44 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentRenderer;
+use OpenStudio\CmsBundle\Content\Pipeline\HeadingChecker;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\DocumentChecker;
+use OpenStudio\CmsBundle\Generation\DocumentProblem;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentRenderer;
-use TheliaCMS\Content\Pipeline\HeadingChecker;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\DocumentProblem;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconFileFinder;
-use TheliaCMS\Media\Icon\KnownIcons;
-use TheliaCMS\Media\Icon\ThemeIcons;
+use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Catalogue\TheliaCatalogueRecords;
+use TheliaCMS\Form\PropelFormRows;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
+use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsForm;
+use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsMenu;
-use TheliaCMS\Page\PublishedPageRepository;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
+use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaLibrary\Model\LibraryImage;
+use TheliaLibrary\Service\LibraryImageService;
 
 /**
  * What a generated document says against what the site holds: the images,
@@ -51,6 +60,8 @@ use TheliaLibrary\Model\LibraryImage;
  */
 final class DocumentCheckerTest extends CmsIntegrationTestCase
 {
+    use CountsStatements;
+
     private const int MISSING = 987654;
 
     public function testEveryKindOfRecordIsLookedUpWhereItLives(): void
@@ -92,6 +103,51 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
         self::assertCount(1, $this->checker()->problems(new Document([$this->section('all', 'Test:Checked', ['form' => (int) $form->getId()])]), $request), 'A form in the bin is no form.');
     }
 
+    /**
+     * Two records of each kind, one that is not there, and, for the pages and the forms, one in the bin: the ids of
+     * the sections are looked up together, one read per kind, whatever the number of sections.
+     */
+    public function testSeveralRecordsOfEveryKindAreLookedUpTogetherAtOneReadPerKind(): void
+    {
+        $fixtures = new FixtureFactory($this->getPropelConnection());
+        $props = [];
+
+        foreach ([1, 2] as $number) {
+            $category = $fixtures->category();
+            $props[$number] = [
+                'product' => (int) $fixtures->product($category, $fixtures->taxRule(), $fixtures->currency())->getId(),
+                'category' => (int) $category->getId(),
+                'folder' => (int) $fixtures->folder()->getId(),
+                'menu' => $this->savedMenu('checked-menu-'.$number),
+                'form' => $this->savedForm('checked-form-'.$number),
+                'page' => (int) $this->createPage('Checked page '.$number)->getId(),
+            ];
+        }
+
+        $binnedPage = $this->createPage('Binned page');
+        $binnedPage->setDeletedAt(new \DateTimeImmutable())->save();
+        $binnedForm = $this->savedForm('binned-form');
+        CmsFormQuery::create()->filterById($binnedForm)->update(['DeletedAt' => new \DateTimeImmutable()]);
+
+        $sections = [
+            $this->section('one', 'Test:Checked', $props[1]),
+            $this->section('two', 'Test:Checked', $props[2]),
+            $this->section('missing', 'Test:Checked', array_map(static fn (): int => self::MISSING, $props[1])),
+            $this->section('binned', 'Test:Checked', ['page' => (int) $binnedPage->getId(), 'form' => $binnedForm]),
+        ];
+        $document = new Document($sections);
+        $request = $this->request();
+
+        $problems = $this->checker()->problems($document, $request);
+
+        self::assertSame(['missing', 'missing', 'missing', 'missing', 'missing', 'missing', 'binned', 'binned'], array_map(static fn (DocumentProblem $problem): ?string => $problem->sectionId, $problems), 'Each section is judged on its own ids.');
+        self::assertSame(6 + 2, \count($problems));
+
+        $this->forgetWhatWasRead([]);
+
+        self::assertSame(6, $this->statementsFor(fn () => $this->checker()->problems($document, $request)), 'One read per kind of record: products, categories, folders, menus, forms, pages.');
+    }
+
     public function testAnImagePropHoldingTheIdOfAVideoIsAnImageThatIsNotThere(): void
     {
         $image = (new LibraryImage())->setLocale($this->locale())->setFileName('checked.png')->setMimeType('image/png')->setTitle('checked');
@@ -119,7 +175,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
      */
     public function testAVideoPropMustHoldAVideoOfTheLibrary(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $image = (new LibraryImage())->setLocale($this->locale())->setFileName('checked.png')->setMimeType('image/png')->setTitle('checked');
         $image->save();
         $request = $this->request();
@@ -243,7 +299,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
     {
         $original = $this->section('needs', 'Test:Needs', ['must' => (int) $this->formId()]);
         $current = new Document([$this->section('first', 'Test:Checked', []), $original]);
-        $request = GenerationRequest::section(GenerationTarget::page($this->createPage('Section', published: false), $this->locale()), 'en_US', $current, 'needs', new Brief('Again.'));
+        $request = GenerationRequest::section(TargetOfPage::of($this->createPage('Section', published: false), $this->locale()), 'en_US', $current, 'needs', new Brief('Again.'));
         $answer = $current->withSection($this->section('needs', 'Test:Needs', ['must' => self::MISSING]));
 
         [$settled, $leftOut] = $this->checker()->settle($answer, $this->checker()->problems($answer, $request, $current), $request);
@@ -285,7 +341,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
     public function testATranslationKeepsEveryValueOfItsSourceWhateverTheSiteHolds(): void
     {
         $source = new Document([$this->section('card', 'Test:Checked', ['photo' => self::MISSING, 'link' => '/gone', 'html' => '<h2>Texte</h2>'])]);
-        $request = GenerationRequest::translation(GenerationTarget::page($this->createPage('Traduite', published: false), 'en_US'), 'en_US', $source, 'fr_FR');
+        $request = GenerationRequest::translation(TargetOfPage::of($this->createPage('Traduite', published: false), 'en_US'), 'en_US', $source, 'fr_FR');
 
         self::assertSame([], $this->checker()->problems($source, $request, $source));
     }
@@ -358,7 +414,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
     {
         $locale ??= $this->locale();
 
-        return GenerationRequest::fromBrief(GenerationTarget::page($this->createPage('Checked '.$locale, published: false), $locale), $locale, new Brief('A page.'));
+        return GenerationRequest::fromBrief(TargetOfPage::of($this->createPage('Checked '.$locale, published: false), $locale), $locale, new Brief('A page.'));
     }
 
     /**
@@ -369,6 +425,22 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
     private function section(string $id, string $component, array $props): Section
     {
         return (new Section($id, $component, []))->withProps($this->definitions()[$component]->normalizeProps($props));
+    }
+
+    private function savedMenu(string $code): int
+    {
+        $menu = (new CmsMenu())->setCode($code);
+        $menu->save();
+
+        return (int) $menu->getId();
+    }
+
+    private function savedForm(string $code): int
+    {
+        $form = (new CmsForm())->setCode($code);
+        $form->save();
+
+        return (int) $form->getId();
     }
 
     private function checker(): DocumentChecker
@@ -383,9 +455,14 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
             $this->getService(TranslatorInterface::class),
             new NullLogger(),
             $this->getService(RouterInterface::class),
-            $this->getService(ParserResolver::class),
-            $this->getService(TemplateHelperInterface::class),
+            new TheliaFrontTheme($this->getService(ParserResolver::class), $this->getService(TemplateHelperInterface::class)),
             new KnownIcons(self::libraryIcons(), $this->getService(ThemeIcons::class)),
+            new TheliaPageAddresses(),
+            new TheliaMediaLibrary($this->getService(LibraryImageService::class)),
+            new PropelPageRows(),
+            new PropelMenuRows(),
+            new PropelFormRows(),
+            new TheliaCatalogueRecords(),
         );
     }
 

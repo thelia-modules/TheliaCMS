@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\RewritingUrl;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Kind\UnknownContentKindException;
 use TheliaCMS\ImportExport\Step\PageAddresses;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Page\RenderPublishedCommand;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -82,14 +81,14 @@ final class KindGuardsTest extends CmsIntegrationTestCase
         $model = $this->createPage('Modèle', published: false);
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page SET model = 1 WHERE id = %d', $model->getId()));
         $binned = $this->createPage('À la corbeille', published: false);
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         $page = $this->createPage('Page ordinaire', published: false);
         CmsPageTableMap::clearInstancePool();
 
         self::assertNull($repository->findOrdinary((int) $guide->getId()), 'A content of a kind is not moved, copied nor made the home page.');
         self::assertNull($repository->findOrdinary((int) $model->getId()), 'Nor is the model of a type.');
         self::assertNull($repository->findOrdinary((int) $binned->getId()), 'Nor a page in the bin.');
-        self::assertSame((int) $page->getId(), (int) $repository->findOrdinary((int) $page->getId())?->getId());
+        self::assertSame((int) $page->getId(), $repository->findOrdinary((int) $page->getId())?->id);
     }
 
     /**
@@ -102,10 +101,9 @@ final class KindGuardsTest extends CmsIntegrationTestCase
         $guide = $this->kindContent('test_guide', 'Guide orphelin', published: false);
         $this->setKind($guide, 'module_gone');
         $id = (int) $guide->getId();
-        $orphan = CmsPageQuery::create()->findPk($id) ?? new CmsPage();
 
         try {
-            $this->getService(ContentTargets::class)->forPage($orphan, $this->locale());
+            $this->getService(ContentTargets::class)->forPage($id, $this->locale());
             self::fail('A content whose kind is not declared has no target.');
         } catch (UnknownContentKindException $exception) {
             self::assertStringContainsString((string) $id, $exception->getMessage());
@@ -143,9 +141,22 @@ final class KindGuardsTest extends CmsIntegrationTestCase
         self::assertStringNotContainsString(\sprintf('#%d ', $id), $tester->getDisplay(), '`thelia_cms:render-published` does not try it.');
     }
 
+    public function testTheCommandThatRendersWhatIsOnlineSaysSoWhenAContentWhoseModuleIsGoneIsNamed(): void
+    {
+        $guide = $this->kindContent('test_guide', 'Guide orphelin nommé', published: true);
+        $id = (int) $guide->getId();
+        $this->setKind($guide, 'module_gone');
+
+        $tester = new CommandTester($this->getService(RenderPublishedCommand::class));
+        $status = $tester->execute(['--page' => [(string) $id]]);
+
+        self::assertSame(1, $status, 'Naming it is asking for it: the command fails and says why.');
+        self::assertStringContainsString(\sprintf('page #%d', $id), $tester->getDisplay());
+    }
+
     /**
-     * Sabotage: drop `->filterByModel(ContentKinds::MODEL, Criteria::NOT_EQUAL)`
-     * from `TheliaCMS::regenerateRewrittenUrls()`: the content is given an
+     * Sabotage: pass no `exceptModel` to `idsOutOfTheBin()` in
+     * `TheliaCMS::regenerateRewrittenUrls()`: the content is given an
      * address, and the last assertion is red. The page gets its address back,
      * which shows the method ran.
      */

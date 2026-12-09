@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Guardrail;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
 use Thelia\Model\AiUsageSettingQuery;
-use TheliaCMS\Generation\PageGenerator;
 
 /**
  * Whether the merchant's settings of a usage that takes a joined file (the
@@ -29,9 +30,9 @@ use TheliaCMS\Generation\PageGenerator;
  * the core): an empty or unreadable choice keeps what the usage declares.
  * A judge chosen in `annotate` mode is a choice of the merchant and is kept.
  */
-final readonly class ReferenceFileJudgeSetting
+final readonly class ReferenceFileJudgeSetting implements ReferenceFileJudging
 {
-    public function leavesTheJudgeOut(string $usage = PageGenerator::USAGE): bool
+    public function leavesTheJudgeOut(string $usage = GeneratorUsages::PAGE_GENERATION): bool
     {
         $chosen = trim((string) AiUsageSettingQuery::create()->filterByUsageId($usage)->findOne()?->getGuardrails());
 

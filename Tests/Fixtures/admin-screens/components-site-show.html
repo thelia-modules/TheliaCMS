@@ -1,0 +1,366 @@
+<title>Price table - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-site-component" data-controller="bootstrap-bridge bo-post-link">
+                            <div class="cms-content" data-cms-component-screen>
+        <header class="cms-content__bar">
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components" data-testid="cms-component-back">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to components
+            </a>
+
+            <h1 class="cms-content__title">Price table</h1>
+            <code class="small">Site:PriceTable</code>
+                        <span class="badge text-bg-light border">USAGE</span>
+                            <span class="badge text-bg-success">Offered to the generator</span>
+            
+            <div class="cms-content__actions">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="What the preview shows" data-cms-preview-modes data-testid="cms-site-component-preview-modes">
+        <input type="radio" class="btn-check" name="cms-component-preview-mode" id="cms-component-preview-mode-page" value="page" data-url="/cms-component-preview/section-Site:PriceTable/en_US/EXPIRY/SIGNATURE">
+        <label class="btn btn-outline-secondary" for="cms-component-preview-mode-page">Whole page</label>
+        <input type="radio" class="btn-check" name="cms-component-preview-mode" id="cms-component-preview-mode-content" value="content" data-url="/cms-component-preview/section-Site:PriceTable/en_US/EXPIRY/SIGNATURE?content=1" checked>
+        <label class="btn btn-outline-secondary" for="cms-component-preview-mode-content">Content only</label>
+    </div>
+        <select class="form-select form-select-sm w-auto cms-content__width" data-cms-preview-width
+            aria-label="Width of the preview" data-testid="cms-site-component-preview-width">
+        <option value="">Responsive</option>
+                    <option value="320">Mobile S (320px)</option>
+                    <option value="390">Mobile M (390px)</option>
+                    <option value="640">Mobile L (640px)</option>
+                    <option value="768">Tablet (768px)</option>
+                    <option value="1024">Small Desktop (1024px)</option>
+                    <option value="1366">Desktop (1366px)</option>
+                    <option value="1680">Large Desktop (1680px)</option>
+            </select>
+
+                                                            </div>
+        </header>
+
+                
+
+
+
+        <div class="cms-content__stage">
+                        <aside class="cms-content__panel cms-content__panel--split" data-cms-props-view="edit" aria-label="The component">
+                <div class="cms-content__panel-head">
+                    <div class="d-flex align-items-start gap-2 mb-3">
+                        <div class="me-auto">
+                            <p class="text-muted small mb-0">Two to four plans side by side, each with its price and what it includes.</p>
+                                                    </div>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" command="show-modal" commandfor="cms-component-settings" data-cms-dialog-open
+                                    title="Settings of the component" data-testid="cms-component-settings-open">
+                                <i class="bi bi-gear" aria-hidden="true"></i>
+                                <span class="visually-hidden">Settings of the component</span>
+                            </button>
+                                            </div>
+                                        <div class="d-flex align-items-center gap-2 mb-2">
+                        <h2 class="h6 text-uppercase text-muted mb-0 me-auto">Props</h2>
+                                                    <div class="btn-group btn-group-sm" role="group" aria-label="View of the props" data-cms-props-views data-testid="cms-component-props-views">
+                                <input type="radio" class="btn-check" name="cms-component-props-view" id="cms-component-props-view-edit" value="edit" checked>
+                                <label class="btn btn-outline-secondary" for="cms-component-props-view-edit">Edit</label>
+                                <input type="radio" class="btn-check" name="cms-component-props-view" id="cms-component-props-view-doc" value="doc">
+                                <label class="btn btn-outline-secondary" for="cms-component-props-view-doc">Documentation</label>
+                            </div>
+                                                        <script>
+                                (function (panel) {
+                                    try {
+                                        if (window.localStorage.getItem('theliacms:component-props-view') === 'doc') {
+                                            panel.setAttribute('data-cms-props-view', 'doc');
+                                            document.getElementById('cms-component-props-view-doc').checked = true;
+                                        }
+                                    } catch (e) {}
+                                })(document.currentScript.closest('[data-cms-props-view]'));
+                            </script>
+                            <noscript><style>[data-cms-props-pane="doc"] { display: block !important; }</style></noscript>
+                                            </div>
+                                                                    <div data-cms-props-pane="edit">
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <p class="text-muted small mb-0 me-auto">Change a value to see the component drawn with it. Nothing is saved.</p>
+                                                                <button type="button" class="btn btn-link text-secondary fs-5 lh-1 px-1 py-0" data-cms-preview-reset hidden
+                                        title="Back to the sample" data-testid="cms-component-preview-reset">
+                                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Back to the sample</span>
+                                </button>
+                            </div>
+                        </div>
+                                    </div>
+
+                <div class="cms-content__panel-body">
+                                                                                                                    <div data-cms-props-pane="edit" data-cms-picker-locale="en_US"
+                             data-cms-preview-labels="&#x7B;&quot;ratios&quot;&#x3A;&quot;Proportions&quot;,&quot;imageRatio&quot;&#x3A;&quot;Ratio&#x20;of&#x20;the&#x20;image&quot;,&quot;kept&quot;&#x3A;&quot;Centre&#x20;&#x25;x&#x25;&#x20;&#x25;&#x20;&#x5C;&#x2F;&#x20;&#x25;y&#x25;&#x20;&#x25;,&#x20;zoom&#x20;&#x25;zoom&#x25;&#x20;&#x25;&quot;,&quot;keptCentre&quot;&#x3A;&quot;Centre&#x20;&#x25;x&#x25;&#x20;&#x25;&#x20;&#x5C;&#x2F;&#x20;&#x25;y&#x25;&#x20;&#x25;&quot;,&quot;framing&quot;&#x3A;&quot;Kept&#x20;part&#x20;of&#x20;the&#x20;picture&quot;,&quot;iconChoose&quot;&#x3A;&quot;Choose&#x20;an&#x20;icon&quot;,&quot;iconSearch&quot;&#x3A;&quot;Search&#x20;an&#x20;icon&quot;,&quot;iconTheme&quot;&#x3A;&quot;Theme&quot;,&quot;iconCms&quot;&#x3A;&quot;CMS&quot;,&quot;iconNone&quot;&#x3A;&quot;No&#x20;icon&quot;,&quot;iconEmpty&quot;&#x3A;&quot;No&#x20;icon&#x20;matches.&quot;&#x7D;"
+                             data-cms-component-preview data-testid="cms-component-controls">
+                            <form name="cms_component_props" method="post" action="/cms-component-preview/section-Site:PriceTable/en_US/EXPIRY/SIGNATURE" id="cms-component-controls" data-cms-section-form="" data-cms-component="Site:PriceTable" data-cms-preview-form="" novalidate="novalidate" target="cms-component-preview-frame">
+                                <input type="hidden" name="_token" value="TOKEN">
+                                                        <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_title" class="form-label">
+            <span class="bo-form-label__text">Heading</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label></div><input type="text" id="cms_component_props_title" name="cms_component_props[title]" maxlength="120" data-cms-wide="" class="form-control" value="Our plans" /><div class="cms-content__field-foot"></div>
+    </div>
+                                            <fieldset class="cms-content__items" data-cms-items
+                      data-cms-items-name="cms_component_props[plans]"
+                      data-cms-items-min="1"
+                      data-cms-items-max="4"
+                      data-cms-items-moved="Row&#x20;moved&#x20;to&#x20;position&#x20;&#x25;position&#x25;&#x20;of&#x20;&#x25;total&#x25;"
+                      data-prototype="&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;li&#x20;class&#x3D;&quot;cms-content__item-row&quot;&#x20;data-cms-item&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;span&#x20;class&#x3D;&quot;cms-content__item-grip&#x20;cms-content__item-row-grip&quot;&#x20;data-cms-item-grip&#x20;hidden&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;title&#x3D;&quot;Drag&#x20;to&#x20;move&#x20;this&#x20;row&quot;&#x20;aria-hidden&#x3D;&quot;true&quot;&gt;&lt;i&#x20;class&#x3D;&quot;bi&#x20;bi-grip-vertical&quot;&gt;&lt;&#x2F;i&gt;&lt;&#x2F;span&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;details&#x20;class&#x3D;&quot;cms-content__item-fold&quot;&#x20;open&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;summary&#x20;class&#x3D;&quot;cms-content__item-summary&quot;&gt;&lt;span&#x20;class&#x3D;&quot;cms-content__item-title&quot;&#x20;data-cms-item-title&#x20;data-cms-item-empty&#x3D;&quot;A&amp;&#x23;x20&#x3B;row&amp;&#x23;x20&#x3B;without&amp;&#x23;x20&#x3B;a&amp;&#x23;x20&#x3B;title&quot;&#x20;data-cms-item-source&#x3D;&quot;cms_component_props_plans___name___name&quot;&gt;A&#x20;row&#x20;without&#x20;a&#x20;title&lt;&#x2F;span&gt;&lt;&#x2F;summary&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;cms-content__item-fields&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;mb-3&#x20;cms-content__field&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;cms-content__field-head&quot;&gt;&lt;label&#x20;for&#x3D;&quot;cms_component_props_plans___name___name&quot;&#x20;class&#x3D;&quot;form-label&#x20;required&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;span&#x20;class&#x3D;&quot;bo-form-label__text&quot;&gt;Name&lt;&#x2F;span&gt;&lt;span&#x20;class&#x3D;&quot;bo-form-label__required&quot;&#x20;aria-hidden&#x3D;&quot;true&quot;&gt;&#x2A;&lt;&#x2F;span&gt;&lt;&#x2F;label&gt;&lt;&#x2F;div&gt;&lt;input&#x20;type&#x3D;&quot;text&quot;&#x20;id&#x3D;&quot;cms_component_props_plans___name___name&quot;&#x20;name&#x3D;&quot;cms_component_props&#x5B;plans&#x5D;&#x5B;__name__&#x5D;&#x5B;name&#x5D;&quot;&#x20;required&#x3D;&quot;required&quot;&#x20;maxlength&#x3D;&quot;60&quot;&#x20;data-cms-wide&#x3D;&quot;&quot;&#x20;class&#x3D;&quot;form-control&quot;&#x20;&#x2F;&gt;&lt;div&#x20;class&#x3D;&quot;cms-content__field-foot&quot;&gt;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;mb-3&#x20;cms-content__field&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;cms-content__field-head&quot;&gt;&lt;label&#x20;for&#x3D;&quot;cms_component_props_plans___name___price&quot;&#x20;class&#x3D;&quot;form-label&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;span&#x20;class&#x3D;&quot;bo-form-label__text&quot;&gt;Price&lt;&#x2F;span&gt;&#x20;&lt;small&#x20;class&#x3D;&quot;bo-form-label__optional&#x20;text-body-secondary&quot;&gt;&#x28;optional&#x29;&lt;&#x2F;small&gt;&lt;&#x2F;label&gt;&lt;&#x2F;div&gt;&lt;input&#x20;type&#x3D;&quot;text&quot;&#x20;id&#x3D;&quot;cms_component_props_plans___name___price&quot;&#x20;name&#x3D;&quot;cms_component_props&#x5B;plans&#x5D;&#x5B;__name__&#x5D;&#x5B;price&#x5D;&quot;&#x20;maxlength&#x3D;&quot;30&quot;&#x20;class&#x3D;&quot;form-control&quot;&#x20;&#x2F;&gt;&lt;div&#x20;class&#x3D;&quot;cms-content__field-foot&quot;&gt;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;mb-3&#x20;cms-content__field&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;cms-content__field-head&quot;&gt;&lt;label&#x20;for&#x3D;&quot;cms_component_props_plans___name___details&quot;&#x20;class&#x3D;&quot;form-label&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;span&#x20;class&#x3D;&quot;bo-form-label__text&quot;&gt;What&#x20;it&#x20;includes&lt;&#x2F;span&gt;&#x20;&lt;small&#x20;class&#x3D;&quot;bo-form-label__optional&#x20;text-body-secondary&quot;&gt;&#x28;optional&#x29;&lt;&#x2F;small&gt;&lt;&#x2F;label&gt;&lt;&#x2F;div&gt;&lt;textarea&#x20;id&#x3D;&quot;cms_component_props_plans___name___details&quot;&#x20;name&#x3D;&quot;cms_component_props&#x5B;plans&#x5D;&#x5B;__name__&#x5D;&#x5B;details&#x5D;&quot;&#x20;rows&#x3D;&quot;8&quot;&#x20;class&#x3D;&quot;wysiwyg&#x20;form-control&quot;&#x20;data-cms-html&#x3D;&quot;&quot;&#x20;data-tiptap-toolbar&#x3D;&quot;undo,redo,&#x7C;,bold,italic,underline,&#x7C;,heading,paragraph,&#x7C;,bulletlist,orderedlist,&#x7C;,link,unlink&quot;&#x20;data-tiptap-headings&#x3D;&quot;2,3,4&quot;&gt;&lt;&#x2F;textarea&gt;&lt;div&#x20;class&#x3D;&quot;cms-content__field-foot&quot;&gt;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;form-check&#x20;mb-3&quot;&gt;&lt;input&#x20;type&#x3D;&quot;checkbox&quot;&#x20;id&#x3D;&quot;cms_component_props_plans___name___featured&quot;&#x20;name&#x3D;&quot;cms_component_props&#x5B;plans&#x5D;&#x5B;__name__&#x5D;&#x5B;featured&#x5D;&quot;&#x20;class&#x3D;&quot;form-check-input&quot;&#x20;value&#x3D;&quot;1&quot;&gt;&lt;label&#x20;for&#x3D;&quot;cms_component_props_plans___name___featured&quot;&#x20;class&#x3D;&quot;form-check-label&quot;&gt;Put&#x20;forward&lt;&#x2F;label&gt;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;details&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;div&#x20;class&#x3D;&quot;cms-content__item-tools&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;button&#x20;type&#x3D;&quot;button&quot;&#x20;class&#x3D;&quot;btn&#x20;btn-sm&#x20;btn-outline-secondary&quot;&#x20;data-cms-item-up&#x20;hidden&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;aria-label&#x3D;&quot;Move&#x20;this&#x20;row&#x20;up&quot;&#x20;title&#x3D;&quot;Move&#x20;this&#x20;row&#x20;up&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;i&#x20;class&#x3D;&quot;bi&#x20;bi-arrow-up&quot;&#x20;aria-hidden&#x3D;&quot;true&quot;&gt;&lt;&#x2F;i&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;button&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;button&#x20;type&#x3D;&quot;button&quot;&#x20;class&#x3D;&quot;btn&#x20;btn-sm&#x20;btn-outline-secondary&quot;&#x20;data-cms-item-down&#x20;hidden&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;aria-label&#x3D;&quot;Move&#x20;this&#x20;row&#x20;down&quot;&#x20;title&#x3D;&quot;Move&#x20;this&#x20;row&#x20;down&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;i&#x20;class&#x3D;&quot;bi&#x20;bi-arrow-down&quot;&#x20;aria-hidden&#x3D;&quot;true&quot;&gt;&lt;&#x2F;i&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;button&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;button&#x20;type&#x3D;&quot;button&quot;&#x20;class&#x3D;&quot;btn&#x20;btn-sm&#x20;btn-outline-danger&#x20;cms-content__item-remove&quot;&#x20;data-cms-item-remove&#x20;hidden&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;aria-label&#x3D;&quot;Remove&#x20;this&#x20;row&quot;&#x20;title&#x3D;&quot;Remove&#x20;this&#x20;row&quot;&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;i&#x20;class&#x3D;&quot;bi&#x20;bi-x-lg&quot;&#x20;aria-hidden&#x3D;&quot;true&quot;&gt;&lt;&#x2F;i&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;button&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;div&gt;&#x0A;&#x20;&#x20;&#x20;&#x20;&lt;&#x2F;li&gt;&#x0A;">
+                                                <legend class="cms-content__items-legend">Plans <span class="cms-content__items-count" data-cms-items-count>2 / 4</span></legend>
+                                <ol class="cms-content__items-list" data-cms-items-list>
+                                                                                                <li class="cms-content__item-row" data-cms-item>
+                <span class="cms-content__item-grip cms-content__item-row-grip" data-cms-item-grip hidden
+              title="Drag to move this row" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+        <details class="cms-content__item-fold" >
+            <summary class="cms-content__item-summary"><span class="cms-content__item-title" data-cms-item-title data-cms-item-empty="A&#x20;row&#x20;without&#x20;a&#x20;title" data-cms-item-source="cms_component_props_plans_0_name">Basic</span></summary>
+            <div class="cms-content__item-fields">
+                                        <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_plans_0_name" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span></label></div><input type="text" id="cms_component_props_plans_0_name" name="cms_component_props[plans][0][name]" required="required" maxlength="60" data-cms-wide="" class="form-control" value="Basic" /><div class="cms-content__field-foot"></div>
+    </div>
+                                <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_plans_0_price" class="form-label">
+            <span class="bo-form-label__text">Price</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label></div><input type="text" id="cms_component_props_plans_0_price" name="cms_component_props[plans][0][price]" maxlength="30" class="form-control" value="9 €" /><div class="cms-content__field-foot"></div>
+    </div>
+                                <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_plans_0_details" class="form-label">
+            <span class="bo-form-label__text">What it includes</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label></div><textarea id="cms_component_props_plans_0_details" name="cms_component_props[plans][0][details]" rows="8" class="wysiwyg form-control" data-cms-html="" data-tiptap-toolbar="undo,redo,|,bold,italic,underline,|,heading,paragraph,|,bulletlist,orderedlist,|,link,unlink" data-tiptap-headings="2,3,4">&lt;ul&gt;&lt;li&gt;One studio&lt;/li&gt;&lt;/ul&gt;</textarea><div class="cms-content__field-foot"></div>
+    </div>
+                                <div class="form-check mb-3"><input type="checkbox" id="cms_component_props_plans_0_featured" name="cms_component_props[plans][0][featured]" class="form-check-input" value="1"><label for="cms_component_props_plans_0_featured" class="form-check-label">Put forward</label></div>
+            
+            </div>
+        </details>
+        <div class="cms-content__item-tools">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-item-up hidden
+                    aria-label="Move this row up" title="Move this row up">
+                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-item-down hidden
+                    aria-label="Move this row down" title="Move this row down">
+                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger cms-content__item-remove" data-cms-item-remove hidden
+                    aria-label="Remove this row" title="Remove this row">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+    </li>
+
+                                                                                                <li class="cms-content__item-row" data-cms-item>
+                <span class="cms-content__item-grip cms-content__item-row-grip" data-cms-item-grip hidden
+              title="Drag to move this row" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+        <details class="cms-content__item-fold" >
+            <summary class="cms-content__item-summary"><span class="cms-content__item-title" data-cms-item-title data-cms-item-empty="A&#x20;row&#x20;without&#x20;a&#x20;title" data-cms-item-source="cms_component_props_plans_1_name">Pro</span></summary>
+            <div class="cms-content__item-fields">
+                                        <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_plans_1_name" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span></label></div><input type="text" id="cms_component_props_plans_1_name" name="cms_component_props[plans][1][name]" required="required" maxlength="60" data-cms-wide="" class="form-control" value="Pro" /><div class="cms-content__field-foot"></div>
+    </div>
+                                <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_plans_1_price" class="form-label">
+            <span class="bo-form-label__text">Price</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label></div><input type="text" id="cms_component_props_plans_1_price" name="cms_component_props[plans][1][price]" maxlength="30" class="form-control" value="29 €" /><div class="cms-content__field-foot"></div>
+    </div>
+                                <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_plans_1_details" class="form-label">
+            <span class="bo-form-label__text">What it includes</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label></div><textarea id="cms_component_props_plans_1_details" name="cms_component_props[plans][1][details]" rows="8" class="wysiwyg form-control" data-cms-html="" data-tiptap-toolbar="undo,redo,|,bold,italic,underline,|,heading,paragraph,|,bulletlist,orderedlist,|,link,unlink" data-tiptap-headings="2,3,4">&lt;p&gt;All studios&lt;/p&gt;</textarea><div class="cms-content__field-foot"></div>
+    </div>
+                                <div class="form-check mb-3"><input type="checkbox" id="cms_component_props_plans_1_featured" name="cms_component_props[plans][1][featured]" class="form-check-input" value="1" checked="checked"><label for="cms_component_props_plans_1_featured" class="form-check-label">Put forward</label></div>
+            
+            </div>
+        </details>
+        <div class="cms-content__item-tools">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-item-up hidden
+                    aria-label="Move this row up" title="Move this row up">
+                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-item-down hidden
+                    aria-label="Move this row down" title="Move this row down">
+                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger cms-content__item-remove" data-cms-item-remove hidden
+                    aria-label="Remove this row" title="Remove this row">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+    </li>
+
+                                    </ol>
+                <p class="visually-hidden" role="status" aria-live="polite" data-cms-items-status></p>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-items-add hidden>
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add a row
+                </button>
+                            </fieldset>
+                                <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label class="form-label" for="cms_component_props_tone">
+            <span class="bo-form-label__text">Tone</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label></div><select id="cms_component_props_tone" name="cms_component_props[tone]" data-cms-default="light" class="form-select"><option value=""></option><option value="light" selected="selected">Light</option><option value="dark">Dark</option></select><div class="cms-content__field-foot"></div>
+    </div>
+            
+                                                                <button type="submit" class="btn btn-sm btn-primary" data-cms-preview-show data-testid="cms-component-preview-show">
+                                    Show
+                                </button>
+                            </form>
+                        </div>
+                                                <div data-cms-props-pane="doc" hidden>
+                                <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" data-testid="cms-site-component-props">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Label</th>
+                </tr>
+            </thead>
+            <tbody>
+                                    <tr>
+                        <td><code>title</code></td>
+                        <td>text</td>
+                        <td class="text-wrap">Heading</td>
+                    </tr>
+                                    <tr>
+                        <td><code>plans</code> <span class="text-danger" title="Required">*</span></td>
+                        <td>items<div class="text-muted small text-wrap">name (text), price (text), details (html), featured (boolean)</div></td>
+                        <td class="text-wrap">Plans</td>
+                    </tr>
+                                    <tr>
+                        <td><code>tone</code></td>
+                        <td>choice</td>
+                        <td class="text-wrap">Tone</td>
+                    </tr>
+                            </tbody>
+        </table>
+    </div>
+
+                        </div>
+                                    </div>
+
+                                                    <div class="cms-content__panel-foot" data-testid="cms-component-keep">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary" form="cms-component-controls" formaction="/admin/cms/components/site/PriceTable/sample" formtarget="_self" formnovalidate
+                                    title="The values typed become the example of the component: what the toolkit, the preview and the generator show of it, and what a new section starts from." data-testid="cms-component-save-sample">
+                                <i class="bi bi-bookmark-check me-1" aria-hidden="true"></i>Save as the example
+                            </button>
+                                                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#cms-component-add-dialog" data-testid="cms-component-add-to-page-open">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add to a page…
+                            </button>
+                                            </div>
+                            </aside>
+
+                        <div class="cms-content__preview">
+                <iframe class="cms-content__frame" src="/cms-component-preview/section-Site:PriceTable/en_US/EXPIRY/SIGNATURE?content=1" name="cms-component-preview-frame" title="Preview of the component"
+                        data-cms-frame data-testid="cms-site-component-frame"
+                        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+            </div>
+        </div>
+    </div>
+
+                <dialog class="cms-content__edit" id="cms-component-settings" aria-labelledby="cms-component-settings-title" data-testid="cms-component-settings">
+            <div class="cms-content__add-head">
+                <div>
+                    <h2 class="cms-content__heading mb-0" id="cms-component-settings-title">Settings of the component</h2>
+                    <div class="text-muted small">Price table &middot; <code>Site:PriceTable</code></div>
+                </div>
+                <form method="dialog">
+                    <button type="submit" class="btn-close" aria-label="Close"></button>
+                </form>
+            </div>
+
+                        <section class="cms-content__section">
+                <h3 class="h6 text-uppercase text-muted">Make it change</h3>
+                                    <p class="text-muted small">The generator is not available: the AI of the shop is turned off, or no model is set up for components. Turn it on in the AI settings of Thelia.</p>
+                                                <details class="mt-3">
+                    <summary class="small fw-semibold">Previous requests (0)</summary>
+                    <ul class="list-unstyled small mt-2 mb-0" data-testid="cms-site-component-history">
+                                                    <li class="text-muted">No call recorded.</li>
+                                            </ul>
+                </details>
+            </section>
+
+                                            <section class="cms-content__section">
+                    <h3 class="h6 text-uppercase text-muted">Make a variant</h3>
+                    <form method="post" action="/admin/cms/components/site/PriceTable/copy" data-testid="cms-site-component-copy">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        <p class="text-muted small">A new component that starts from this one, with its template, styles and props. It is a prototype until you keep it for the whole site; this one does not change.</p>
+                        <div class="mb-2">
+                            <label class="form-label small" for="cms-site-component-copy-code">Code</label>
+                            <input class="form-control form-control-sm" id="cms-site-component-copy-code" name="code" required pattern="[A-Z][A-Za-z0-9]{1,39}" maxlength="40" placeholder="PriceTableDark" aria-describedby="cms-site-component-copy-code-help">
+                            <div class="form-text" id="cms-site-component-copy-code-help">In PascalCase, such as PriceTableDark. It cannot be changed afterwards.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small" for="cms-site-component-copy-label">Label</label>
+                            <input class="form-control form-control-sm" id="cms-site-component-copy-label" name="label" required maxlength="120" value="Price table">
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary" type="submit">
+                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Make the variant
+                        </button>
+                    </form>
+                </section>
+            
+                        <section class="cms-content__section">
+                <h3 class="h6 text-uppercase text-muted">Consult</h3>
+                <details>
+                    <summary class="small fw-semibold">Template and stylesheet</summary>
+                    <pre class="small mt-2 mb-3" data-testid="cms-site-component-template"><code>&lt;section class=&quot;price-table price-table--{{ props.tone }}&quot;&gt;{% if props.title is not empty %}&lt;h2&gt;{{ props.title }}&lt;/h2&gt;{% endif %}&lt;div class=&quot;price-table__plans&quot;&gt;{% for plan in props.plans %}&lt;article class=&quot;plan{{ plan.featured ? &quot; plan--featured&quot; }}&quot;&gt;&lt;h3&gt;{{ plan.name }}&lt;/h3&gt;&lt;p class=&quot;plan__price&quot;&gt;{{ plan.price }}&lt;/p&gt;{{ plan.details }}&lt;/article&gt;{% endfor %}&lt;/div&gt;&lt;/section&gt;</code></pre>
+                                            <p class="text-muted small mb-0">No stylesheet.</p>
+                                    </details>
+            </section>
+
+                                            <section class="cms-content__section">
+                    <h3 class="h6 text-uppercase text-danger">Delete the component</h3>
+                                            <form method="post" action="/admin/cms/components/site/PriceTable/delete" data-testid="cms-site-component-delete"
+                              onsubmit="return confirm('Delete\u0020this\u0020component\u003F\u0020It\u0020cannot\u0020be\u0020undone.')">
+                            <input type="hidden" name="_token" value="TOKEN">
+                            <p class="text-muted small">No page and no component uses it. Deleting it cannot be undone.</p>
+                            <button class="btn btn-sm btn-outline-danger" type="submit">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete the component
+                            </button>
+                        </form>
+                                    </section>
+                    </dialog>
+    
+                <div class="modal fade" id="cms-component-add-dialog" tabindex="-1" aria-labelledby="cms-component-add-title" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content" data-cms-picker-locale="en_US" data-testid="cms-component-add-to-page">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-6" id="cms-component-add-title">Add to a page</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="cms-component-page">Page</label>
+                            <input type="number" min="1" class="form-control" id="cms-component-page" name="page" form="cms-component-controls" aria-describedby="cms-component-page-help"
+                                   data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US" data-cms-picker-searchable="1" data-testid="cms-component-page">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="cms-component-language">Language</label>
+                            <select class="form-select" id="cms-component-language" name="language" form="cms-component-controls" data-testid="cms-component-language">
+                                                                    <option value="1">Français</option>
+                                                                    <option value="2" selected>English</option>
+                                                                    <option value="3">Castellano</option>
+                                                                    <option value="4">Italiano</option>
+                                                            </select>
+                        </div>
+                        <div class="form-text" id="cms-component-page-help">The section goes at the end of the draft of the page, in the language chosen, with the values typed here. Nothing is published.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary" form="cms-component-controls" formaction="/admin/cms/components/Site:PriceTable/add-to-page" formtarget="_self" formnovalidate data-testid="cms-component-add-to-page-submit">
+                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add to the page
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+                    <script type="module" src="/assets/frontOffice/flexy/backoffice/app-DIGEST.js"></script>
+        
+                <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/component-generator.js?v=VERSION" defer></script>
+                        <link rel="stylesheet" href="/tiptap/tiptap-editor.css?v=VERSION">
+<script id="tiptap-editor-config" type="application/json">{"targetSelectors":"textarea[name=\"thelia_product_modification[description]\"],textarea[name=\"thelia_product_modification[chapo]\"],textarea[name=\"thelia_product_modification[postscriptum]\"],textarea[name=\"thelia_content_modification[description]\"],textarea[name=\"thelia_content_modification[chapo]\"],textarea[name=\"thelia_content_modification[postscriptum]\"],textarea[name=\"thelia_folder_modification[description]\"],textarea[name=\"thelia_folder_modification[chapo]\"],textarea[name=\"thelia_folder_modification[postscriptum]\"],textarea[name=\"thelia_brand_modification[description]\"],textarea[name=\"thelia_brand_modification[chapo]\"],textarea[name=\"thelia_brand_modification[postscriptum]\"],textarea[name=\"thelia_category_modification[description]\"],textarea[name=\"thelia_category_modification[chapo]\"],textarea[name=\"thelia_category_modification[postscriptum]\"],.wysiwyg,textarea[data-controller~=\"tiptap-editor\"]","editorHeight":320,"toolbarItems":"undo,redo,|,bold,italic,underline,strike,|,heading,paragraph,|,align-left,align-center,align-right,align-justify,|,bulletlist,orderedlist,outdent,indent,|,link,unlink,image,|,forecolor,backcolor,|,hr,blockquote,table,|,code,source,|,charmap,fullscreen,print,preview","showToolbar":true,"forcePastingAsText":false,"locale":"en_US","assetBaseUrl":"/tiptap"}</script>
+<script src="/tiptap/tiptap-editor.js?v=VERSION" defer></script>
+        <script type="application/json" data-cms-media-picker-messages>{"title":"Choose an image","choose":"Choose in the library","remove":"Remove","noImage":"No image","gone":"This image is no longer in the library.","external":"Kept elsewhere","newFile":"New file, sent on saving","described":"Described","toDescribe":"To describe","decorative":"Decorative","search":"Name, description, caption or tag","show":"Show","every":"Every image","tag":"Tag","everyTag":"Every tag","count":"%count% image(s)","page":"page %page% of %pages%","previous":"Previous","next":"Next","upload":"Send an image","sending":"Sending\u2026","prepare":"Prepare the SVG","notAdded":"The SVG file was not added.","refused":"\u201c%name%\u201d was not added: %reason%","sendFailed":"The file did not arrive whole. Send it again.","cancel":"Cancel","loading":"Loading\u2026","none":"No image matches.","failed":"The library could not be read. Try again.","describeIt":"Describe it in the library","altShown":"Its text in the library: \u201c%alt%\u201d","videoTitle":"Choose a video","noVideo":"No video","goneVideo":"This video is no longer in the library.","videoCount":"%count% video(s)","videoUpload":"Send a video","videoNone":"No video matches.","type":"Type","kindAll":"Images and videos","kindImage":"Images only","kindVideo":"Videos only","fileCount":"%count% file(s)","noFile":"No file matches.","noTags":"No tag yet. Tags are added from a media sheet of the library.","takesImage":"This field takes an image.","takesVideo":"This field takes a video.","meanwhile":"meanwhile the text of the section: \u201c%alt%\u201d"}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-picker.js?v=VERSION" defer></script>
+
+        <script type="application/json" data-cms-image-crop-messages>{"title":"Crop the image","open":"Crop the image\u2026","original":"Whole image","frame":"Zone kept. Arrow keys move it, plus and minus zoom it.","legend":"Dark: outside the zone. Cross: the centre set.","result":"Result in a box of %w% \u00d7 %h% px","resultRatio":"Result in proportions %ratio%","resultOriginal":"Result in the proportions of the image","zone":"Zone kept: %w% \u00d7 %h% px of the original","sharp":"Sharp: %w% px of the original for %box% px shown, enough for a high-density screen.","fair":"Sharp on a standard screen, soft on a high-density one: %w% px of the original for %box% px shown.","soft":"Soft: %w% px of the original for %box% px shown. Zoom out or choose a larger image.","horizontal":"Horizontal centre","vertical":"Vertical centre","zoom":"Zoom","centre":"Centre","reset":"Reset","apply":"Confirm","cancel":"Cancel","live":"Zone %w% by %h% pixels, centre at %x% percent and %y% percent, zoom %zoom% percent.","external":"This image is kept elsewhere: only its centre can be set, the zoom stays at 100 %.","centreOnly":"The picture covers the shape of the block: only its centre can be set, the zoom stays at 100 %.","noImage":"Choose an image to crop it.","gone":"This image is not in the media library of the CMS: choose one there to crop it.","looking":"Looking for this image\u2026","measuring":"Reading the size of this image\u2026","originalElsewhere":"The part kept of a picture kept elsewhere can only be set when the proportions are a ratio.","libraryOnly":"The part kept can only be set for a picture of the media library: this component draws a picture kept elsewhere as it is.","unknownSize":"The size of this image could not be read."}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/image-crop.js?v=VERSION" defer></script>
+
+        <link rel="stylesheet" href="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/record-picker.css?v=VERSION">
+<script type="application/json" data-cms-record-picker-messages>{"search":"Search…","loading":"Searching…","none":"No result.","partial":"%shown% of %total% results: refine the search.","failed":"The list could not be read. Type the number instead."}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/record-picker.js?v=VERSION" defer></script>
+
+        <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/section-form.js?v=VERSION" defer></script>
+        <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/toasts.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/preview-DIGEST.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/component-DIGEST.js?v=VERSION" defer></script>
+        
+    </body>

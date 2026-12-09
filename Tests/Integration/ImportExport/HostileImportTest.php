@@ -14,18 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsPageContent;
@@ -33,7 +34,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * An export file is not a trusted author: whoever can hand one to the import
@@ -89,7 +89,7 @@ final class HostileImportTest extends CmsIntegrationTestCase
 
         $content = $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale());
 
-        foreach (['draft' => $content?->getDraftHtml(), 'published' => $content?->getPublishedHtml()] as $state => $html) {
+        foreach (['draft' => $content?->draftHtml, 'published' => $content?->publishedHtml] as $state => $html) {
             self::assertStringContainsString('<p>Bonjour</p>', (string) $html, \sprintf('The %s keeps what an item may hold.', $state));
             self::assertStringNotContainsString('<script', (string) $html, \sprintf('The %s loses its script.', $state));
             self::assertStringNotContainsString('onerror', (string) $html);

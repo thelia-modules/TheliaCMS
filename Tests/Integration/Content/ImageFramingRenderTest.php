@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\ImageFraming;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
@@ -106,7 +106,7 @@ final class ImageFramingRenderTest extends CmsIntegrationTestCase
         $received = [];
         $section = $this->themeSection($received, [Prop::image('image', 'image')]);
 
-        $this->expectException(\TheliaCMS\Content\InvalidDocumentException::class);
+        $this->expectException(\OpenStudio\CmsBundle\Content\InvalidDocumentException::class);
         $section->normalizeProps(['image' => 12, 'image__zoom' => 155]);
     }
 
@@ -123,11 +123,11 @@ final class ImageFramingRenderTest extends CmsIntegrationTestCase
         )), SiteComponentRepository::STATUS_READY);
         $page = $this->createPage('Cards', published: false);
 
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('plain', 'Site:PhotoCard', ['title' => 'Plain', 'photo' => $imageId]),
             new Section('framed', 'Site:PhotoCard', ['title' => 'Framed', 'photo' => $imageId, 'photo__proportions' => '1:1', 'photo__focus_x' => 50, 'photo__focus_y' => 50]),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
         self::assertNotNull($content);

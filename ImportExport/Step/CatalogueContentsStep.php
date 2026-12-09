@@ -14,16 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\Step\ImportedContent;
+use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Symfony\Component\Clock\Clock;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Model\CmsItemContent;
-use TheliaCMS\Model\CmsItemContentQuery;
 
 /**
  * The documents of the catalogue items, each put on the item its key names here.
@@ -32,6 +36,7 @@ final readonly class CatalogueContentsStep
 {
     public function __construct(
         private ImportedContent $content,
+        private ItemContentRows $itemContents,
         private CatalogueItemKeys $itemKeys = new CatalogueItemKeys(),
     ) {
     }
@@ -61,9 +66,9 @@ final readonly class CatalogueContentsStep
                 continue;
             }
 
-            $existing = CmsItemContentQuery::create()->filterByItemType($type->value)->filterByItemId($id)->count($connection);
+            $existing = $this->itemContents->held($type->value, $id);
 
-            if ($existing > 0 && !$options->replace) {
+            if ($existing && !$options->replace) {
                 $report->skipped('catalogue contents');
 
                 continue;
@@ -76,28 +81,28 @@ final readonly class CatalogueContentsStep
 
                 $locale = (string) $locale;
                 $where = \sprintf('the CMS content of the %s %s in %s', $type->value, self::describeKey($key), $locale);
-                $model = CmsItemContentQuery::create()->filterByItemType($type->value)->filterByItemId($id)->filterByLocale($locale)->findOne($connection)
-                    ?? (new CmsItemContent())->setItemType($type->value)->setItemId($id)->setLocale($locale);
+                $draftDocument = $this->content->document($content['draft_document'] ?? null, $mediaMap, $report, 'The draft of '.$where);
+                $draftHtml = $this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, 'The draft of '.$where);
+                $publishedDocument = $this->content->document($content['published_document'] ?? null, $mediaMap, $report, 'The published version of '.$where);
+                $publishedHtml = $this->content->html($content['published_html'] ?? null, $mediaMap, $options, $report, 'The published version of '.$where);
+                $publishedAt = ImportedDate::parse($content['published_at'] ?? null);
 
-                $model
-                    ->setDraftDocument($this->content->document($content['draft_document'] ?? null, $mediaMap, $report, 'The draft of '.$where))
-                    ->setDraftHtml($this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, 'The draft of '.$where))
-                    ->setDraftProvenance(ProvenanceMark::normalize($content['draft_provenance'] ?? null))
-                    // A draft replaced moves its version: a screen open on the one it
-                    // replaces is refused rather than writing over the import.
-                    ->setDraftVersion($model->isNew() ? 0 : (int) $model->getDraftVersion() + 1)
-                    ->setPublishedDocument($this->content->document($content['published_document'] ?? null, $mediaMap, $report, 'The published version of '.$where))
-                    ->setPublishedHtml($this->content->html($content['published_html'] ?? null, $mediaMap, $options, $report, 'The published version of '.$where))
-                    ->setPublishedProvenance(ProvenanceMark::normalize($content['published_provenance'] ?? null))
-                    ->setPublishedAt(ImportedDate::parse($content['published_at'] ?? null));
-
-                // As for a page: kept, or every imported document would read
-                // "modified since publication".
-                $model->setUpdatedAt(ImportedDate::parse($content['updated_at'] ?? null) ?? $model->getPublishedAt() ?? new \DateTimeImmutable());
-                $model->save($connection);
+                // A draft replaced moves its version (the storage does it): a screen open on the one it
+                // replaces is refused rather than writing over the import. The date of the last update is
+                // kept as for a page, or every imported document would read "modified since publication".
+                $this->itemContents->overwrite(new ContentKey($type->value, $id, $locale), new ImportedItemContent(
+                    $draftDocument,
+                    $draftHtml,
+                    ProvenanceNormalizer::normalize($content['draft_provenance'] ?? null),
+                    $publishedDocument,
+                    $publishedHtml,
+                    ProvenanceNormalizer::normalize($content['published_provenance'] ?? null),
+                    $publishedAt,
+                    ImportedDate::parse($content['updated_at'] ?? null) ?? $publishedAt ?? Clock::get()->now(),
+                ));
             }
 
-            $existing > 0 ? $report->replaced('catalogue contents') : $report->created('catalogue contents');
+            $existing ? $report->replaced('catalogue contents') : $report->created('catalogue contents');
         }
     }
 

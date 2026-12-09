@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionRepository;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionSummary;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\SubmissionStatus;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\Admin\SubmissionFilters;
-use TheliaCMS\Form\Admin\SubmissionRepository;
-use TheliaCMS\Form\Admin\SubmissionSummary;
-use TheliaCMS\Form\SubmissionStatus;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -33,6 +33,8 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
  */
 final class SubmissionSummaryTest extends AdminScreenTestCase
 {
+    use ReadsStoredForms;
+
     public function testCountsByDayAcrossTheEndOfAMonthTheEmptyDaysIncluded(): void
     {
         $form = $this->createForm('summary-days');
@@ -141,7 +143,7 @@ final class SubmissionSummaryTest extends AdminScreenTestCase
     /**
      * @return array{total: int, statuses: array<string, int>, by: string, periods: list<array{start: \DateTimeImmutable, label: string, count: int}>, most: int, questions: list<array{name: string, label: string, answered: int, values: list<array{value: string, count: int}>}>}
      */
-    private function summaryOf(CmsForm $form, SubmissionFilters $filters, string $locale = 'en_US'): array
+    private function summaryOf(StoredForm $form, SubmissionFilters $filters, string $locale = 'en_US'): array
     {
         return $this->getService(SubmissionSummary::class)->of($this->getService(SubmissionRepository::class)->search($form, $filters), $locale);
     }
@@ -162,16 +164,14 @@ final class SubmissionSummaryTest extends AdminScreenTestCase
         return $periods;
     }
 
-    private function answers(CmsForm $form): string
+    private function answers(StoredForm $form): string
     {
-        return '/admin/cms/forms/'.$form->getId().'/submissions';
+        return '/admin/cms/forms/'.$form->id.'/submissions';
     }
 
-    private function createForm(string $code): CmsForm
+    private function createForm(string $code): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: $code,
             active: true,
             recipients: '',
@@ -188,6 +188,7 @@ final class SubmissionSummaryTest extends AdminScreenTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
 
         return $form;
     }
@@ -195,7 +196,7 @@ final class SubmissionSummaryTest extends AdminScreenTestCase
     /**
      * @param array<string, string> $values by name of the question: topic a list, country a country, message a text
      */
-    private function submission(CmsForm $form, string $createdAt, array $values = [], ?string $email = null, string $status = 'new'): void
+    private function submission(StoredForm $form, string $createdAt, array $values = [], ?string $email = null, string $status = 'new'): void
     {
         $types = ['topic' => 'select', 'country' => 'country', 'message' => 'textarea'];
         $answers = [];
@@ -205,7 +206,7 @@ final class SubmissionSummaryTest extends AdminScreenTestCase
         }
 
         (new CmsFormSubmission())
-            ->setFormId($form->getId())
+            ->setFormId($form->id)
             ->setLocale($this->locale())
             ->setEmail($email)
             ->setData(json_encode($answers, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE))

@@ -14,20 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaints;
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Svg\Color\SvgPaints;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\TheliaLibrary;
@@ -68,7 +69,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->files[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->files as $file) {
@@ -143,8 +144,8 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         $stored = $this->getService(CmsMediaLibrary::class)->images();
 
         self::assertCount(1, $stored);
-        self::assertSame(['type' => 'cms-svg-picked', 'image' => (int) $stored[0]->getId(), 'message' => null], $handed);
-        self::assertStringNotContainsString('onload', (string) file_get_contents(TheliaLibrary::getImageDirectory().$stored[0]->getFileName()), 'Stored cleaned, as from the list.');
+        self::assertSame(['type' => 'cms-svg-picked', 'image' => (int) $stored[0]->id, 'message' => null], $handed);
+        self::assertStringNotContainsString('onload', (string) file_get_contents(TheliaLibrary::getImageDirectory().$stored[0]->fileName), 'Stored cleaned, as from the list.');
     }
 
     public function testAnSvgLeftOutInThePickerHandsBackNoImage(): void
@@ -199,9 +200,9 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
 
         $stored = $this->getService(CmsMediaLibrary::class)->images();
         self::assertCount(1, $stored);
-        self::assertSame('logo.svg', (string) $stored[0]->setLocale($this->locale())->getTitle(), 'Named after the file it came in.');
-        self::assertStringEndsWith('.svg', $stored[0]->getFileName());
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $stored[0]->getId(), $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertSame('logo.svg', (string) $stored[0]->textsIn($this->locale())->title, 'Named after the file it came in.');
+        self::assertStringEndsWith('.svg', $stored[0]->fileName);
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_locale=%s', $stored[0]->id, $this->locale()), (string) $this->client->getResponse()->headers->get('Location'));
     }
 
     public function testAMixedSendingGoesThroughEachSvgThenTheQueueOfAllThreeImages(): void
@@ -213,7 +214,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
 
         $first = $this->remember((string) $this->client->getResponse()->headers->get('Location'));
         self::assertStringContainsString('queue=', $first);
-        self::assertStringContainsString('images='.$png[0]->getId(), $first);
+        self::assertStringContainsString('images='.$png[0]->id, $first);
 
         $screen = $this->screen($first);
         self::assertSame($this->said('File %position% of %total%', ['%position%' => 1, '%total%' => 2]), $this->normalize($screen->filter('[data-testid="cms-svg-position"]')->text()));
@@ -236,11 +237,11 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         parse_str((string) parse_url($queue, \PHP_URL_QUERY), $query);
         $ids = array_map('intval', explode(',', (string) $query['images']));
         self::assertCount(3, $ids);
-        $inLibrary = array_map(static fn (LibraryImage $image): int => (int) $image->getId(), $this->getService(CmsMediaLibrary::class)->images());
+        $inLibrary = array_map(static fn (MediaRecord $image): int => $image->id, $this->getService(CmsMediaLibrary::class)->images());
         sort($inLibrary);
         sort($ids);
         self::assertSame($inLibrary, $ids, 'The three ids are the three images of the library.');
-        self::assertContains((int) $png[0]->getId(), $ids);
+        self::assertContains((int) $png[0]->id, $ids);
     }
 
     public function testAnSvgWithAHandlerAndAScriptSaysWhatLeavesAndIsStoredWithoutIt(): void
@@ -261,7 +262,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         $this->answer($screen, 'add');
 
         $image = $this->getService(CmsMediaLibrary::class)->images()[0];
-        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$image->getFileName());
+        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$image->fileName);
         self::assertStringNotContainsString('onload', $stored);
         self::assertStringNotContainsString('<script', $stored);
         self::assertStringContainsString('<path', $stored, 'The drawing stays.');
@@ -366,7 +367,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         $this->answer($screen, 'skip');
 
         self::assertCount(1, $this->getService(CmsMediaLibrary::class)->images(), 'The skipped file is not stored.');
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $png[0]->getId(), $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'), 'One image of the sending: its sheet.');
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_locale=%s', $png[0]->id, $this->locale()), (string) $this->client->getResponse()->headers->get('Location'), 'One image of the sending: its sheet.');
     }
 
     public function testThePreviewsAreServedAsImagesAndNothingElse(): void
@@ -412,7 +413,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         self::assertSame(1, $screen->filter('[data-testid="cms-svg-replacing"]')->count());
         $this->answer($screen, 'add');
 
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $image->getId(), $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_locale=%s', $image->getId(), $this->locale()), (string) $this->client->getResponse()->headers->get('Location'));
         $replaced = $this->reloaded($image);
         self::assertNotNull($replaced);
         self::assertStringEndsWith('.svg', $replaced->getFileName());
@@ -425,7 +426,9 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         $image = $this->image('Titre dans une langue');
         $other = 'en_US' === $this->locale() ? 'fr_FR' : 'en_US';
 
-        $this->getService(CmsMediaWriter::class)->replaceWithPreparedSvg($image, self::CLEAN, 'plan-du-magasin.svg', $other);
+        $record = $this->getService(CmsMediaLibrary::class)->find((int) $image->getId());
+        self::assertNotNull($record);
+        $this->getService(CmsMediaWriter::class)->replaceWithPreparedSvg($record, self::CLEAN, 'plan-du-magasin.svg', $other);
 
         self::assertSame('plan-du-magasin.svg', (string) $this->reloaded($image)?->setLocale($other)->getTitle(), 'Not the name of a temporary file.');
         self::assertSame('Titre dans une langue', (string) $this->reloaded($image)?->setLocale($this->locale())->getTitle(), 'A title already given stays.');
@@ -491,8 +494,8 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
 
         $images = $this->getService(CmsMediaLibrary::class)->images();
         self::assertCount(1, $images);
-        self::assertSame('ma-fleche', $this->getService(IconNames::class)->nameOf((int) $images[0]->getId()));
-        self::assertStringContainsString('/admin/cms/media/'.$images[0]->getId(), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertSame('ma-fleche', $this->getService(IconNames::class)->nameOf((int) $images[0]->id));
+        self::assertStringContainsString('/admin/cms/media/'.$images[0]->id, (string) $this->client->getResponse()->headers->get('Location'));
     }
 
     public function testThePrefixTypedWithTheNameIsDroppedAsTheSheetDoesIt(): void
@@ -503,7 +506,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
 
         $images = $this->getService(CmsMediaLibrary::class)->images();
         self::assertCount(1, $images);
-        self::assertSame('ma-fleche', $this->getService(IconNames::class)->nameOf((int) $images[0]->getId()), 'The prefix is part of what the editor sees, not of the name.');
+        self::assertSame('ma-fleche', $this->getService(IconNames::class)->nameOf((int) $images[0]->id), 'The prefix is part of what the editor sees, not of the name.');
     }
 
     public function testAnSvgAddedAsAnImageHasNoIconName(): void
@@ -514,7 +517,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
 
         $images = $this->getService(CmsMediaLibrary::class)->images();
         self::assertCount(1, $images);
-        self::assertNull($this->getService(IconNames::class)->nameOf((int) $images[0]->getId()), 'A name typed for an image that is not an icon is dropped.');
+        self::assertNull($this->getService(IconNames::class)->nameOf((int) $images[0]->id), 'A name typed for an image that is not an icon is dropped.');
         self::assertSame([], $this->getService(IconNames::class)->names());
     }
 
@@ -663,7 +666,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         self::assertSame('keep', $image->filter('[data-testid="cms-svg-presets"] input[name="colors"]:checked')->attr('value'), 'Image gives the colors back.');
 
         $this->answer($icon, 'add', ['icon_name' => 'coche']);
-        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->getFileName());
+        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->fileName);
         self::assertSame(3, substr_count($stored, 'currentColor'), 'The preset is what is stored.');
         self::assertSame(['coche'], $this->getService(IconNames::class)->names());
     }
@@ -691,7 +694,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         self::assertSame('keep', $this->withUsage($kept, 'icon')->filter('[data-testid="cms-svg-presets"] input[name="colors"]:checked')->attr('value'));
 
         $this->answer($icon, 'add', ['icon_name' => 'mono']);
-        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->getFileName());
+        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->fileName);
         self::assertStringNotContainsStringIgnoringCase('#22a06b', $stored, 'The monochrome preset is stored, not the preselection.');
     }
 
@@ -701,7 +704,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
 
         $this->answer($screen, 'add', ['usage' => 'icon', 'icon_name' => 'direct']);
 
-        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->getFileName());
+        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->fileName);
         self::assertSame(3, substr_count($stored, 'currentColor'));
     }
 
@@ -765,8 +768,8 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
     public function testReplacingTheFileOfAnIconWithADrawingThatCannotBeOneIsRefused(): void
     {
         $icon = $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::CLEAN, 'marque.svg', $this->locale(), 'marque');
-        $fileName = $icon->getFileName();
-        $sheet = \sprintf('/admin/cms/media/%d', $icon->getId());
+        $fileName = $icon->fileName;
+        $sheet = \sprintf('/admin/cms/media/%d', $icon->id);
         // The sheet of an icon asks no alternative text: nothing but the file is sent.
         $this->postSheet($sheet, [], $this->svg('motif.svg', self::REUSED));
         $screen = $this->screen($this->remember((string) $this->client->getResponse()->headers->get('Location')));
@@ -785,19 +788,19 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         self::assertSame(422, $this->client->getResponse()->getStatusCode());
         self::assertStringContainsString($this->saidWith('The image is the icon %s: the new file would not be kept whole in a page, so it does not replace the old one.', 'cms:marque'), $this->normalize($answer->filter('[data-testid="cms-svg-icon-error"]')->text()));
         self::assertSame($fileName, $this->reloaded($icon)?->getFileName(), 'The file of the image is the old one.');
-        self::assertSame('marque', $this->getService(IconNames::class)->nameOf((int) $icon->getId()));
+        self::assertSame('marque', $this->getService(IconNames::class)->nameOf((int) $icon->id));
     }
 
     public function testReplacingTheFileOfAnIconWithAFitDrawingKeepsItsName(): void
     {
         $icon = $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::CLEAN, 'marque.svg', $this->locale(), 'marque');
-        $this->postSheet(\sprintf('/admin/cms/media/%d', $icon->getId()), [], $this->svg('neuve.svg', self::COLORED));
+        $this->postSheet(\sprintf('/admin/cms/media/%d', $icon->id), [], $this->svg('neuve.svg', self::COLORED));
         $screen = $this->screen($this->remember((string) $this->client->getResponse()->headers->get('Location')));
 
         self::assertNull($screen->filter('[data-testid="cms-svg-add"]')->attr('disabled'));
         $this->answer($screen, 'add');
 
-        self::assertSame('marque', $this->getService(IconNames::class)->nameOf((int) $icon->getId()));
+        self::assertSame('marque', $this->getService(IconNames::class)->nameOf((int) $icon->id));
         self::assertStringContainsString('#22a06b', strtolower((string) file_get_contents(TheliaLibrary::getImageDirectory().$this->reloaded($icon)?->getFileName())));
     }
 
@@ -865,7 +868,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
 
         $this->answer($screen, 'add');
 
-        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->getFileName());
+        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->fileName);
         self::assertSame(str_replace(' color="#f26041"', '', $preview), $stored, 'What was previewed is what is stored, but the tint of its ground.');
         self::assertStringNotContainsString('color=', $stored, 'The tint of a preview never reaches the file.');
     }
@@ -883,7 +886,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         $this->answer($screen, 'add', ['apply_to_following' => '1']);
         $next = (string) $this->client->getResponse()->headers->get('Location');
 
-        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->getFileName());
+        $stored = (string) file_get_contents(TheliaLibrary::getImageDirectory().$this->getService(CmsMediaLibrary::class)->images()[0]->fileName);
         self::assertSame(1, substr_count($stored, 'currentColor'), 'Only the green circle follows the text.');
         self::assertStringContainsString('colors=main', $next, 'The preset goes on to the next file.');
         self::assertStringNotContainsString('main=%23', $next, 'The main color is the one of each drawing.');
@@ -1138,10 +1141,10 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
     private function stored(int $index): string
     {
         $images = $this->getService(CmsMediaLibrary::class)->images();
-        usort($images, static fn (LibraryImage $a, LibraryImage $b): int => (int) $a->getId() <=> (int) $b->getId());
+        usort($images, static fn (MediaRecord $a, MediaRecord $b): int => $a->id <=> $b->id);
         self::assertArrayHasKey($index, $images);
 
-        return (string) file_get_contents(TheliaLibrary::getImageDirectory().$images[$index]->getFileName());
+        return (string) file_get_contents(TheliaLibrary::getImageDirectory().$images[$index]->fileName);
     }
 
     /** The address of the screen of the first file of a sending. */
@@ -1295,9 +1298,9 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         return $this->screen((string) $form->attr('action').'?'.http_build_query([...$this->fieldsOf($form), 'usage' => $usage]));
     }
 
-    private function reloaded(LibraryImage $image): ?LibraryImage
+    private function reloaded(LibraryImage|MediaRecord $image): ?LibraryImage
     {
-        return LibraryImageQuery::create()->findPk($image->getId());
+        return LibraryImageQuery::create()->findPk($image instanceof MediaRecord ? $image->id : $image->getId());
     }
 
     private function remember(string $location): string
@@ -1331,7 +1334,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
      */
     private function said(string $english, array $parameters = []): string
     {
-        return $this->getService(TranslatorInterface::class)->trans($english, $parameters, TheliaCMS::DOMAIN_NAME, $this->locale());
+        return $this->getService(TranslatorInterface::class)->trans($english, $parameters, TranslationDomain::NAME, $this->locale());
     }
 
     private function image(string $title): LibraryImage
@@ -1340,7 +1343,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title)->setAlt('Un texte');
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

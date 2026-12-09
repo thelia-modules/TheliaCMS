@@ -14,13 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Storage;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Propel\Runtime\Propel;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * An emoji typed into a page, from the editor to the database and back.
@@ -99,7 +100,7 @@ final class EmojiRoundTripTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Brouillon', published: false);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h1>Brouillon</h1><p>'.self::EMOJI.'</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h1>Brouillon</h1><p>'.self::EMOJI.'</p>'));
 
         $content = CmsPageContentQuery::create()
             ->filterByPageId($page->getId())
@@ -145,7 +146,7 @@ final class EmojiRoundTripTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Nos services', published: false);
 
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(
             title: 'Nos services '.self::EMOJI,
             slug: 'nos-services',
         ));

@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Psr\Log\LoggerInterface;
-use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentUsage;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GeneratorSettings;
 
 /**
  * Builds the generator of components of the bench around the gateway it is
@@ -46,7 +46,7 @@ final readonly class ComponentBenchGenerators
     ) {
     }
 
-    public function around(AiGatewayInterface $gateway): ComponentGenerator
+    public function around(Gateway $gateway): ComponentGenerator
     {
         return new ComponentGenerator(
             $gateway,

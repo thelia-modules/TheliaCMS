@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Preview;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItems;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Front\ThemeTemplateRenderer;
-use TheliaCMS\Http\ContentSecurityPolicyListener;
-use TheliaCMS\Partial\PartialRenderer;
 
 /**
  * Shows the draft of the document of a catalogue item to whoever holds a
@@ -65,7 +65,7 @@ final readonly class ItemPreviewController
 
         $item = $this->items->find($itemType, $id, $locale);
         $content = $this->contents->find($itemType, $id, $locale);
-        $html = $content?->getDraftHtml();
+        $html = $content?->draftHtml;
 
         if (!$item instanceof CatalogueItem || null === $html) {
             throw new NotFoundHttpException();
@@ -74,7 +74,7 @@ final readonly class ItemPreviewController
         $response = new Response($this->templates->render(self::THEME_TEMPLATE, self::MODULE_TEMPLATE, [
             'cms_item' => $item,
             'cms_item_html' => (string) $this->partials->substitute($html, $locale),
-            'cms_item_provenance' => $content?->getDraftProvenance(),
+            'cms_item_provenance' => $content->draftProvenance,
         ]));
 
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

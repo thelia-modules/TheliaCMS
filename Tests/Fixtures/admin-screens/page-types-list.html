@@ -1,0 +1,110 @@
+<title>Page templates - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-page-types" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#page-templates" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Page templates    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to settings
+            </a>
+            </div>
+</div>
+
+    <p class="text-muted">
+        The type of a page picks the template it is displayed with: cmspage-{code}.html.twig in the theme, otherwise the usual page template.
+        A type is also a template of pages: a brief, fields its pages carry and a model new pages start from.
+    </p>
+
+    
+    <div class="card mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Page template</th>
+                        <th scope="col">Brief, fields and model</th>
+                        <th scope="col">Displayed with</th>
+                        <th scope="col">Pages</th>
+                        <th scope="col" class="text-end datatable-sticky-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                                            <tr data-testid="cms-page-type-row-bytes-plain">
+                            <td>
+                                <a class="fw-medium" href="/admin/cms/settings/page-types/bytes-plain" data-testid="cms-page-type-edit-bytes-plain">bytes-plain</a>
+                                                            </td>
+                            <td class="small text-wrap" style="min-width: 14rem" data-testid="cms-page-type-template-of-bytes-plain">
+                                                                                                                                <span class="text-muted">—</span>                            </td>
+                            <td data-testid="cms-page-type-template-bytes-plain" data-source="theme-fallback">
+                                <div>Usual page template of the theme</div>
+                                <code class="text-muted small">cmspage.html.twig</code>
+                            </td>
+                            <td data-testid="cms-page-type-pages-bytes-plain">0</td>
+                            <td class="text-end datatable-sticky-actions">
+                                <div class="d-inline-flex gap-1">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings/page-types/bytes-plain">Edit</a>
+                                                                    <form method="post"
+                                          action="/admin/cms/settings/page-types/bytes-plain/delete"
+                                          onsubmit="return confirm('Delete\u0020this\u0020page\u0020template\u003F\u0020Its\u0020model\u0020page\u0020goes\u0020with\u0020it.')">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete" data-testid="cms-page-type-delete-bytes-plain">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                                                </div>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-page-type-row-bytes-recipe">
+                            <td>
+                                <a class="fw-medium" href="/admin/cms/settings/page-types/bytes-recipe" data-testid="cms-page-type-edit-bytes-recipe">Bytes recipe</a>
+                                <div><code class="small">bytes-recipe</code></div>                            </td>
+                            <td class="small text-wrap" style="min-width: 14rem" data-testid="cms-page-type-template-of-bytes-recipe">
+                                <div>3 field(s)</div>                                <div>Brief</div>                                <div>Model page</div>                                                            </td>
+                            <td data-testid="cms-page-type-template-bytes-recipe" data-source="theme-fallback">
+                                <div>Usual page template of the theme</div>
+                                <code class="text-muted small">cmspage.html.twig</code>
+                            </td>
+                            <td data-testid="cms-page-type-pages-bytes-recipe">0</td>
+                            <td class="text-end datatable-sticky-actions">
+                                <div class="d-inline-flex gap-1">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings/page-types/bytes-recipe">Edit</a>
+                                                                    <form method="post"
+                                          action="/admin/cms/settings/page-types/bytes-recipe/delete"
+                                          onsubmit="return confirm('Delete\u0020this\u0020page\u0020template\u003F\u0020Its\u0020model\u0020page\u0020goes\u0020with\u0020it.')">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete" data-testid="cms-page-type-delete-bytes-recipe">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                                                </div>
+                            </td>
+                        </tr>
+                                    </tbody>
+            </table>
+        </div>
+    </div>
+
+            <div class="card">
+            <div class="card-header">Add a page template</div>
+            <div class="card-body">
+                <form name="page_type_create" method="post" action="/admin/cms/settings/page-types">
+                    <input type="hidden" name="_token" value="TOKEN">
+                    <div class="mb-3"><label for="page_type_create_code" class="form-label required">
+            <span class="bo-form-label__text">Code</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Pages of this type are displayed with the cmspage-{code}.html.twig template of the theme.</small></label><input type="text" id="page_type_create_code" name="page_type_create[code]" required="required" class="form-control" /></div>
+                    <button class="btn btn-primary" type="submit" data-testid="cms-page-type-add">
+                        Add
+                    </button>
+                <input type="hidden" id="page_type_create__token" name="page_type_create[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+            </div>
+        </div>
+                            
+                    </main>

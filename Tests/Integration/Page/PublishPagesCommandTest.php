@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use Symfony\Component\Console\Tester\CommandTester;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Install\LegalPageTemplates;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -50,6 +50,18 @@ final class PublishPagesCommandTest extends CmsIntegrationTestCase
         self::assertStringContainsString('decoding="async"', $published);
         self::assertStringContainsString('fetchpriority="high"', $published);
         self::assertNotNull($this->contentOf($pageId, $locale)->getPublishedAt());
+    }
+
+    public function testOnlyTheNamedPagesArePublished(): void
+    {
+        $named = $this->createPage('Named page', published: false);
+        $other = $this->createPage('Other page', published: false);
+        $locale = $this->locale();
+
+        $this->publish(['--page' => [(string) $named->getId()]]);
+
+        self::assertNotNull($this->contentOf((int) $named->getId(), $locale)->getPublishedAt());
+        self::assertNull($this->contentOf((int) $other->getId(), $locale)->getPublishedAt(), 'The draft of a page nobody named stays a draft.');
     }
 
     public function testRefusesAPageWhoseDraftShowsNothing(): void

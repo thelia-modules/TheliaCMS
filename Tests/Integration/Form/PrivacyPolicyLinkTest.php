@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
-use TheliaCMS\Form\FormCatalog;
-use TheliaCMS\Model\CmsForm;
+use OpenStudio\CmsBundle\Form\FormCatalog;
+use OpenStudio\CmsBundle\Form\Storage\FormValues;
+use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -24,6 +25,8 @@ use TheliaCMS\TheliaCMS;
  */
 final class PrivacyPolicyLinkTest extends CmsIntegrationTestCase
 {
+    use ReadsStoredForms;
+
     public function testThePageIsLinkedOnItsAddress(): void
     {
         $page = $this->createPage('Politique de confidentialite');
@@ -51,8 +54,7 @@ final class PrivacyPolicyLinkTest extends CmsIntegrationTestCase
 
     private function linkTo(int $pageId): ?string
     {
-        $form = (new CmsForm())->setCode('privacy-'.bin2hex(random_bytes(4)))->setPrivacyPolicyPageId($pageId);
-        $form->save();
+        $form = $this->storedForm((new PropelFormRows())->addForm(new FormValues('privacy-'.bin2hex(random_bytes(4)), privacyPolicyPageId: $pageId)));
 
         return $this->getService(FormCatalog::class)->definitionOf($form, $this->locale())->privacyPolicyUrl;
     }

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\Menu\MenuCache;
 use Thelia\Core\Content\Slot\ContentSlotLink;
 use Thelia\Core\Content\Slot\ContentSlots;
 use Thelia\Core\Content\Slot\ContentSlotService;
 use TheliaCMS\Menu\CmsContentSlotResolver;
-use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;

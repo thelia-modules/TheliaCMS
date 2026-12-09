@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\ProfileQuery;
@@ -24,8 +26,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Settings\EditorProfileSeeder;
 use TheliaCMS\TheliaCMS;
 
@@ -46,7 +46,7 @@ final class PagePublishRightTest extends AdminScreenTestCase
         $offline = $this->createPage('Editor offline', published: false);
         $online = $this->createPage('Editor online');
         $binned = $this->createPage('Editor binned');
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         $home = (string) TheliaCMS::getConfigValue('home_page_id', '0');
 
         $this->logInAs($this->adminWith(self::EDITOR));
@@ -105,7 +105,7 @@ final class PagePublishRightTest extends AdminScreenTestCase
     public function testTheScreensOfAnEditorOfferNoPublication(): void
     {
         $page = $this->createPage('Editor screens');
-        $this->writer()->moveToTrash($this->createPage('Editor screens binned'));
+        $this->writer()->moveToTrash((int) $this->createPage('Editor screens binned')->getId());
         $this->logInAs($this->adminWith(self::EDITOR));
 
         $settings = $this->screen($this->settingsOf($page));
@@ -123,7 +123,7 @@ final class PagePublishRightTest extends AdminScreenTestCase
         $offline = $this->createPage('Reviewer offline', published: false);
         $online = $this->createPage('Reviewer online');
         $binned = $this->createPage('Reviewer binned');
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         $this->logInAs($this->adminWith([CmsResources::PAGE => [AccessManager::VIEW], ...self::PUBLISHER]));
         $server = $this->withToken();

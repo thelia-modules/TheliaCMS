@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Thelia\Model\AiUsageSetting;
 use Thelia\Model\AiUsageSettingQuery;
-use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
-use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 final class ReferenceFileJudgeSettingTest extends CmsIntegrationTestCase

@@ -1,0 +1,582 @@
+<title>Components - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-components" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#components" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Components    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                                    <a class="btn btn-sm btn-primary me-1" href="/admin/cms/components/site/new" data-testid="cms-components-new">
+                    <i class="bi bi-stars me-1" aria-hidden="true"></i>New component
+                </a>
+                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills">
+                <i class="bi bi-journal-text me-1" aria-hidden="true"></i>Skills
+            </a>
+            </div>
+</div>
+
+    <p class="text-muted">
+        The components a page may be made of: those of the module, the partials of the site, the components the theme opens to pages and the ones made on this site. A component you disable is no longer offered to the generator; the pages that already use it keep displaying it, and its sections can still be edited.
+    </p>
+
+        <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Origin" data-testid="cms-components-filter">
+                                    <button type="button" class="btn btn-outline-secondary active" aria-pressed="true" data-origin-filter="all" data-testid="cms-components-filter-all">
+                All components <span class="badge text-bg-light" data-testid="cms-components-filter-count-all">22</span>
+            </button>
+                    <button type="button" class="btn btn-outline-secondary" aria-pressed="false" data-origin-filter="site" data-testid="cms-components-filter-site">
+                <i class="bi bi-stars me-1" aria-hidden="true"></i>Site <span class="badge text-bg-primary" data-testid="cms-components-filter-count-site">1</span>
+            </button>
+                    <button type="button" class="btn btn-outline-secondary" aria-pressed="false" data-origin-filter="theme" data-testid="cms-components-filter-theme">
+                <i class="bi bi-palette me-1" aria-hidden="true"></i>Theme <span class="badge text-bg-info" data-testid="cms-components-filter-count-theme">14</span>
+            </button>
+                    <button type="button" class="btn btn-outline-secondary" aria-pressed="false" data-origin-filter="module" data-testid="cms-components-filter-module">
+                <i class="bi bi-puzzle me-1" aria-hidden="true"></i>Module <span class="badge text-bg-success" data-testid="cms-components-filter-count-module">5</span>
+            </button>
+                    <button type="button" class="btn btn-outline-secondary" aria-pressed="false" data-origin-filter="partial" data-testid="cms-components-filter-partial">
+                <i class="bi bi-layout-text-window me-1" aria-hidden="true"></i>Partials <span class="badge text-bg-secondary" data-testid="cms-components-filter-count-partial">2</span>
+            </button>
+            </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col" class="text-end">Pages</th>
+                        <th scope="col" class="text-center">Offered to the generator</th>
+                        <th scope="col" class="text-end datatable-sticky-actions"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                                                                    <tr data-testid="cms-component-row-Site:PriceTable" data-origin="site">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Site:PriceTable" class="me-1 text-primary" title="Origin: made on this site"><i class="bi bi-stars" aria-hidden="true"></i><span class="visually-hidden">Origin: made on this site</span></span><span class="fw-medium">Price table</span>
+                                <div class="text-muted small"><code>Site:PriceTable</code></div>
+                                <div class="text-muted small text-wrap">Two to four plans side by side, each with its price and what it includes.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Site:PriceTable" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Site:PriceTable" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Site:PriceTable">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Site:PriceTable" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Site:PriceTable" title="See" data-testid="cms-component-see-Site:PriceTable">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Layouts:Subheader:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Layouts:Subheader:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">Subheader Base</span>
+                                <div class="text-muted small"><code>Layouts:Subheader:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;Subheader Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Layouts:Subheader:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Layouts:Subheader:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Layouts:Subheader:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Layouts:Subheader:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Layouts:Subheader:Base" title="See" data-testid="cms-component-see-Layouts:Subheader:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Layouts:CrossSelling:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Layouts:CrossSelling:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">CrossSelling Base</span>
+                                <div class="text-muted small"><code>Layouts:CrossSelling:Base</code></div>
+                                <div class="text-muted small text-wrap">Products under a heading, in a slider: the products picked by hand, in their order, or else the first products of a category.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Layouts:CrossSelling:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Layouts:CrossSelling:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Layouts:CrossSelling:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Layouts:CrossSelling:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Layouts:CrossSelling:Base" title="See" data-testid="cms-component-see-Layouts:CrossSelling:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Layouts:ProductCategory:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Layouts:ProductCategory:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">ProductCategory Base</span>
+                                <div class="text-muted small"><code>Layouts:ProductCategory:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;ProductCategory Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Layouts:ProductCategory:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Layouts:ProductCategory:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Layouts:ProductCategory:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Layouts:ProductCategory:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Layouts:ProductCategory:Base" title="See" data-testid="cms-component-see-Layouts:ProductCategory:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Layouts:SimilarContent:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Layouts:SimilarContent:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">SimilarContent Base</span>
+                                <div class="text-muted small"><code>Layouts:SimilarContent:Base</code></div>
+                                <div class="text-muted small text-wrap">The latest contents of a folder under a heading, in a slider: picture, title and date of each.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Layouts:SimilarContent:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Layouts:SimilarContent:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Layouts:SimilarContent:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Layouts:SimilarContent:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Layouts:SimilarContent:Base" title="See" data-testid="cms-component-see-Layouts:SimilarContent:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Layouts:Review:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Layouts:Review:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">Review Base</span>
+                                <div class="text-muted small"><code>Layouts:Review:Base</code></div>
+                                <div class="text-muted small text-wrap">Customer reviews under a heading, in a slider: author, text, date and score of each.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Layouts:Review:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Layouts:Review:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Layouts:Review:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Layouts:Review:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Layouts:Review:Base" title="See" data-testid="cms-component-see-Layouts:Review:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Layouts:ReinsuranceModule:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Layouts:ReinsuranceModule:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">ReinsuranceModule Base</span>
+                                <div class="text-muted small"><code>Layouts:ReinsuranceModule:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;ReinsuranceModule Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Layouts:ReinsuranceModule:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Layouts:ReinsuranceModule:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Layouts:ReinsuranceModule:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Layouts:ReinsuranceModule:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Layouts:ReinsuranceModule:Base" title="See" data-testid="cms-component-see-Layouts:ReinsuranceModule:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Molecules:Reinsurance:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Molecules:Reinsurance:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">Reinsurance Base</span>
+                                <div class="text-muted small"><code>Molecules:Reinsurance:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;Reinsurance Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Molecules:Reinsurance:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Molecules:Reinsurance:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Molecules:Reinsurance:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Molecules:Reinsurance:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Molecules:Reinsurance:Base" title="See" data-testid="cms-component-see-Molecules:Reinsurance:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Molecules:Rating:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Molecules:Rating:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">Rating Base</span>
+                                <div class="text-muted small"><code>Molecules:Rating:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;Rating Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Molecules:Rating:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Molecules:Rating:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Molecules:Rating:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Molecules:Rating:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Molecules:Rating:Base" title="See" data-testid="cms-component-see-Molecules:Rating:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Organisms:ArticleCard:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Organisms:ArticleCard:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">ArticleCard Base</span>
+                                <div class="text-muted small"><code>Organisms:ArticleCard:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;ArticleCard Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Organisms:ArticleCard:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Organisms:ArticleCard:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Organisms:ArticleCard:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Organisms:ArticleCard:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Organisms:ArticleCard:Base" title="See" data-testid="cms-component-see-Organisms:ArticleCard:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Organisms:SimilarContentCard:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Organisms:SimilarContentCard:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">SimilarContentCard Base</span>
+                                <div class="text-muted small"><code>Organisms:SimilarContentCard:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;SimilarContentCard Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Organisms:SimilarContentCard:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Organisms:SimilarContentCard:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Organisms:SimilarContentCard:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Organisms:SimilarContentCard:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Organisms:SimilarContentCard:Base" title="See" data-testid="cms-component-see-Organisms:SimilarContentCard:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Organisms:CategoryCard:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Organisms:CategoryCard:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">CategoryCard Base</span>
+                                <div class="text-muted small"><code>Organisms:CategoryCard:Base</code></div>
+                                <div class="text-muted small text-wrap">One category as a card: its picture, its name and a button that leads to it.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Organisms:CategoryCard:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Organisms:CategoryCard:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Organisms:CategoryCard:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Organisms:CategoryCard:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Organisms:CategoryCard:Base" title="See" data-testid="cms-component-see-Organisms:CategoryCard:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Organisms:ProductCard:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Organisms:ProductCard:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">ProductCard Base</span>
+                                <div class="text-muted small"><code>Organisms:ProductCard:Base</code></div>
+                                <div class="text-muted small text-wrap">One product as a card: its picture, its name, its price and its badges (new, sale, pre-order).</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Organisms:ProductCard:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Organisms:ProductCard:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Organisms:ProductCard:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Organisms:ProductCard:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Organisms:ProductCard:Base" title="See" data-testid="cms-component-see-Organisms:ProductCard:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Organisms:ReviewCard:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Organisms:ReviewCard:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">ReviewCard Base</span>
+                                <div class="text-muted small"><code>Organisms:ReviewCard:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;ReviewCard Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Organisms:ReviewCard:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Organisms:ReviewCard:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Organisms:ReviewCard:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Organisms:ReviewCard:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Organisms:ReviewCard:Base" title="See" data-testid="cms-component-see-Organisms:ReviewCard:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Organisms:VideoPlayer:Base" data-origin="theme">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Organisms:VideoPlayer:Base" class="me-1 text-info" title="Origin: theme"><i class="bi bi-palette" aria-hidden="true"></i><span class="visually-hidden">Origin: theme</span></span><span class="fw-medium">VideoPlayer Base</span>
+                                <div class="text-muted small"><code>Organisms:VideoPlayer:Base</code></div>
+                                <div class="text-muted small text-wrap">The &quot;VideoPlayer Base&quot; component of the theme, as it is used on the rest of the site.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Organisms:VideoPlayer:Base" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Organisms:VideoPlayer:Base" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Organisms:VideoPlayer:Base">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Organisms:VideoPlayer:Base" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Organisms:VideoPlayer:Base" title="See" data-testid="cms-component-see-Organisms:VideoPlayer:Base">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-cms:columns" data-origin="module">
+                            <td>
+                                                                <span data-testid="cms-component-origin-cms:columns" class="me-1 text-success" title="Origin: module"><i class="bi bi-puzzle" aria-hidden="true"></i><span class="visually-hidden">Origin: module</span></span><span class="fw-medium">Columns</span>
+                                <div class="text-muted small"><code>cms:columns</code></div>
+                                <div class="text-muted small text-wrap">Two to four columns side by side, each an image (a logo, an icon, a photo) over an optional heading and a short text: partners, promises, steps. As many columns as items.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-cms:columns" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-cms:columns" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="cms:columns">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-cms:columns" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/cms:columns" title="See" data-testid="cms-component-see-cms:columns">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-cms:heading" data-origin="module">
+                            <td>
+                                                                <span data-testid="cms-component-origin-cms:heading" class="me-1 text-success" title="Origin: module"><i class="bi bi-puzzle" aria-hidden="true"></i><span class="visually-hidden">Origin: module</span></span><span class="fw-medium">Heading</span>
+                                <div class="text-muted small"><code>cms:heading</code></div>
+                                <div class="text-muted small text-wrap">A heading on its own, between two sections: it opens a part of the page. Level 2 under the title of the page, level 3 under a heading of level 2, never a level skipped.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-cms:heading" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-cms:heading" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="cms:heading">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-cms:heading" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/cms:heading" title="See" data-testid="cms-component-see-cms:heading">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-cms:highlights" data-origin="module">
+                            <td>
+                                                                <span data-testid="cms-component-origin-cms:highlights" class="me-1 text-success" title="Origin: module"><i class="bi bi-puzzle" aria-hidden="true"></i><span class="visually-hidden">Origin: module</span></span><span class="fw-medium">Highlights</span>
+                                <div class="text-muted small"><code>cms:highlights</code></div>
+                                <div class="text-muted small text-wrap">A band of one to three highlighted blocks, each a picture with a title, a catchphrase and a button: an offer, a collection, a service. The first block is the large one. Meant for the top of a home page, not for a list of arguments (use columns for that).</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-cms:highlights" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-cms:highlights" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="cms:highlights">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-cms:highlights" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/cms:highlights" title="See" data-testid="cms-component-see-cms:highlights">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-cms:image" data-origin="module">
+                            <td>
+                                                                <span data-testid="cms-component-origin-cms:image" class="me-1 text-success" title="Origin: module"><i class="bi bi-puzzle" aria-hidden="true"></i><span class="visually-hidden">Origin: module</span></span><span class="fw-medium">Image</span>
+                                <div class="text-muted small"><code>cms:image</code></div>
+                                <div class="text-muted small text-wrap">One picture on its own (a photo, an illustration) with an optional caption under it. Only with an image of the media library or the https address of a picture the brief gives: with neither, leave the section out. The exact size of the picture and the part of it that is kept are set afterwards by the editor: choose only the width.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-cms:image" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-cms:image" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="cms:image">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-cms:image" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/cms:image" title="See" data-testid="cms-component-see-cms:image">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-cms:richtext" data-origin="module">
+                            <td>
+                                                                <span data-testid="cms-component-origin-cms:richtext" class="me-1 text-success" title="Origin: module"><i class="bi bi-puzzle" aria-hidden="true"></i><span class="visually-hidden">Origin: module</span></span><span class="fw-medium">Free text</span>
+                                <div class="text-muted small"><code>cms:richtext</code></div>
+                                <div class="text-muted small text-wrap">Paragraphs, headings and lists written as markup, for text that fits no other section: a legal page, a long article.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-cms:richtext" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-cms:richtext" data-offered="1">
+                                                                    <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0" title="Always offered">
+                                        <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked disabled aria-label="Offered to the generator" data-testid="cms-component-switch-disabled-cms:richtext">
+                                        <i class="bi bi-lock text-muted" aria-hidden="true"></i>
+                                    </div>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/cms:richtext" title="See" data-testid="cms-component-see-cms:richtext">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Partial:cms-form" data-origin="partial">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Partial:cms-form" class="me-1 text-secondary" title="Origin: partial"><i class="bi bi-layout-text-window" aria-hidden="true"></i><span class="visually-hidden">Origin: partial</span></span><span class="fw-medium">Form</span>
+                                <div class="text-muted small"><code>Partial:cms-form</code></div>
+                                <div class="text-muted small text-wrap">A form of the site, shown as it is on every visit.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Partial:cms-form" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Partial:cms-form" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Partial:cms-form">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Partial:cms-form" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Partial:cms-form" title="See" data-testid="cms-component-see-Partial:cms-form">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                                                    <tr data-testid="cms-component-row-Partial:cms-page-list" data-origin="partial">
+                            <td>
+                                                                <span data-testid="cms-component-origin-Partial:cms-page-list" class="me-1 text-secondary" title="Origin: partial"><i class="bi bi-layout-text-window" aria-hidden="true"></i><span class="visually-hidden">Origin: partial</span></span><span class="fw-medium">List of pages</span>
+                                <div class="text-muted small"><code>Partial:cms-page-list</code></div>
+                                <div class="text-muted small text-wrap">The pages of a template, or the pages under a page, listed as they are on every visit.</div>                            </td>
+                            <td class="text-end" data-testid="cms-component-pages-Partial:cms-page-list" data-pages="N">USAGE</td>
+                            <td class="text-center" data-testid="cms-component-offered-Partial:cms-page-list" data-offered="1">
+                                                                    <form method="post" action="/admin/cms/components/availability" class="d-inline">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="component" value="Partial:cms-page-list">
+                                        <input type="hidden" name="offered" value="0">
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch" checked aria-label="Offered to the generator" data-testid="cms-component-toggle-Partial:cms-page-list" onchange="this.form.submit()">
+                                        </div>
+                                        <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Disable</button></noscript>
+                                    </form>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components/Partial:cms-page-list" title="See" data-testid="cms-component-see-Partial:cms-page-list">
+                                    <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">See</span>
+                                </a>
+                            </td>
+                        </tr>
+                                    </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var buttons = document.querySelectorAll('[data-origin-filter]');
+            buttons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var origin = button.getAttribute('data-origin-filter');
+                    buttons.forEach(function (other) {
+                        var active = other === button;
+                        other.classList.toggle('active', active);
+                        other.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    });
+                    document.querySelectorAll('[data-origin]').forEach(function (row) {
+                        row.classList.toggle('d-none', origin !== 'all' && row.getAttribute('data-origin') !== origin);
+                    });
+                });
+            });
+        })();
+    </script>
+                        
+                    </main>

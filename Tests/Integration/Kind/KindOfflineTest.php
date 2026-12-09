@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
+use OpenStudio\CmsBundle\Search\PageSearch;
+use OpenStudio\CmsBundle\Search\SearchTerms;
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use Symfony\Component\Console\Tester\CommandTester;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageParentCheck;
-use TheliaCMS\Page\Kind\KindContents;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Page\PublishPagesCommand;
-use TheliaCMS\Partial\Catalogue\PickablePages;
-use TheliaCMS\Search\PageSearch;
-use TheliaCMS\Search\SearchTerms;
-use TheliaCMS\Sitemap\SitemapCache;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -86,7 +86,7 @@ final class KindOfflineTest extends CmsIntegrationTestCase
         self::assertContains($id, array_map(static fn ($item): int => $item->id, $this->getService(PickablePages::class)->search('Quadrillage', $this->locale())));
         self::assertStringContainsString($this->listing($id), $this->dryRunOfPublishingEverything());
 
-        $this->getService(KindContents::class)->adopt($page, 'test_guide');
+        $this->getService(KindContents::class)->adopt((int) $page->getId(), 'test_guide');
         CmsPageTableMap::clearInstancePool();
         $this->getService(SitemapCache::class)->invalidate();
 

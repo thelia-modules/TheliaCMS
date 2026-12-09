@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
-use TheliaCMS\Content\Document;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * A content of a kind travels in the export file under its kind and comes back
@@ -57,9 +57,9 @@ final class KindRoundTripTest extends CmsIntegrationTestCase
     {
         $this->createPage('Page de la boutique');
         $content = $this->kindContent('test_guide', 'Guide aller-retour', html: '<h2>Tailles</h2><p>Guide aller-retour des mesures.</p>');
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau de la zone.</p>'));
-        $this->writer()->publish($zone, $this->locale());
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau de la zone.</p>'));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
 
         $document = $this->getService(SiteExporter::class)->export();
 
@@ -81,8 +81,8 @@ final class KindRoundTripTest extends CmsIntegrationTestCase
         self::assertCount(1, $imported);
         $this->assertHidden($imported[0]);
         CmsPageContentTableMap::clearInstancePool();
-        self::assertStringContainsString('Guide aller-retour des mesures.', (string) $this->getService(KindContents::class)->publishedHtml('test_guide', (int) $imported[0]->getId(), $this->locale()), 'Published as it was.');
-        $zone = $this->getService(HeaderZone::class)->find();
+        self::assertStringContainsString('Guide aller-retour des mesures.', (string) $this->getService(KindContents::class)->publishedHtml('test_guide', $imported[0]->id, $this->locale()), 'Published as it was.');
+        $zone = $this->foundZone();
         self::assertNotNull($zone, 'The zone is found by its kind.');
         self::assertSame('header', $zone->getContentKind());
     }
@@ -117,10 +117,10 @@ final class KindRoundTripTest extends CmsIntegrationTestCase
         self::assertSame([], $report->warnings());
         $contents = $this->getService(KindContents::class)->all('test_guide');
         self::assertCount(2, $contents, 'A content of a kind replaces nothing: the file brings a second one.');
-        self::assertSame((int) $original->getId(), (int) $contents[0]->getId());
+        self::assertSame((int) $original->getId(), $contents[0]->id);
         self::assertStringContainsString('Premier texte.', (string) $this->getService(KindContents::class)->publishedHtml('test_guide', (int) $original->getId(), $this->locale()), 'The first is as it was.');
         $this->assertHidden($contents[1]);
-        self::assertSame(0, (int) $contents[1]->getPosition(), 'Whatever position the file gives it.');
+        self::assertSame(0, $contents[1]->position, 'Whatever position the file gives it.');
         CmsPageTableMap::clearInstancePool();
         self::assertSame(0, CmsPageQuery::create()->findPk($parentPage->getId())?->getModel(), 'The page that has the address stays a page: the content does not replace it.');
     }
@@ -151,9 +151,9 @@ final class KindRoundTripTest extends CmsIntegrationTestCase
      */
     public function testAFileWrittenBeforeTheKindsStillImportsTheZone(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau ancien.</p>'));
-        $this->writer()->publish($zone, $this->locale());
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau ancien.</p>'));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
         $document = $this->getService(SiteExporter::class)->export();
         $document['version'] = 4;
 
@@ -175,13 +175,13 @@ final class KindRoundTripTest extends CmsIntegrationTestCase
         self::assertSame(HeaderZone::MODEL, $stored->getModel());
     }
 
-    private function assertHidden(CmsPage $content): void
+    private function assertHidden(StoredPage $content): void
     {
-        $id = (int) $content->getId();
+        $id = $content->id;
 
-        self::assertSame(2, $content->getModel());
-        self::assertSame(0, $content->getVisible(), 'Hidden whatever the file says.');
-        self::assertSame(0, $content->getParent(), 'At the root, under no page.');
+        self::assertSame(2, $content->model);
+        self::assertSame(0, $content->visible, 'Hidden whatever the file says.');
+        self::assertSame(0, $content->parent, 'At the root, under no page.');
         self::assertSame(0, (int) $this->getPropelConnection()->query(\sprintf("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $id))->fetchColumn(), 'No address, whatever slug the file gives.');
         self::assertSame(0, CmsPageSearchQuery::create()->filterByPageId($id)->count(), 'Not in the search.');
     }

@@ -1,20 +1,30 @@
-# Static analysis of the module, run from the root of the Thelia install the
-# module sits in (local/modules/TheliaCMS), after the Propel models are built
-# (php bin/test-prepare):
+# Static analysis of the module (and its tests), run from the root of the
+# Thelia install the module is mounted in (packages/cms-bundle/thelia-module),
+# after the Propel models are built (php bin/test-prepare):
 #
-#     vendor/bin/phpstan analyse -c local/modules/TheliaCMS/phpstan.dist.neon
+#     vendor/bin/phpstan analyse -c packages/cms-bundle/thelia-module/phpstan.dist.neon \
+#         --autoload-file=packages/cms-bundle/thelia-module/phpstan-bootstrap.php
+#
+# (From the module checked out in local/modules/TheliaCMS: the same two paths
+# under that folder.) The autoload file is the same as the bootstrap file
+# below, given first because PHPStan builds the rules before it reads the
+# bootstrap files: the rule class must be loadable by then.
+#
+# The bundle (the core) is analysed on its own, from its own vendor/, with its
+# own baseline: composer stan at the root of the bundle.
 #
 # Errors already present when the analysis was introduced are listed in
-# phpstan-baseline.neon. Fix one, then regenerate the baseline with
-# --generate-baseline=local/modules/TheliaCMS/phpstan-baseline.neon; never add
-# a new error to it by hand.
+# phpstan-baseline.neon (paths relative to this folder). Fix one, then
+# regenerate the baseline with
+# --generate-baseline=packages/cms-bundle/thelia-module/phpstan-baseline.neon;
+# never add a new error to it by hand.
 
 includes:
     - phpstan-baseline.neon
 
 parameters:
     level: 5
-    # The analysis reads the Thelia install the module sits in: the CI one
+    # The analysis reads the Thelia install the module is mounted in: the CI one
     # follows thelia/thelia main and may lack the optional modules some tests
     # use (Dealer, TntSearch). An entry of the baseline that no longer matches
     # there is not an error.
@@ -24,25 +34,24 @@ parameters:
     bootstrapFiles:
         - phpstan-bootstrap.php
     paths:
+        # The module and its tests.
         - .
     excludePaths:
         analyseAndScan:
             - Model/Base/*
             - Model/Map/*
-            - assets/*
-            - docs/*
-            - skills/*
             - templates/*
             - phpstan-bootstrap.php
-            # Code the rules of Tests/PHPStan are tested against: it breaks them on purpose.
-            - Tests/PHPStan/data/*
         # Extends a class of TntSearch, an optional module absent from the CI
         # install: a class whose parent is unknown cannot go in the baseline.
         analyse:
             - Search/Tnt/*
 
-# The architecture rules of the module (ADR 12). The class is autoloaded by the
-# install the analysis runs in: its composer.json maps "" to local/modules/, so
-# TheliaCMS\Tests\PHPStan\ resolves to Tests/PHPStan/ of the module.
+# The architecture rule that spans the adapter (ADR 12): the content depends on
+# nothing of the generation, in the core and in the module. The class is a copy
+# of the one of the bundle, kept in Tests/PHPStan/ of this module (the archive
+# of the bundle leaves its own out), which phpstan-bootstrap.php maps. The rule
+# of the core (no class of a host) runs in the analysis of the bundle: the
+# adapter may name Thelia.
 rules:
     - TheliaCMS\Tests\PHPStan\ContentDoesNotDependOnGenerationRule

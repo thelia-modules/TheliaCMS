@@ -14,20 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Hook;
 
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\SampleTextPageFinder;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Template\Parser\ParserResolver;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Dashboard\ShowcaseStats;
-use TheliaCMS\Page\SampleTextPageFinder;
-use TheliaCMS\Security\CmsResources;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
@@ -41,7 +40,8 @@ use Twig\Environment;
 class CmsDashboardHook extends BaseHook
 {
     public function __construct(
-        private readonly SecurityContext $securityContext,
+        private readonly Languages $languages,
+        private readonly AdministratorAccess $access,
         private readonly UrlGeneratorInterface $urls,
         private readonly Environment $twig,
         private readonly CmsSettings $settings,
@@ -73,7 +73,7 @@ class CmsDashboardHook extends BaseHook
             return;
         }
 
-        if (!$this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE], [], [AccessManager::VIEW])) {
+        if (!$this->access->isGranted(CmsResources::PAGE, AccessLevel::View)) {
             return;
         }
 
@@ -100,14 +100,14 @@ class CmsDashboardHook extends BaseHook
     {
         $requested = (string) $this->requests->getMainRequest()?->getLocale();
 
-        foreach (LangQuery::create()->filterByActive(1)->find() as $lang) {
-            $locale = (string) $lang->getLocale();
+        foreach ($this->languages->active() as $language) {
+            $locale = $language->locale;
 
             if ($locale === $requested || str_starts_with($locale, $requested.'_')) {
                 return $locale;
             }
         }
 
-        return Lang::getDefaultLanguage()->getLocale();
+        return $this->languages->default()->locale;
     }
 }

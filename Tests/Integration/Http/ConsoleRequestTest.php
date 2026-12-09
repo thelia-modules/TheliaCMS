@@ -19,6 +19,7 @@ use Symfony\Component\Routing\RequestContext;
 use Thelia\Model\ConfigQuery;
 use Thelia\Tools\URL;
 use TheliaCMS\Http\ConsoleRequest;
+use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -31,7 +32,7 @@ final class ConsoleRequestTest extends CmsIntegrationTestCase
     {
         $requests = new RequestStack();
         $context = new RequestContext();
-        $console = new ConsoleRequest($requests, $context, $this->getService(URL::class));
+        $console = new ConsoleRequest($requests, $context, $this->getService(URL::class), new TheliaHostValues());
 
         $seen = $console->around(static fn (): array => [
             $requests->getMainRequest()?->getSchemeAndHttpHost(),
@@ -48,7 +49,7 @@ final class ConsoleRequestTest extends CmsIntegrationTestCase
     {
         ConfigQuery::write('url_site', '');
         $requests = new RequestStack();
-        $console = new ConsoleRequest($requests, new RequestContext(), $this->getService(URL::class));
+        $console = new ConsoleRequest($requests, new RequestContext(), $this->getService(URL::class), new TheliaHostValues());
 
         self::assertNull($console->around(static fn (): ?string => $requests->getMainRequest()?->getHost()), 'No host is made up.');
 

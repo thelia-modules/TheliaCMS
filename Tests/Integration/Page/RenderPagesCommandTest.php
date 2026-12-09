@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\Console\Tester\CommandTester;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\RenderPagesCommand;
@@ -42,6 +43,32 @@ final class RenderPagesCommandTest extends CmsIntegrationTestCase
         self::assertSame($published, $this->contentOf($pageId)->getPublishedHtml(), 'What is online is left as it is.');
 
         self::assertStringContainsString('0 draft(s) rendered again, 1 unchanged.', $this->render(['--page' => [(string) $pageId]]), 'A draft already up to date is not written again.');
+    }
+
+    public function testOnlyTheNamedPagesAreRendered(): void
+    {
+        $named = $this->createPage('Named', published: false);
+        $other = $this->createPage('Other', published: false);
+
+        foreach ([$named, $other] as $page) {
+            $this->contentOf((int) $page->getId())->setDraftHtml('<p>rendered by an older module</p>')->save();
+        }
+
+        $this->render(['--page' => [(string) $named->getId()]]);
+
+        self::assertStringContainsString('class=', (string) $this->contentOf((int) $named->getId())->getDraftHtml());
+        self::assertSame('<p>rendered by an older module</p>', $this->contentOf((int) $other->getId())->getDraftHtml(), 'A page nobody named is left as it is.');
+    }
+
+    public function testEveryPageMeansTheModelOfATypeToo(): void
+    {
+        $model = SavedDraft::model($this->getService(CmsPageWriter::class), 'render-model-'.uniqid(), $this->locale(), 'Modèle');
+        $this->getService(CmsPageWriter::class)->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h2>Modèle</h2>'));
+        $this->contentOf((int) $model->getId())->setDraftHtml('<p>rendered by an older module</p>')->save();
+
+        $this->render(['--all' => true]);
+
+        self::assertStringContainsString('class=', (string) $this->contentOf((int) $model->getId())->getDraftHtml(), 'The drafts of the models are brought up to date with the others.');
     }
 
     public function testADraftWhoseCustomCodeWouldBeLostIsKept(): void

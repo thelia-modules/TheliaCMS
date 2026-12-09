@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\SubmissionPurger;
+use OpenStudio\CmsBundle\Form\Throttle;
+use OpenStudio\CmsBundle\Form\ThrottleScope;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Event\Maintenance\MaintenancePurgeEvent;
 use Thelia\Core\Event\TheliaEvents;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\SubmissionPurger;
-use TheliaCMS\Form\Throttle;
-use TheliaCMS\Form\ThrottleScope;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
@@ -34,6 +34,8 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  */
 final class FormPurgeTest extends CmsIntegrationTestCase
 {
+    use ReadsStoredForms;
+
     public function testEachFormLosesTheAnswersPastItsRetentionAndKeepsTheRest(): void
     {
         $now = new \DateTimeImmutable('2026-11-04 12:00:00');
@@ -95,11 +97,9 @@ final class FormPurgeTest extends CmsIntegrationTestCase
         self::assertSame(1, (int) $this->getPropelConnection()->query("SELECT COUNT(*) FROM cms_form_throttle WHERE scope = 'receipt'")->fetchColumn());
     }
 
-    private function createForm(string $code, int $retentionDays): CmsForm
+    private function createForm(string $code, int $retentionDays): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: $code,
             active: true,
             recipients: '',
@@ -116,14 +116,15 @@ final class FormPurgeTest extends CmsIntegrationTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
 
         return $form;
     }
 
-    private function submission(CmsForm $form, \DateTimeImmutable $createdAt): int
+    private function submission(StoredForm $form, \DateTimeImmutable $createdAt): int
     {
         $submission = (new CmsFormSubmission())
-            ->setFormId($form->getId())
+            ->setFormId($form->id)
             ->setLocale($this->locale())
             ->setData('{}')
             ->setCreatedAt($createdAt->format('Y-m-d H:i:s'));

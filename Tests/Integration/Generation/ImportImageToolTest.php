@@ -14,40 +14,44 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\DocumentChecker;
+use OpenStudio\CmsBundle\Generation\EditorValues;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Generation\PromptBuilder;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\ImportImageTool;
+use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Webhook\WebhookHttpClientFactory;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\EditorValues;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\Tool\GeneratorTools;
-use TheliaCMS\Generation\Tool\ImportImageTool;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
-use TheliaCMS\Media\Admin\CmsMediaType;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
+use TheliaLibrary\TheliaLibrary;
 
 /**
  * `import_image` copies a picture the brief cites into the media library:
@@ -57,6 +61,25 @@ use TheliaLibrary\Model\LibraryImageQuery;
 final class ImportImageToolTest extends CmsIntegrationTestCase
 {
     private const string URL = 'https://example.com/media/banner.png';
+
+    /** @var list<string> the files of the library before the test: the transaction does not take back a file */
+    private array $filesBefore = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->filesBefore = $this->libraryFiles();
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (array_diff($this->libraryFiles(), $this->filesBefore) as $file) {
+            unlink(TheliaLibrary::getImageDirectory().$file);
+        }
+
+        parent::tearDown();
+    }
 
     public function testAPictureOfTheBriefIsCopiedIntoTheLibraryAndTaggedLikeAnUpload(): void
     {
@@ -68,7 +91,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
         $image = LibraryImageQuery::create()->findPk($answer['id']);
         self::assertInstanceOf(LibraryImage::class, $image);
         self::assertStringStartsWith('/image-library/'.$answer['id'].'/', $answer['editor_url']);
-        self::assertContains($image->getId(), array_map(static fn (LibraryImage $stored): ?int => $stored->getId(), $this->getService(CmsMediaLibrary::class)->images(null, 500)), 'The image carries the tag of the CMS library.');
+        self::assertContains($image->getId(), array_map(static fn (MediaRecord $stored): int => $stored->id, $this->getService(CmsMediaLibrary::class)->images(null, 500)), 'The image carries the tag of the CMS library.');
 
         $image->setLocale('en_US');
         self::assertSame('Banner of the shop', $image->getTitle());
@@ -97,8 +120,8 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
         $url = 'https://127.0.0.1/banner.png';
         // The real guard over a client that would answer: it is the guard that refuses, before any answer.
         $inner = new MockHttpClient(static fn (): MockResponse => self::png());
-        $downloader = new ReadUrlTool((new NoPrivateNetworkHttpClient($inner, [...IpUtils::PRIVATE_SUBNETS]))->withOptions(WebhookHttpClientFactory::OPTIONS));
-        $tool = new ImportImageTool($downloader, $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class));
+        $downloader = new ReadUrlTool(new FixedWebClient((new NoPrivateNetworkHttpClient($inner, [...IpUtils::PRIVATE_SUBNETS]))->withOptions(WebhookHttpClientFactory::OPTIONS)));
+        $tool = new ImportImageTool($downloader, $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class), $this->getService(TheliaMediaLibrary::class));
 
         self::assertSame('blocked_address', $this->decode($tool->import(['url' => $url, 'title' => 'x', 'alt' => '', 'credit' => ''], [$url], 'en_US'))['error']);
     }
@@ -121,7 +144,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
 
     public function testTheBodyIsCutOneByteAfterTheCeilingNotReadToItsEnd(): void
     {
-        $downloaded = (new ReadUrlTool(new MockHttpClient(new MockResponse(str_repeat('a', 2000)))))->download(self::URL, null, 100);
+        $downloaded = (new ReadUrlTool(new FixedWebClient(new MockHttpClient(new MockResponse(str_repeat('a', 2000))))))->download(self::URL, null, 100);
 
         self::assertSame(101, \strlen((string) $downloaded['bytes']));
     }
@@ -143,16 +166,16 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
         });
         $this->readingOn(true);
         $page = $this->createPage('Banner', published: false);
-        $api = new FakeAiGateway();
+        $api = new ScriptedGateway();
         $api
-            ->answer(FakeAiGateway::response(toolCalls: [
-                new AiToolCall('call_1', 'import_image', ['url' => self::URL, 'title' => 'Banner', 'alt' => '', 'credit' => '']),
-                new AiToolCall('call_2', 'import_image', ['url' => self::URL, 'title' => 'Banner again', 'alt' => '', 'credit' => '']),
+            ->answer(ScriptedGateway::response(toolCalls: [
+                new ToolCall('call_1', 'import_image', ['url' => self::URL, 'title' => 'Banner', 'alt' => '', 'credit' => '']),
+                new ToolCall('call_2', 'import_image', ['url' => self::URL, 'title' => 'Banner again', 'alt' => '', 'credit' => '']),
             ]))
-            ->answer(FakeAiGateway::response(json_encode(['version' => 1, 'sections' => [['id' => 'content', 'component' => 'cms:richtext', 'props' => '{"html":"<p>Hi</p>"}']]], \JSON_THROW_ON_ERROR)));
+            ->answer(ScriptedGateway::response(json_encode(['version' => 1, 'sections' => [['id' => 'content', 'component' => 'cms:richtext', 'props' => '{"html":"<p>Hi</p>"}']]], \JSON_THROW_ON_ERROR)));
 
         $locale = $this->locale();
-        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
+        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
 
         self::assertContains('import_image', array_column($api->requests[0]->tools, 'name'));
         self::assertStringContainsString('`import_image`', $api->requests[0]->messages[0]->content);
@@ -171,13 +194,13 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
         $importer = $this->tool(static fn () => throw new \LogicException('Nothing may be requested.'));
 
         $this->readingOn(true);
-        $api = (new FakeAiGateway())->answer(FakeAiGateway::response($document));
-        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $locale), $locale, new Brief('A page about the shop, no address.')));
+        $api = (new ScriptedGateway())->answer(ScriptedGateway::response($document));
+        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('A page about the shop, no address.')));
         self::assertNotContains('import_image', array_column($api->requests[0]->tools, 'name'), 'A brief citing no picture offers no import.');
 
         $this->readingOn(false);
-        $api = (new FakeAiGateway())->answer(FakeAiGateway::response($document));
-        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
+        $api = (new ScriptedGateway())->answer(ScriptedGateway::response($document));
+        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
         self::assertNotContains('import_image', array_column($api->requests[0]->tools, 'name'), 'A site that did not allow the reading of the web offers no import.');
         self::assertStringNotContainsString('import_image', $api->requests[0]->messages[0]->content);
     }
@@ -191,10 +214,10 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
 
     private function tool(\Closure $respond): ImportImageTool
     {
-        return new ImportImageTool(new ReadUrlTool(new MockHttpClient($respond)), $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class));
+        return new ImportImageTool(new ReadUrlTool(new FixedWebClient(new MockHttpClient($respond))), $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class), $this->getService(TheliaMediaLibrary::class));
     }
 
-    private function generator(FakeAiGateway $api, ImportImageTool $importer): PageGenerator
+    private function generator(ScriptedGateway $api, ImportImageTool $importer): PageGenerator
     {
         return new PageGenerator(
             $api,
@@ -202,13 +225,13 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            new ReadUrlTool(new MockHttpClient(static fn () => throw new \LogicException('No page may be read here.'))),
+            new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => throw new \LogicException('No page may be read here.')))),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class)),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
             $this->getService(EditorValues::class),
@@ -234,5 +257,13 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
             : "\x89PNG\r\n\x1a\n".pack('N', 13).'IHDR'.pack('NN', $width, $height)."\x08\x06\x00\x00\x00".pack('N', 0);
 
         return new MockResponse($body, ['response_headers' => ['Content-Type' => 'image/png']]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function libraryFiles(): array
+    {
+        return array_values(array_diff(scandir(TheliaLibrary::getImageDirectory()) ?: [], ['.', '..']));
     }
 }

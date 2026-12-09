@@ -14,16 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Zone\Admin\ZoneScreenNotes;
+use OpenStudio\CmsBundle\Zone\HeaderZoneKind;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Kind\KindContents;
-use TheliaCMS\Tests\Support\GuideKind;
-use TheliaCMS\Zone\Admin\ZoneScreenNotes;
-use TheliaCMS\Zone\HeaderZoneKind;
+use TheliaCMS\Model\CmsPageQuery;
 
 /**
  * Declares test kinds next to the header zone.
@@ -60,11 +61,13 @@ trait DeclaresTestKinds
      */
     protected function kindContent(string $code, string $title, string $html = '<h2>Guide</h2><p>Mesurez votre tour de poitrine.</p>', bool $published = true): CmsPage
     {
-        $content = $this->getService(KindContents::class)->create($code, [$this->locale() => $title]);
-        $this->writer()->saveContent($content, $this->locale(), Document::richText($html));
+        $stored = $this->getService(KindContents::class)->create($code, [$this->locale() => $title]);
+        // The writer takes the page as the screens hold it: the model is its carrier.
+        $content = CmsPageQuery::create()->findPk($stored->id) ?? throw new \LogicException('The content was written and is gone.');
+        $this->writer()->saveContent($stored->id, $this->locale(), Document::richText($html));
 
         if ($published) {
-            $this->writer()->publish($content, $this->locale());
+            $this->writer()->publish($stored->id, $this->locale());
         }
 
         return $content;

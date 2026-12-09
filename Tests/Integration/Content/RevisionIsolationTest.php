@@ -14,19 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Thelia\Model\Content;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -112,7 +113,7 @@ final class RevisionIsolationTest extends AdminScreenTestCase
         [$page, $content] = $this->pageAndContentOfTheSameId();
         $this->writePageDraft($page, '<h2>Published page</h2>');
         $this->writeItemDraft($content, '<h2>Published item</h2>');
-        $this->getService(CmsPageWriter::class)->publish($page, $this->locale());
+        $this->getService(CmsPageWriter::class)->publish((int) $page->getId(), $this->locale());
         $this->getService(ContentWriter::class)->publish($this->itemTarget(CatalogueItemType::Content, (int) $content->getId(), $this->locale()));
         $this->writePageDraft($page, '<h2>Page draft</h2>');
         $this->writeItemDraft($content, '<h2>Item draft</h2>');
@@ -175,7 +176,7 @@ final class RevisionIsolationTest extends AdminScreenTestCase
         // Propel refuses an explicit value for an auto-increment key.
         $this->getPropelConnection()->exec(\sprintf('INSERT INTO cms_page (id, created_at, updated_at) VALUES (%d, NOW(), NOW())', $id));
         $page = CmsPageQuery::create()->filterById($id)->findOne() ?? self::fail('The page was not inserted.');
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $this->locale(), new PageDraft(title: 'Same id'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $this->locale(), new PageDraft(title: 'Same id'));
 
         self::assertSame($id, (int) $page->getId());
 
@@ -191,7 +192,7 @@ final class RevisionIsolationTest extends AdminScreenTestCase
 
     private function writePageDraft(CmsPage $page, string $html, ?string $locale = null): void
     {
-        $this->getService(CmsPageWriter::class)->saveContent($page, $locale ?? $this->locale(), Document::richText($html));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $locale ?? $this->locale(), Document::richText($html));
     }
 
     private function writeItemDraft(Content $content, string $html, ?string $locale = null): void
@@ -204,9 +205,9 @@ final class RevisionIsolationTest extends AdminScreenTestCase
         $locale ??= $this->locale();
         $writer = $this->getService(CmsPageWriter::class);
         $this->writePageDraft($page, $html, $locale);
-        $writer->keepDraft($page, $locale);
+        $writer->keepDraft((int) $page->getId(), $locale);
 
-        return (int) $writer->previousDrafts($page, $locale)[0]['id'];
+        return (int) $writer->previousDrafts((int) $page->getId(), $locale)[0]['id'];
     }
 
     private function keepItemDraft(Content $content, string $html, ?string $locale = null): int

@@ -1,0 +1,49 @@
+<title>New component - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-site-component-new" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#components" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        New component    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to components
+            </a>
+            </div>
+</div>
+
+    <p class="text-muted">
+        Describe a section pages are missing. The generator writes the component; you see it in the theme before keeping it, and ask for changes until it is right. Once kept, pages may use it and the generator of pages is offered it.
+    </p>
+
+    <div class="card">
+        <div class="card-body">
+                            <form method="post" action="/admin/cms/components/site/generate" data-testid="cms-site-component-request"
+      data-cms-component-generate="{&quot;network&quot;:&quot;The connection to the server was lost. The call may still be running: look at the history in a moment.&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;}"
+      onsubmit="this.querySelector('[data-busy]').hidden = false; this.querySelector('button[type=submit]').disabled = true;">
+    <input type="hidden" name="_token" value="TOKEN">
+        <div class="mb-3">
+        <label class="form-label" for="cms-site-component-request-request">What the component is for</label>
+        <textarea class="form-control" id="cms-site-component-request-request" name="request" rows="5" required
+                  placeholder="A table of two to four plans side by side, each with its name, its price per month, what it includes, and one plan put forward."></textarea>
+        <div class="form-text">What it shows, what an editor fills in, how it looks. Its texts are written by pages, in every language of the site.</div>
+    </div>
+    <button class="btn btn-primary" type="submit">
+        <i class="bi bi-stars me-1" aria-hidden="true"></i>Make the component
+    </button>
+    <span class="ms-2 text-muted small" data-busy hidden role="status">
+        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>The generator is writing the component; it takes up to a minute.
+    </span>
+    <ol class="small text-muted mt-3 mb-0" data-cms-component-steps hidden role="status" aria-live="polite"></ol>
+</form>
+
+                    </div>
+    </div>
+                        
+                    </main>

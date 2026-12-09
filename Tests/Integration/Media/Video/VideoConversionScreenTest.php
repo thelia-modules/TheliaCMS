@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Video\VideoConversionStatus;
-use TheliaCMS\Media\Video\VideoFailure;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -33,8 +33,8 @@ final class VideoConversionScreenTest extends AdminScreenTestCase
         $library = $this->getService(CmsMediaLibrary::class);
         $processing = $this->video(VideoConversionStatus::Processing);
         $failed = $this->video(VideoConversionStatus::Failed, VideoFailure::ConversionFailed);
-        $ready = Mp4Videos::row($library, $this->locale(), 'Converted');
-        $unconverted = Mp4Videos::row($library, $this->locale(), 'Old');
+        $ready = Mp4VideoRows::row($library, $this->locale(), 'Converted');
+        $unconverted = Mp4VideoRows::row($library, $this->locale(), 'Old');
 
         $list = $this->screen('/admin/cms/media');
         $state = static fn (int $id): ?string => ($badge = $list->filter(\sprintf('[data-testid="cms-media-card-%d"] [data-testid="cms-media-video-state"]', $id)))->count() > 0 ? $badge->attr('data-state') : null;
@@ -58,7 +58,7 @@ final class VideoConversionScreenTest extends AdminScreenTestCase
     public function testThePickerOffersReadyVideosOnly(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $ready = Mp4Videos::row($library, $this->locale(), 'Ready');
+        $ready = Mp4VideoRows::row($library, $this->locale(), 'Ready');
         $this->video(VideoConversionStatus::Processing);
         $this->video(VideoConversionStatus::Failed, VideoFailure::ConversionFailed);
 
@@ -71,7 +71,7 @@ final class VideoConversionScreenTest extends AdminScreenTestCase
 
     private function video(VideoConversionStatus $status, ?VideoFailure $failure = null): LibraryImage
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale(), $status->value);
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale(), $status->value);
         (new CmsVideoConversion())
             ->setLibraryImageId($video->getId())
             ->setStatus($status->value)

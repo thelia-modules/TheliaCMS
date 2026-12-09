@@ -14,7 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -22,11 +25,6 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\DraftRendering;
 
 /**
  * Renders drafts again from their documents, without publishing them.
@@ -49,6 +47,8 @@ final class RenderPagesCommand extends Command
     public function __construct(
         private readonly CmsPageWriter $writer,
         private readonly ConsoleRequest $request,
+        private readonly PageContentRows $contents,
+        private readonly PageRows $rows,
     ) {
         parent::__construct();
     }
@@ -91,16 +91,16 @@ final class RenderPagesCommand extends Command
         $kept = [];
         $failed = [];
 
-        foreach ($pages as $page) {
-            foreach ($this->localesOf($page, $locales) as $locale) {
+        foreach ($pages as $pageId) {
+            foreach ($this->localesOf($pageId, $locales) as $locale) {
                 try {
-                    match ($this->request->around(fn (): DraftRendering => $this->writer->renderDraftAgain($page, $locale), \is_string($url) ? $url : null)) {
+                    match ($this->request->around(fn (): DraftRendering => $this->writer->renderDraftAgain($pageId, $locale), \is_string($url) ? $url : null)) {
                         DraftRendering::Rendered => ++$rendered,
                         DraftRendering::Unchanged, DraftRendering::NoDraft, DraftRendering::ChangedMeanwhile => ++$unchanged,
-                        DraftRendering::KeptForCustomCode => $kept[] = \sprintf('#%d %s: its custom code would be taken out; save it from the back office with the right to custom code', $page->getId(), $locale),
+                        DraftRendering::KeptForCustomCode => $kept[] = \sprintf('#%d %s: its custom code would be taken out; save it from the back office with the right to custom code', $pageId, $locale),
                     };
                 } catch (\Throwable $throwable) {
-                    $failed[] = \sprintf('#%d %s: %s', $page->getId(), $locale, $throwable->getMessage());
+                    $failed[] = \sprintf('#%d %s: %s', $pageId, $locale, $throwable->getMessage());
                 }
             }
         }
@@ -125,17 +125,11 @@ final class RenderPagesCommand extends Command
     /**
      * @param list<string> $pageIds
      *
-     * @return list<CmsPage>
+     * @return list<int>
      */
     private function pages(array $pageIds): array
     {
-        $query = CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->orderById();
-
-        if ([] !== $pageIds) {
-            $query->filterById(array_map('intval', $pageIds), Criteria::IN);
-        }
-
-        return array_values(iterator_to_array($query->find(), false));
+        return $this->rows->idsOutOfTheBin(array_map('intval', $pageIds));
     }
 
     /**
@@ -143,16 +137,8 @@ final class RenderPagesCommand extends Command
      *
      * @return list<string>
      */
-    private function localesOf(CmsPage $page, array $wanted): array
+    private function localesOf(int $pageId, array $wanted): array
     {
-        $query = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByDraftDocument(null, Criteria::ISNOTNULL);
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
-        return array_values(array_map('strval', $query->select(['Locale'])->find()->toArray()));
+        return $this->contents->localesWithDraft($pageId, $wanted);
     }
 }

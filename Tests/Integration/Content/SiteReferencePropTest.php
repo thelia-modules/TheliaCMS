@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A `reference` prop of a component of the site in the back office: the
@@ -57,7 +57,7 @@ final class SiteReferencePropTest extends AdminScreenTestCase
         $page = $this->createPage('Shelf page', published: false);
         // A screen rendered before the sections are, as the screens of the module expect.
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('shelf', 'Site:ReferenceShelf', ['title' => 'Picked for you', 'category' => $category->getId(), 'products' => [['id' => $product->getId()]]]),
         ]));
 
@@ -97,7 +97,7 @@ final class SiteReferencePropTest extends AdminScreenTestCase
 
         $page = $this->createPage('Bare shelf page', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('bare', 'Site:BareShelf', ['products' => [['id' => $product->getId()]]]),
         ]));
 
@@ -105,7 +105,7 @@ final class SiteReferencePropTest extends AdminScreenTestCase
         $field = $form->filter('input[name="cms_section_bare[products][0][id]"]');
         $label = $form->filter(\sprintf('label[for="%s"]', $field->attr('id')));
 
-        self::assertSame($this->getService(TranslatorInterface::class)->trans('Product', [], TheliaCMS::DOMAIN_NAME), rtrim(trim($label->text()), ' *'), 'The `id` of a row reads as the kind of record, in the language of the editor.');
+        self::assertSame($this->getService(TranslatorInterface::class)->trans('Product', [], TranslationDomain::NAME), rtrim(trim($label->text()), ' *'), 'The `id` of a row reads as the kind of record, in the language of the editor.');
         self::assertSame($field->attr('id').'_picker', $form->filter('[data-cms-item-title]')->attr('data-cms-item-source'), 'The row is titled by the record its picker shows.');
         self::assertSame($this->locale(), $this->screen($this->url($page))->filter('[data-cms-content]')->attr('data-cms-picker-locale'), 'The picker names the records in the language edited.');
     }

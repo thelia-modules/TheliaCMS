@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings\Admin;
 
+use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Ai\AiUnavailability;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\Text\TextGenerator;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 
 /**
  * The sentences of the line the settings screen shows an administrator when

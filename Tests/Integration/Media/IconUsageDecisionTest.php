@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconUsageDecision;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconUsageDecision;
-use TheliaCMS\Media\Svg\Color\SvgColoring;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -38,7 +38,7 @@ final class IconUsageDecisionTest extends CmsIntegrationTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -116,7 +116,7 @@ final class IconUsageDecisionTest extends CmsIntegrationTestCase
     {
         $icon = $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::DARK, 'usage-replaced.svg', $this->locale(), 'usage-replaced');
 
-        $variables = $this->decision()->variables('new.svg', (int) $icon->getId(), false, self::DARK, false, null, null);
+        $variables = $this->decision()->variables('new.svg', (int) $icon->id, false, self::DARK, false, null, null);
         $plain = $this->decision()->variables('new.svg', 999_999_999, false, self::DARK, false, null, 'why');
 
         self::assertFalse($variables['icon_offered']);
@@ -133,6 +133,6 @@ final class IconUsageDecisionTest extends CmsIntegrationTestCase
 
     private function said(string $english, mixed ...$values): string
     {
-        return vsprintf($this->getService(TranslatorInterface::class)->trans($english, [], TheliaCMS::DOMAIN_NAME, $this->locale()), $values);
+        return vsprintf($this->getService(TranslatorInterface::class)->trans($english, [], TranslationDomain::NAME, $this->locale()), $values);
     }
 }

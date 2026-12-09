@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Http\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -32,9 +36,8 @@ use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Security\User\UserInterface;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Security\CmsResources;
-use TheliaCMS\TheliaCMS;
+use Thelia\Tools\TokenProvider;
+use TheliaCMS\Security\TheliaAdministratorAccess;
 
 final class AdminControllerSupportTest extends TestCase
 {
@@ -43,7 +46,7 @@ final class AdminControllerSupportTest extends TestCase
     public function testTranslatesInTheModuleDomain(): void
     {
         self::assertSame(
-            TheliaCMS::DOMAIN_NAME.': Page 12 saved.',
+            TranslationDomain::NAME.': Page 12 saved.',
             $this->support()->translate('Page %id% saved.', ['%id%' => 12]),
         );
     }
@@ -86,21 +89,21 @@ final class AdminControllerSupportTest extends TestCase
 
         $this->support()->flashFormErrors($request, $form);
 
-        self::assertSame(['danger' => [TheliaCMS::DOMAIN_NAME.': Nothing was sent.']], $this->flashes($request));
+        self::assertSame(['danger' => [TranslationDomain::NAME.': Nothing was sent.']], $this->flashes($request));
     }
 
     public function testGrantsTheAccessTheAdministratorHoldsOnTheResource(): void
     {
         $support = $this->support($this->administrator([CmsResources::PAGE => new AccessManager(self::VIEW_ONLY)]));
 
-        self::assertTrue($support->isGranted(CmsResources::PAGE, AccessManager::VIEW));
-        self::assertFalse($support->isGranted(CmsResources::PAGE, AccessManager::UPDATE));
-        self::assertFalse($support->isGranted(CmsResources::MENU, AccessManager::VIEW));
+        self::assertTrue($support->isGranted(CmsResources::PAGE, AccessLevel::View));
+        self::assertFalse($support->isGranted(CmsResources::PAGE, AccessLevel::Update));
+        self::assertFalse($support->isGranted(CmsResources::MENU, AccessLevel::View));
     }
 
     public function testGrantsNothingWithoutAnAdministrator(): void
     {
-        self::assertFalse($this->support()->isGranted(CmsResources::PAGE, AccessManager::VIEW));
+        self::assertFalse($this->support()->isGranted(CmsResources::PAGE, AccessLevel::View));
     }
 
     public function testRefusesWithTheTranslatedReason(): void
@@ -108,16 +111,16 @@ final class AdminControllerSupportTest extends TestCase
         $support = $this->support($this->administrator([CmsResources::PAGE => new AccessManager(self::VIEW_ONLY)]));
 
         $this->expectException(AccessDeniedHttpException::class);
-        $this->expectExceptionMessage(TheliaCMS::DOMAIN_NAME.': You are not allowed to change CMS pages.');
+        $this->expectExceptionMessage(TranslationDomain::NAME.': You are not allowed to change CMS pages.');
 
-        $support->denyUnless(CmsResources::PAGE, AccessManager::UPDATE, 'You are not allowed to change CMS pages.');
+        $support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
     }
 
     public function testLetsAGrantedAccessThrough(): void
     {
         $support = $this->support($this->administrator([CmsResources::PAGE => new AccessManager(self::VIEW_ONLY)]));
 
-        $support->denyUnless(CmsResources::PAGE, AccessManager::VIEW, 'You are not allowed to change CMS pages.');
+        $support->denyUnless(CmsResources::PAGE, AccessLevel::View, 'You are not allowed to change CMS pages.');
 
         $this->addToAssertionCount(1);
     }
@@ -138,8 +141,8 @@ final class AdminControllerSupportTest extends TestCase
     public function testRedirectsInTheLanguageTheEditorWorksIn(): void
     {
         self::assertSame(
-            '/admin/cms/pages/7?q=news&edit_language_id=3#tab-documents',
-            $this->support()->redirectInLanguage('admin.cms.pages.edit', 3, ['id' => 7, 'q' => 'news', 'edit_language_id' => 1], 'tab-documents')->getTargetUrl(),
+            '/admin/cms/pages/7?q=news&edit_locale=en_US#tab-documents',
+            $this->support()->redirectInLanguage('admin.cms.pages.edit', 'en_US', ['id' => 7, 'q' => 'news', 'edit_locale' => 'fr_FR'], 'tab-documents')->getTargetUrl(),
         );
     }
 
@@ -157,6 +160,7 @@ final class AdminControllerSupportTest extends TestCase
         $routes = new RouteCollection();
         $routes->add('admin.cms.tags.list', new Route('/admin/cms/tags'));
         $routes->add('admin.cms.pages.edit', new Route('/admin/cms/pages/{id}'));
+        $urls = new UrlGenerator($routes, new RequestContext());
 
         return new AdminControllerSupport(
             new class implements TranslatorInterface {
@@ -173,8 +177,12 @@ final class AdminControllerSupportTest extends TestCase
                     return 'en_US';
                 }
             },
-            new SecurityContext($requests),
-            new UrlGenerator($routes, new RequestContext()),
+            new TheliaAdministratorAccess(
+                new SecurityContext($requests),
+                (new \ReflectionClass(TokenProvider::class))->newInstanceWithoutConstructor(),
+                $urls,
+            ),
+            $urls,
         );
     }
 

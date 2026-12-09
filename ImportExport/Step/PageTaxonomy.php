@@ -14,15 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Page\PageTagName;
-use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PageTypeCode;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\PageTypeWriter;
 
 /**
  * The type, the model status and the tag of an imported page.
@@ -43,15 +42,15 @@ final readonly class PageTaxonomy
      *
      * @param array<string, mixed> $page
      */
-    public function isModel(array $page, ?CmsPage $existing, ImportReport $report, ConnectionInterface $connection): bool
+    public function isModel(array $page, ?int $existingId, ImportReport $report, ConnectionInterface $connection): bool
     {
         if (true !== ($page['model'] ?? false)) {
             return false;
         }
 
-        $model = $this->pageTypes->modelOf(PageTypeCode::orDefault(\is_string($page['page_type'] ?? null) ? $page['page_type'] : null), $connection);
+        $model = $this->pageTypes->modelOf(PageTypeCode::orDefault(\is_string($page['page_type'] ?? null) ? $page['page_type'] : null));
 
-        if (null === $model || (null !== $existing && (int) $model->getId() === (int) $existing->getId())) {
+        if (null === $model || (null !== $existingId && $model->id === $existingId)) {
             return true;
         }
 
@@ -85,11 +84,11 @@ final readonly class PageTaxonomy
         }
 
         if (null === $knownTypes) {
-            return $this->pageTypes->exists($code, $connection) ? $code : PageTypeCode::DEFAULT;
+            return $this->pageTypes->exists($code) ? $code : PageTypeCode::DEFAULT;
         }
 
         if (!\in_array($code, $knownTypes, true)) {
-            $this->pageTypeWriter->add($code, $connection);
+            $this->pageTypeWriter->add($code);
             $knownTypes[] = $code;
             $report->warn(\sprintf('Page type "%s" did not exist on this site: it was created.', $code));
         }
@@ -123,7 +122,7 @@ final readonly class PageTaxonomy
             return null;
         }
 
-        return (int) $this->tagWriter->add($name, $this->tagColorOf($page, $name, $report), $connection)->getId();
+        return $this->tagWriter->add($name, $this->tagColorOf($page, $name, $report))->id;
     }
 
     /**

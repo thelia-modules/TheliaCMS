@@ -14,6 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
+use OpenStudio\CmsBundle\Partial\PartialCache;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Thelia\Core\Template\TemplateDefinition;
@@ -22,17 +31,10 @@ use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\ImportExport\ExportFormat;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\PageInvalidator;
-use TheliaCMS\Partial\PartialCache;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * Shared ground for the integration tests of the module: a booted shop, a
@@ -46,6 +48,8 @@ use TheliaCMS\Partial\PartialCache;
 abstract class CmsIntegrationTestCase extends IntegrationTestCase
 {
     use BuildsItemTargets;
+
+    use ReadsTheHeaderZone;
 
     /** Checked once per run: the answer cannot change between two test cases. */
     private static ?string $checkedDatabase = null;
@@ -180,7 +184,7 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
 
         return [
             ...ExportFormat::header('test', $locales, new \DateTimeImmutable()),
-            'pages' => [$this->getService(SiteExporter::class)->pageDocument($page, $locales)],
+            'pages' => [$this->getService(SiteExporter::class)->pageDocument($this->getService(PropelPageRows::class)->find((int) $page->getId()) ?? throw new \LogicException('The page is not stored.'), $locales)],
         ];
     }
 
@@ -241,7 +245,7 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
             return true;
         }
 
-        if (isset($seen[$type]) || !str_starts_with($type, 'TheliaCMS\\') || !class_exists($type) || !method_exists($type, '__construct')) {
+        if (isset($seen[$type]) || !(str_starts_with($type, 'TheliaCMS\\') || str_starts_with($type, 'OpenStudio\\CmsBundle\\')) || !class_exists($type) || !method_exists($type, '__construct')) {
             return false;
         }
 
@@ -287,11 +291,11 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
             ->setPageType('default');
 
         $writer = $this->writer();
-        $writer->saveDraft($page, $locale, new PageDraft(title: $title));
-        $writer->saveContent($page, $locale, Document::richText($html ?? \sprintf('<h2>%s</h2>', htmlspecialchars($title))));
+        SavedDraft::of($writer, $page, $locale, new PageDraft(title: $title));
+        $writer->saveContent((int) $page->getId(), $locale, Document::richText($html ?? \sprintf('<h2>%s</h2>', htmlspecialchars($title))));
 
         if ($published) {
-            $writer->publish($page, $locale);
+            $writer->publish((int) $page->getId(), $locale);
         }
 
         $this->createdPages[] = (int) $page->getId();

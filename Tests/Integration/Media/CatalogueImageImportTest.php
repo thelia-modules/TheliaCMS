@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\BrandImage;
 use Thelia\Model\CategoryImage;
@@ -21,10 +23,8 @@ use Thelia\Model\ContentImage;
 use Thelia\Model\FolderImage;
 use Thelia\Model\ProductImage;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\ImportCatalogueImagesCommand;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -39,7 +39,7 @@ final class CatalogueImageImportTest extends CmsIntegrationTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->files[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->files as $file) {
@@ -60,12 +60,11 @@ final class CatalogueImageImportTest extends CmsIntegrationTestCase
         self::assertStringContainsString('1 image(s) copied, 0 already in the library.', $output);
 
         $copied = $this->onlyImage();
-        $copied->setLocale($this->locale());
-        self::assertSame('Fauteuil Horatio, vue de face', $copied->getTitle());
-        self::assertSame('Un fauteuil en velours vert', $copied->getAlt());
-        self::assertSame(3, $copied->getWidth(), 'The library measured the copy.');
+        self::assertSame('Fauteuil Horatio, vue de face', $copied->textsIn($this->locale())->title);
+        self::assertSame('Un fauteuil en velours vert', $copied->textsIn($this->locale())->alt);
+        self::assertSame(3, $copied->width, 'The library measured the copy.');
         self::assertFileExists($image->getUploadDir().\DIRECTORY_SEPARATOR.$image->getFile(), 'The catalogue still shows its own file.');
-        self::assertSame([$copied->getId()], array_map(static fn (LibraryImage $found): int => (int) $found->getId(), $this->getService(CmsMediaLibrary::class)->images('Horatio')), 'The CMS offers it.');
+        self::assertSame([$copied->id], array_map(static fn (MediaRecord $found): int => $found->id, $this->getService(CmsMediaLibrary::class)->images('Horatio')), 'The CMS offers it.');
     }
 
     public function testAnImageWithoutATitleIsNamedAfterItsProductAndTaggedWithItsKind(): void
@@ -75,10 +74,9 @@ final class CatalogueImageImportTest extends CmsIntegrationTestCase
         $this->import(['--type' => ['product']]);
 
         $copied = $this->onlyImage();
-        $copied->setLocale($this->locale());
-        self::assertSame('Tabouret Plink', $copied->getTitle());
-        self::assertSame(1, (int) $copied->getDecorative(), 'Decorative in the catalogue, decorative in the library.');
-        self::assertNotSame([], $this->getService(CmsMediaLibrary::class)->tagsOf($copied), 'It says where it comes from.');
+        self::assertSame('Tabouret Plink', $copied->textsIn($this->locale())->title);
+        self::assertTrue($copied->decorative, 'Decorative in the catalogue, decorative in the library.');
+        self::assertNotSame([], $this->getService(CmsMediaLibrary::class)->tagsOf($copied->id), 'It says where it comes from.');
     }
 
     public function testRunAgainItCopiesNothingTwiceAndADryRunCopiesNothing(): void
@@ -131,7 +129,7 @@ final class CatalogueImageImportTest extends CmsIntegrationTestCase
 
         self::assertStringContainsString('4 image(s) copied', $this->import([]));
 
-        $titles = array_map(fn (LibraryImage $image): string => (string) $image->setLocale($this->locale())->getTitle(), $this->getService(CmsMediaLibrary::class)->images());
+        $titles = array_map(fn (MediaRecord $image): string => (string) $image->textsIn($this->locale())->title, $this->getService(CmsMediaLibrary::class)->images());
         sort($titles);
         self::assertSame(['Élément brand', 'Élément category', 'Élément content', 'Élément folder'], $titles);
     }
@@ -171,7 +169,7 @@ final class CatalogueImageImportTest extends CmsIntegrationTestCase
         $this->files[] = $path;
     }
 
-    private function onlyImage(): LibraryImage
+    private function onlyImage(): MediaRecord
     {
         $images = $this->getService(CmsMediaLibrary::class)->images();
         self::assertCount(1, $images, 'One image in the library.');

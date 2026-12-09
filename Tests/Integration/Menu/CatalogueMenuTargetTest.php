@@ -14,6 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuItemType;
+use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
+use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Thelia\Core\Event\Category\CategoryToggleVisibilityEvent;
@@ -23,16 +31,10 @@ use Thelia\Model\Product;
 use Thelia\Model\RewritingUrl;
 use Thelia\Model\RewritingUrlQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
-use TheliaCMS\Menu\Admin\CmsMenuItemType;
-use TheliaCMS\Menu\CmsMenuProvider;
-use TheliaCMS\Menu\MenuCache;
-use TheliaCMS\Menu\MenuTargetIssue;
-use TheliaCMS\Menu\MenuTargetResolver;
 use TheliaCMS\Menu\NativeContentMenuCacheListener;
+use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;
@@ -70,8 +72,8 @@ final class CatalogueMenuTargetTest extends CmsIntegrationTestCase
         $entry = $this->entry('category', (int) $category->getId());
         $resolver = $this->getService(MenuTargetResolver::class);
 
-        $french = $resolver->resolve($entry, 'fr_FR');
-        $english = $resolver->resolve($entry, 'en_US');
+        $french = $resolver->resolve($this->stored($entry), 'fr_FR');
+        $english = $resolver->resolve($this->stored($entry), 'en_US');
 
         self::assertNull($french->issue);
         self::assertSame('Résines de sol', $french->label);
@@ -88,8 +90,8 @@ final class CatalogueMenuTargetTest extends CmsIntegrationTestCase
         $entry = $this->entry('product', (int) $product->getId(), ['fr_FR' => 'Notre primaire']);
         $resolver = $this->getService(MenuTargetResolver::class);
 
-        $french = $resolver->resolve($entry, 'fr_FR');
-        $english = $resolver->resolve($entry, 'en_US');
+        $french = $resolver->resolve($this->stored($entry), 'fr_FR');
+        $english = $resolver->resolve($this->stored($entry), 'en_US');
 
         self::assertSame('Notre primaire', $french->label);
         self::assertStringEndsWith('/primaire-epoxy', (string) $french->url);
@@ -103,9 +105,9 @@ final class CatalogueMenuTargetTest extends CmsIntegrationTestCase
         $product = $this->product(['fr_FR' => 'Produit masqué'], visible: 0);
         $resolver = $this->getService(MenuTargetResolver::class);
 
-        $hiddenCategory = $resolver->resolve($this->entry('category', (int) $category->getId()), 'fr_FR');
-        $hiddenProduct = $resolver->resolve($this->entry('product', (int) $product->getId()), 'fr_FR');
-        $deleted = $resolver->resolve($this->entry('category', 999999999), 'fr_FR');
+        $hiddenCategory = $resolver->resolve($this->stored($this->entry('category', (int) $category->getId())), 'fr_FR');
+        $hiddenProduct = $resolver->resolve($this->stored($this->entry('product', (int) $product->getId())), 'fr_FR');
+        $deleted = $resolver->resolve($this->stored($this->entry('category', 999999999)), 'fr_FR');
 
         self::assertSame(MenuTargetIssue::TargetOffline, $hiddenCategory->issue);
         self::assertSame('Catégorie masquée', $hiddenCategory->label, 'The screen names what is offline.');
@@ -118,7 +120,7 @@ final class CatalogueMenuTargetTest extends CmsIntegrationTestCase
         $category = $this->category(['en_US' => 'Only in English']);
         $this->address('category', (int) $category->getId(), ['fr_FR' => 'sans-titre']);
 
-        $resolved = $this->getService(MenuTargetResolver::class)->resolve($this->entry('category', (int) $category->getId()), 'fr_FR');
+        $resolved = $this->getService(MenuTargetResolver::class)->resolve($this->stored($this->entry('category', (int) $category->getId())), 'fr_FR');
 
         self::assertSame(MenuTargetIssue::LabelMissing, $resolved->issue);
         self::assertStringEndsWith('/sans-titre', (string) $resolved->url, 'The address is found; the title is what is missing.');
@@ -325,6 +327,14 @@ final class CatalogueMenuTargetTest extends CmsIntegrationTestCase
         $entry->save();
 
         return $entry;
+    }
+
+    private function stored(CmsMenuItem $entry): StoredMenuEntry
+    {
+        $stored = (new PropelMenuRows())->entry((int) $entry->getMenuId(), (int) $entry->getId());
+        self::assertNotNull($stored);
+
+        return $stored;
     }
 
     private function onlyEntryOfMain(CmsMenuItem $entry): void

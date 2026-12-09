@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Webhook;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use Propel\Runtime\Propel;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Thelia\Domain\Webhook\WebhookStatus;
@@ -21,10 +26,7 @@ use Thelia\Model\WebhookDeliveryQuery;
 use Thelia\Model\WebhookSubscription;
 use Thelia\Model\WebhookSubscriptionQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\StaleDraftException;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Kind\DeclaresTestKinds;
 use TheliaCMS\Webhook\PageWebhooks;
@@ -74,7 +76,7 @@ final class PageWebhooksTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos engagements');
         $this->subscribe(['cms_page.published']);
 
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertCount(1, $this->received);
     }
@@ -93,7 +95,7 @@ final class PageWebhooksTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos engagements');
         $this->subscribe(['cms_page.unpublished']);
 
-        $this->writer()->unpublish($page, $this->locale());
+        $this->writer()->unpublish((int) $page->getId(), $this->locale());
 
         self::assertCount(1, $this->received);
         self::assertSame('cms_page.unpublished', $this->received[0]['type']);
@@ -105,7 +107,7 @@ final class PageWebhooksTest extends CmsIntegrationTestCase
         $page = $this->createPage('Brouillon', published: false);
         $this->subscribe(['cms_page.unpublished']);
 
-        $this->writer()->unpublish($page, $this->locale());
+        $this->writer()->unpublish((int) $page->getId(), $this->locale());
 
         self::assertSame([], $this->received);
     }
@@ -116,7 +118,7 @@ final class PageWebhooksTest extends CmsIntegrationTestCase
         $this->subscribe(['cms_page.published']);
 
         try {
-            $this->writer()->publish($page, $this->locale(), readVersion: 999);
+            $this->writer()->publish((int) $page->getId(), $this->locale(), readVersion: 999);
             self::fail('A draft read at another version must not go online.');
         } catch (StaleDraftException) {
         }
@@ -139,7 +141,7 @@ final class PageWebhooksTest extends CmsIntegrationTestCase
         $this->subscribe(['cms_page.published', 'cms_page.unpublished']);
 
         $content = $this->kindContent('test_guide', 'Guide des tailles');
-        $this->writer()->unpublish($content, $this->locale());
+        $this->writer()->unpublish((int) $content->getId(), $this->locale());
 
         self::assertSame([], $this->received);
     }
@@ -162,13 +164,25 @@ final class PageWebhooksTest extends CmsIntegrationTestCase
     public function testTheCallerGetsItsPageBackAtTheLocaleItHad(): void
     {
         $this->subscribe(['cms_page.published']);
-        $page = $this->createPage('Nos engagements', published: false);
-        $page->setLocale('xx_XX');
+        $created = $this->createPage('Nos engagements', published: false);
 
-        $this->getService(PageWebhooks::class)->published($page, $this->locale());
+        // The suite runs without the instance pool, a site runs with it: the model the webhook reads is then the one a caller holds.
+        $pooling = Propel::isInstancePoolingEnabled();
+        Propel::enableInstancePooling();
 
-        self::assertSame('Nos engagements', $this->received[0]['data']['title']);
-        self::assertSame('xx_XX', $page->getLocale());
+        try {
+            $page = CmsPageQuery::create()->findPk($created->getId()) ?? throw new \LogicException('The page exists.');
+            $page->setLocale('xx_XX');
+
+            $this->getService(PageWebhooks::class)->published((int) $created->getId(), $this->locale());
+
+            self::assertSame('Nos engagements', $this->received[0]['data']['title'], 'The payload reads the language published, not the one the page was left in.');
+            self::assertSame('xx_XX', $page->getLocale(), 'And the page goes back to the language it had.');
+        } finally {
+            if (!$pooling) {
+                Propel::disableInstancePooling();
+            }
+        }
     }
 
     /**

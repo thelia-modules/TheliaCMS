@@ -14,11 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\Tool\GeneratorTools;
-use TheliaCMS\Generation\Tool\SearchFormsTool;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\SearchFormsTool;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -55,6 +54,6 @@ final class SearchFormsToolTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Forms tool', published: false);
 
-        return GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('A contact page.'));
+        return GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('A contact page.'));
     }
 }

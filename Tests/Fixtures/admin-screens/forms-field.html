@@ -1,0 +1,270 @@
+<title>Edit form - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-form-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#forms" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Contact us
+            <code class="ms-2 fs-6">bytes-contact</code>            </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms/FORM/submissions?edit_language_id=2">
+                    <i class="bi bi-inbox me-1" aria-hidden="true"></i>
+                    Answers
+                    <span class="badge text-bg-secondary ms-1">2</span>                </a>
+                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to forms
+            </a>
+            </div>
+</div>
+
+    
+        
+    <div class="row g-3">
+        <div class="col-lg-7">
+                            <div class="card mb-3">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span>Fields</span>
+                                <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/forms/FORM/fields/FIELD1?edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/forms/FORM/fields/FIELD1?edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/forms/FORM/fields/FIELD1?edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/forms/FORM/fields/FIELD1?edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+                    </div>
+
+                                            <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <tbody>
+                                                                            <tr class="table-active"
+                                            data-testid="cms-form-field-FIELD1">
+                                            <td class="text-wrap" style="min-width: 14rem">
+                                                <span class="fw-medium">Your name</span>
+                                                                                                    <span class="text-danger ms-1" aria-label="Required">*</span>
+                                                                                                <span class="badge bg-light text-dark border ms-2">Single line of text</span>
+                                                <div class="small text-muted"><code>name</code></div>
+                                                                                            </td>
+                                            <td class="text-end datatable-sticky-actions" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/forms/FORM/fields/FIELD1/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" disabled>
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/forms/FORM/fields/FIELD1/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" >
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/forms/FORM/fields/FIELD1?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/forms/FORM/fields/FIELD1/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020field\u003F\u0020The\u0020answers\u0020already\u0020received\u0020keep\u0020it.')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                            <tr class=""
+                                            data-testid="cms-form-field-FIELD2">
+                                            <td class="text-wrap" style="min-width: 14rem">
+                                                <span class="fw-medium">Your email</span>
+                                                                                                <span class="badge bg-light text-dark border ms-2">Email address</span>
+                                                <div class="small text-muted"><code>email</code></div>
+                                                                                            </td>
+                                            <td class="text-end datatable-sticky-actions" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/forms/FORM/fields/FIELD2/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" >
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/forms/FORM/fields/FIELD2/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" disabled>
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/forms/FORM/fields/FIELD2?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/forms/FORM/fields/FIELD2/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020field\u003F\u0020The\u0020answers\u0020already\u0020received\u0020keep\u0020it.')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                    </tbody>
+                            </table>
+                        </div>
+                                    </div>
+            
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <span>Form settings</span>
+                                    </div>
+                <div class="card-body">
+                    <form name="cms_form" method="post" action="/admin/cms/forms/FORM?edit_language_id=2">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        
+
+                        <div class="mb-3"><label for="cms_form_title" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Shown above the form on the site.</small></label><input type="text" id="cms_form_title" name="cms_form[title]" required="required" class="form-control" value="Contact us" /></div>
+                        <div class="mb-3"><label for="cms_form_code" class="form-label required">
+            <span class="bo-form-label__text">Code</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">How a page refers to this form, for example contact. Letters, digits, dashes.</small></label><input type="text" id="cms_form_code" name="cms_form[code]" required="required" class="form-control" value="bytes-contact" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_active" name="cms_form[active]" class="form-check-input" value="1" checked="checked"><label for="cms_form_active" class="form-check-label">This form accepts answers</label></div>
+                        <div class="mb-3"><label for="cms_form_description" class="form-label">
+            <span class="bo-form-label__text">Introduction</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">A sentence or two shown before the first field.</small></label><textarea id="cms_form_description" name="cms_form[description]" rows="3" class="form-control">Write to us.</textarea></div>
+                        <div class="mb-3"><label for="cms_form_submitLabel" class="form-label">
+            <span class="bo-form-label__text">Button label</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Leave empty for Send.</small></label><input type="text" id="cms_form_submitLabel" name="cms_form[submitLabel]" class="form-control" value="Send" /></div>
+                        <div class="mb-3"><label for="cms_form_successMessage" class="form-label">
+            <span class="bo-form-label__text">Message after sending</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Shown in place of the form once it has been sent.</small></label><textarea id="cms_form_successMessage" name="cms_form[successMessage]" rows="2" class="form-control">Thank you.</textarea></div>
+
+                        <hr>
+                        <h3 class="h6 text-uppercase text-muted">What visitors are told</h3>
+                        <div class="mb-3"><label for="cms_form_legalNotice" class="form-label">
+            <span class="bo-form-label__text">Legal notice</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Says what the answers are used for, how long they are kept and who to ask to see or delete them. Shown just above the button.</small></label><textarea id="cms_form_legalNotice" name="cms_form[legalNotice]" rows="4" class="form-control"></textarea></div>
+                        <div class="mb-3"><label for="cms_form_privacyPolicyPageId" class="form-label">
+            <span class="bo-form-label__text">Privacy policy page</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Linked from the legal notice. Leave empty for no link.</small></label><input type="number" id="cms_form_privacyPolicyPageId" name="cms_form[privacyPolicyPageId]" min="1" data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+
+                        <hr>
+                        <h3 class="h6 text-uppercase text-muted">Where the answers go</h3>
+                        <div class="mb-3"><label for="cms_form_recipients" class="form-label">
+            <span class="bo-form-label__text">Send answers to</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">One or several email addresses, separated by commas. Leave empty to only store the answers.</small></label><input type="text" id="cms_form_recipients" name="cms_form[recipients]" class="form-control" value="team@example.test" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_sendReceipt" name="cms_form[sendReceipt]" class="form-check-input" value="1"><label for="cms_form_sendReceipt" class="form-check-label">Send a receipt to the person who wrote</label></div>
+                        <div class="mb-3"><label for="cms_form_receiptSubject" class="form-label">
+            <span class="bo-form-label__text">Receipt subject</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="cms_form_receiptSubject" name="cms_form[receiptSubject]" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_form_receiptBody" class="form-label">
+            <span class="bo-form-label__text">Receipt message</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">The whole text of the receipt. It never repeats the answers: its address is typed by whoever sends the form.</small></label><textarea id="cms_form_receiptBody" name="cms_form[receiptBody]" rows="3" class="form-control"></textarea></div>
+
+                        <hr>
+                        <h3 class="h6 text-uppercase text-muted">How long they are kept</h3>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_storeSubmissions" name="cms_form[storeSubmissions]" class="form-check-input" value="1" checked="checked"><label for="cms_form_storeSubmissions" class="form-check-label">Keep the answers in the back office</label></div>
+                        <div class="mb-3"><label for="cms_form_retentionDays" class="form-label required">
+            <span class="bo-form-label__text">Delete answers after</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">In days. 0 keeps them until you delete them, which is rarely what a privacy policy says.</small></label><input type="number" id="cms_form_retentionDays" name="cms_form[retentionDays]" required="required" class="form-control" value="30" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_form_leadEvent" name="cms_form[leadEvent]" class="form-check-input" value="1"><label for="cms_form_leadEvent" class="form-check-label">Report a sent form to the measurement tools</label></div>
+
+                        <button type="submit" class="btn btn-primary" data-testid="cms-form-settings-submit">
+                            Save
+                        </button>
+
+                                                    <button type="submit" class="btn btn-outline-danger float-end"
+                                    formaction="/admin/cms/forms/FORM/delete?edit_language_id=2"
+                                    formnovalidate
+                                    onclick="return confirm('Delete\u0020this\u0020form\u003F\u0020The\u0020pages\u0020showing\u0020it\u0020will\u0020show\u0020nothing,\u0020and\u0020its\u0020answers\u0020stay\u0020until\u0020you\u0020delete\u0020them.')">
+                                Delete this form
+                            </button>
+                                            <input type="hidden" id="cms_form__token" name="cms_form[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                </div>
+            </div>
+        </div>
+
+                    <div class="col-lg-5">
+                <div class="card position-sticky cms-form-side-panel" style="top: 1rem">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span>Edit field</span>
+                                                    <a class="btn btn-sm btn-link p-0" href="/admin/cms/forms/FORM?edit_language_id=2">
+                                Cancel
+                            </a>
+                                            </div>
+                    <div class="card-body">
+                        <form name="cms_form_field" method="post" action="/admin/cms/forms/FORM/fields/FIELD1?edit_language_id=2" novalidate="novalidate">
+                            <input type="hidden" name="_token" value="TOKEN">
+                            
+                            <div class="mb-3"><label class="form-label required" for="cms_form_field_type">
+            <span class="bo-form-label__text">Kind of field</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><select id="cms_form_field_type" name="cms_form_field[type]" data-cms-field-type-select="true" class="form-select"><option value="text" selected="selected">Single line of text</option><option value="email">Email address</option><option value="textarea">Several lines of text</option><option value="select">Drop-down list</option><option value="checkbox">Tick box</option><option value="radio">One choice among several</option><option value="phone">Phone number</option><option value="date">Date</option><option value="consent">Agreement to be contacted</option><option value="country">Country</option></select></div>
+                            <div class="mb-3"><label for="cms_form_field_label" class="form-label required">
+            <span class="bo-form-label__text">Label</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">The question, as the visitor reads it. Translated per language.</small></label><input type="text" id="cms_form_field_label" name="cms_form_field[label]" required="required" class="form-control" value="Your name" /></div>
+                            <div class="mb-3"><label for="cms_form_field_name" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">How this answer is named in the emails and in the export, for example email. Letters, digits, underscores.</small></label><input type="text" id="cms_form_field_name" name="cms_form_field[name]" required="required" class="form-control" value="name" /></div>
+                            <div class="form-check mb-3"><input type="checkbox" id="cms_form_field_required" name="cms_form_field[required]" class="form-check-input" value="1" checked="checked"><label for="cms_form_field_required" class="form-check-label">This field has to be filled in</label></div>
+                            <div data-cms-field-setting="choices" class="mb-3"><label for="cms_form_field_choices" class="form-label">
+            <span class="bo-form-label__text">Answers offered</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">One per line, in the language being edited.</small></label><textarea id="cms_form_field_choices" name="cms_form_field[choices]" rows="5" class="form-control"></textarea></div>
+                            <div data-cms-field-setting="placeholder" class="mb-3"><label for="cms_form_field_placeholder" class="form-label">
+            <span class="bo-form-label__text">Placeholder</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Faint text inside the field. Never use it instead of a label.</small></label><input type="text" id="cms_form_field_placeholder" name="cms_form_field[placeholder]" class="form-control" /></div>
+                            <div data-cms-field-setting="rows" class="mb-3"><label for="cms_form_field_rows" class="form-label required">
+            <span class="bo-form-label__text">Height in lines</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><input type="number" id="cms_form_field_rows" name="cms_form_field[rows]" required="required" class="form-control" value="2" /></div>
+                            <div class="mb-3"><label for="cms_form_field_help" class="form-label">
+            <span class="bo-form-label__text">Help text</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Shown under the field.</small></label><textarea id="cms_form_field_help" name="cms_form_field[help]" rows="2" class="form-control"></textarea></div>
+
+                            <button type="submit" class="btn btn-primary" data-testid="cms-form-field-submit">
+                                Save the field
+                            </button>
+                        <input type="hidden" id="cms_form_field__token" name="cms_form_field[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                    </div>
+                </div>
+            </div>
+            </div>
+                        
+                    </main>

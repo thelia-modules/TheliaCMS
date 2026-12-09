@@ -14,26 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Page\PageCard;
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagExistsException;
+use OpenStudio\CmsBundle\Page\PageTagRepository;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
+use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
-use TheliaCMS\Page\PageCard;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Page\PageTagExistsException;
-use TheliaCMS\Page\PageTagRepository;
-use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Partial\Definition\PageListPartial;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Twig\CmsExtension;
 
 /**
  * The tag of a page: the list the site keeps, the pages a tag gathers on the
@@ -46,8 +46,8 @@ final class PageTagTest extends CmsIntegrationTestCase
     {
         $tag = $this->tagWriter()->add('  Recette   d’été ');
 
-        self::assertSame('Recette d’été', $tag->getName());
-        self::assertSame((int) $tag->getId(), (int) $this->tagWriter()->add('recette d’été')->getId(), 'The column ignores case: one tag.');
+        self::assertSame('Recette d’été', $tag->name);
+        self::assertSame((int) $tag->id, (int) $this->tagWriter()->add('recette d’été')->id, 'The column ignores case: one tag.');
         self::assertSame(1, CmsTagQuery::create()->filterByName('Recette d’été')->count());
     }
 
@@ -84,18 +84,18 @@ final class PageTagTest extends CmsIntegrationTestCase
 
         $this->tagWriter()->rename($recipe, 'Recette');
 
-        self::assertSame('Recette', $this->tags()->find((int) $recipe->getId())?->getName());
+        self::assertSame('Recette', $this->tags()->find((int) $recipe->id)?->name);
     }
 
     public function testATagIsCreatedInItsColorAndOneTheSiteHasKeepsItsOwn(): void
     {
         $tag = $this->tagWriter()->add('Recette', PageTagColor::of('#007040', '#D8E480'));
 
-        self::assertSame('#007040', $tag->getColor());
-        self::assertSame('#d8e480', $tag->getTextColor());
-        self::assertSame('#007040', $this->tagWriter()->add('recette', PageTagColor::of('#d40e21'))->getColor(), 'Adding a name the site has changes nothing.');
-        self::assertNull($this->tagWriter()->add('Actualité')->getColor());
-        self::assertNull($this->tagWriter()->add('Dessert', PageTagColor::of('#f9b000'))->getTextColor(), 'The text is left to the contrast.');
+        self::assertSame('#007040', $tag->color);
+        self::assertSame('#d8e480', $tag->textColor);
+        self::assertSame('#007040', $this->tagWriter()->add('recette', PageTagColor::of('#d40e21'))->color, 'Adding a name the site has changes nothing.');
+        self::assertNull($this->tagWriter()->add('Actualité')->color);
+        self::assertNull($this->tagWriter()->add('Dessert', PageTagColor::of('#f9b000'))->textColor, 'The text is left to the contrast.');
     }
 
     public function testRecoloringATagDropsItsPagesFromTheSharedCacheUnlessTheColorIsTheSame(): void
@@ -117,12 +117,12 @@ final class PageTagTest extends CmsIntegrationTestCase
         self::assertSame([], $purger->purged, 'The same color changes nothing.');
 
         $writer->recolor($tag, PageTagColor::of('#007040', '#d8e480'));
-        self::assertSame('#d8e480', $this->tags()->find((int) $tag->getId())?->getTextColor(), 'A text of its own is a new color.');
+        self::assertSame('#d8e480', $this->tags()->find((int) $tag->id)?->textColor, 'A text of its own is a new color.');
         self::assertSame([CacheTags::partial(PageListPartial::NAME), CacheTags::page((int) $page->getId())], $purger->purged);
 
         $writer->recolor($tag, null);
-        self::assertNull($this->tags()->find((int) $tag->getId())?->getColor());
-        self::assertNull($this->tags()->find((int) $tag->getId())?->getTextColor());
+        self::assertNull($this->tags()->find((int) $tag->id)?->color);
+        self::assertNull($this->tags()->find((int) $tag->id)?->textColor);
     }
 
     public function testDeletingATagDetachesItsPagesTheBinIncluded(): void
@@ -130,7 +130,7 @@ final class PageTagTest extends CmsIntegrationTestCase
         $tag = $this->tagWriter()->add('Recette');
         $live = $this->tagged('Gratin de pâtes', $tag);
         $binned = $this->tagged('Tarte', $tag);
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertSame(2, $this->tags()->countPagesOf($tag), 'The bin counts.');
 
@@ -169,19 +169,19 @@ final class PageTagTest extends CmsIntegrationTestCase
         self::assertNull($this->published($this->createPage('Sans étiquette'))->tagColor);
 
         // The text left to the contrast reaches the theme as the black or white chosen.
-        $this->getPropelConnection()->exec(\sprintf('UPDATE cms_tag SET text_color = NULL WHERE id = %d', $tag->getId()));
+        $this->getPropelConnection()->exec(\sprintf('UPDATE cms_tag SET text_color = NULL WHERE id = %d', $tag->id));
         CmsTagTableMap::clearInstancePool();
         CmsPageTableMap::clearInstancePool();
         self::assertSame('#000000', $this->published($page)->tagTextColor);
 
         // A name of the former palette reads as the badge it gave.
-        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_tag SET color = 'cyan' WHERE id = %d", $tag->getId()));
+        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_tag SET color = 'cyan' WHERE id = %d", $tag->id));
         CmsTagTableMap::clearInstancePool();
         CmsPageTableMap::clearInstancePool();
         self::assertSame('#0dcaf0', $this->published($page)->tagColor);
 
         // Anything else written by hand in the table reads as no color.
-        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_tag SET color = 'pink' WHERE id = %d", $tag->getId()));
+        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_tag SET color = 'pink' WHERE id = %d", $tag->id));
         CmsTagTableMap::clearInstancePool();
         CmsPageTableMap::clearInstancePool();
         self::assertNull($this->published($page)->tagColor);
@@ -196,13 +196,13 @@ final class PageTagTest extends CmsIntegrationTestCase
         $this->tagged('Actualité du jour', $other);
         $hidden = $this->tagged('Page masquée', $tag);
         $hidden->setVisible(0)->save();
-        $this->writer()->moveToTrash($this->tagged('Page en corbeille', $tag));
+        $this->writer()->moveToTrash((int) $this->tagged('Page en corbeille', $tag)->getId());
         $draft = $this->createPage('Brouillon', published: false);
-        $draft->setTagId($tag->getId())->save();
+        $draft->setTagId($tag->id)->save();
         $later = $this->tagged('Page programmée', $tag);
         $later->setPublishAt(new \DateTimeImmutable('+1 day'))->save();
         $unpublished = $this->tagged('Page dépubliée', $tag);
-        $this->writer()->unpublish($unpublished, $this->locale());
+        $this->writer()->unpublish((int) $unpublished->getId(), $this->locale());
 
         $cards = $this->repository()->withTag('recette', $this->locale());
 
@@ -245,9 +245,9 @@ final class PageTagTest extends CmsIntegrationTestCase
         $tag = $this->tagWriter()->add('Recette');
         $page = $this->tagged('Gratin de pâtes', $tag);
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
-        self::assertSame((int) $tag->getId(), (int) $copy->getTagId());
+        self::assertSame((int) $tag->id, (int) $copy->getTagId());
     }
 
     public function testRenamingOrDeletingATagDropsItsPagesFromTheSharedCache(): void
@@ -285,8 +285,8 @@ final class PageTagTest extends CmsIntegrationTestCase
 
         self::assertSame([], $report->warnings());
         $imported = $this->tags()->findByName('Étiquette importée');
-        self::assertInstanceOf(CmsTag::class, $imported);
-        self::assertSame((int) $imported->getId(), $this->tagIdInDatabase($page));
+        self::assertInstanceOf(StoredTag::class, $imported);
+        self::assertSame((int) $imported->id, $this->tagIdInDatabase($page));
     }
 
     public function testTheColorTravelsWithTheExportAndColorsTheTagsTheImportCreates(): void
@@ -301,8 +301,8 @@ final class PageTagTest extends CmsIntegrationTestCase
         $report = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions(replace: true));
 
         self::assertSame([], $report->warnings());
-        self::assertSame('#f9b000', $this->tags()->findByName('Étiquette importée')?->getColor());
-        self::assertSame('#9c0337', $this->tags()->findByName('Étiquette importée')?->getTextColor());
+        self::assertSame('#f9b000', $this->tags()->findByName('Étiquette importée')?->color);
+        self::assertSame('#9c0337', $this->tags()->findByName('Étiquette importée')->textColor);
     }
 
     public function testATagTheSiteHasKeepsItsColorOnImport(): void
@@ -314,7 +314,7 @@ final class PageTagTest extends CmsIntegrationTestCase
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions(replace: true));
 
         CmsTagTableMap::clearInstancePool();
-        self::assertSame('#f9b000', $this->tags()->findByName('Recette')?->getColor());
+        self::assertSame('#f9b000', $this->tags()->findByName('Recette')?->color);
     }
 
     public function testAFileOfTheFormerPaletteImportsTheBadgeItsNameGave(): void
@@ -328,8 +328,8 @@ final class PageTagTest extends CmsIntegrationTestCase
         $report = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions(replace: true));
 
         self::assertSame([], $report->warnings());
-        self::assertSame('#212529', $this->tags()->findByName('Étiquette importée')?->getColor());
-        self::assertSame('#ffffff', $this->tags()->findByName('Étiquette importée')?->getTextColor());
+        self::assertSame('#212529', $this->tags()->findByName('Étiquette importée')?->color);
+        self::assertSame('#ffffff', $this->tags()->findByName('Étiquette importée')->textColor);
     }
 
     public function testAnImportedColorThatIsNotACodeIsDroppedWithAWarning(): void
@@ -342,9 +342,9 @@ final class PageTagTest extends CmsIntegrationTestCase
         $report = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions(replace: true));
 
         $imported = $this->tags()->findByName('Étiquette importée');
-        self::assertInstanceOf(CmsTag::class, $imported, 'The tag is kept.');
-        self::assertNull($imported->getColor());
-        self::assertSame((int) $imported->getId(), $this->tagIdInDatabase($page));
+        self::assertInstanceOf(StoredTag::class, $imported, 'The tag is kept.');
+        self::assertNull($imported->color);
+        self::assertSame((int) $imported->id, $this->tagIdInDatabase($page));
         self::assertCount(1, $report->warnings());
         self::assertStringContainsString('Étiquette importée', $report->warnings()[0]);
     }
@@ -372,10 +372,10 @@ final class PageTagTest extends CmsIntegrationTestCase
         self::assertCount(1, $report->warnings());
     }
 
-    private function tagged(string $title, CmsTag $tag): CmsPage
+    private function tagged(string $title, StoredTag $tag): CmsPage
     {
         $page = $this->createPage($title);
-        $page->setTagId($tag->getId())->save();
+        $page->setTagId($tag->id)->save();
 
         return $page;
     }
@@ -389,7 +389,7 @@ final class PageTagTest extends CmsIntegrationTestCase
         return null === $reloaded->getTagId() ? null : (int) $reloaded->getTagId();
     }
 
-    private function published(CmsPage $page): \TheliaCMS\Page\PublishedPage
+    private function published(CmsPage $page): \OpenStudio\CmsBundle\Page\PublishedPage
     {
         $published = $this->repository()->find((int) $page->getId(), $this->locale());
         self::assertNotNull($published);

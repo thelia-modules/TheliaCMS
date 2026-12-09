@@ -14,15 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoPoster;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Video\VideoConversionStatus;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -36,7 +38,7 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
 
     public function testAComponentIsGivenThePosterOfItsVideoWhenTheAuthorPickedNone(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $poster = $this->image('Poster');
         $this->converted($video, $poster);
         $section = $this->section();
@@ -48,7 +50,7 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
 
     public function testThePosterTheAuthorPickedWins(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $this->converted($video, $this->image('Poster'));
         $picked = $this->image('Chosen');
         $section = $this->section();
@@ -61,8 +63,8 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
     public function testAVideoThatWasNeverConvertedOrHasNoPosterGivesNone(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $plain = Mp4Videos::row($library, $this->locale());
-        $withoutPoster = Mp4Videos::row($library, $this->locale());
+        $plain = Mp4VideoRows::row($library, $this->locale());
+        $withoutPoster = Mp4VideoRows::row($library, $this->locale());
         $this->converted($withoutPoster, null);
         $section = $this->section();
 
@@ -76,8 +78,8 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
     public function testEachRowOfAListTakesThePosterOfItsOwnVideo(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $first = Mp4Videos::row($library, $this->locale(), 'One');
-        $second = Mp4Videos::row($library, $this->locale(), 'Two');
+        $first = Mp4VideoRows::row($library, $this->locale(), 'One');
+        $second = Mp4VideoRows::row($library, $this->locale(), 'Two');
         $firstPoster = $this->image('P1');
         $this->converted($first, $firstPoster);
         $this->converted($second, null);
@@ -122,7 +124,7 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
             Prop::items('videos', 'videos', [Prop::text('title', 'title'), Prop::video('video', 'video'), Prop::image('poster', 'poster')]),
         ]);
 
-        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer);
+        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer, posters: new VideoPoster(new PropelVideoConversionRows()));
     }
 
     private function image(string $title): LibraryImage

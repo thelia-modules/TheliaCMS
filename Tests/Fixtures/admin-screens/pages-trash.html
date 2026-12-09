@@ -1,0 +1,76 @@
+<title>Bin - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-pages-trash" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#trash" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Bin
+            <span class="badge bg-secondary">N</span>
+            </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages?edit_language_id=2" data-testid="cms-trash-back">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                Back to pages
+                <span class="badge bg-secondary ms-1">N</span>
+            </a>
+            </div>
+</div>
+
+        <form method="get" action="/admin/cms/pages/trash" class="card mb-3" data-testid="cms-trash-filters">
+        <input type="hidden" name="edit_language_id" value="2">
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-9">
+                    <label class="form-label" for="cms-trash-search">Find a page in the bin</label>
+                    <input type="search" class="form-control" id="cms-trash-search" name="q" value=""
+                           placeholder="Part of the title, for instance contact"
+                           data-testid="cms-trash-search-input">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1 flex-shrink-0">
+                        <i class="bi bi-search me-1" aria-hidden="true"></i>Search
+                    </button>
+                                    </div>
+            </div>
+        </div>
+    </form>
+
+            <div class="card">
+                        <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Title</th>
+                            <th scope="col">Deleted on</th>
+                            <th scope="col">Deleted for good</th>
+                            <th scope="col" class="text-end datatable-sticky-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                                                                                <tr>
+                                <td class="text-wrap" style="min-width: 14rem">Bytes binned</td>
+                                <td class="text-muted small">DATE</td>
+                                <td class="small">
+                                                                            <span class="text-muted">
+                                            in 30 day(s)
+                                        </span>
+                                                                    </td>
+                                <td class="text-end datatable-sticky-actions">
+                                                                                                                <form method="post" action="/admin/cms/pages/@BINNED@/restore?edit_language_id=2">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Restore</button>
+                                        </form>
+                                                                    </td>
+                            </tr>
+                                            </tbody>
+                </table>
+            </div>
+        </div>
+                            
+                    </main>

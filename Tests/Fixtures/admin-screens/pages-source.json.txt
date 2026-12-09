@@ -1,0 +1,8 @@
+search total=6 type=application/json
+[{"id":@ACCESS@,"name":"Bytes accessibility","label":"Bytes accessibility"},{"id":@DRAFT@,"name":"Bytes draft","label":"Bytes draft"},{"id":@PARENT@,"name":"Bytes parent","label":"Bytes parent"},{"id":@CHILD@,"name":"Bytes child (Bytes parent)","label":"Bytes child","path":"Bytes parent"},{"id":@SECOND@,"name":"Bytes second child (Bytes parent)","label":"Bytes second child","path":"Bytes parent"},{"id":@SAMPLE@,"name":"Bytes sample text","label":"Bytes sample text"}]
+
+id total= type=application/json
+[{"id":@CHILD@,"name":"Bytes child (Bytes parent)","label":"Bytes child","path":"Bytes parent"}]
+
+except total=3 type=application/json
+[{"id":@ACCESS@,"name":"Bytes accessibility","label":"Bytes accessibility"},{"id":@DRAFT@,"name":"Bytes draft","label":"Bytes draft"},{"id":@SAMPLE@,"name":"Bytes sample text","label":"Bytes sample text"}]

@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -35,7 +36,8 @@ use TheliaCMS\TheliaCMS;
 final readonly class CmsHomeViewListener
 {
     public function __construct(
-        private LangService $langService,
+        private CmsSettings $settings,
+        private Languages $languages,
         private PublishedPageRepository $pages,
     ) {
     }
@@ -53,13 +55,13 @@ final readonly class CmsHomeViewListener
             return;
         }
 
-        $homePageId = (int) TheliaCMS::getConfigValue('home_page_id', 0);
+        $homePageId = (int) $this->settings->homePageId();
 
         if ($homePageId <= 0) {
             return;
         }
 
-        $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale = $this->languages->visitor()->locale;
 
         if (!$this->pages->isReachable($homePageId, $locale)) {
             return;
