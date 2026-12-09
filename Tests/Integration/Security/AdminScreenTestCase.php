@@ -178,12 +178,13 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
 
     /**
      * A detail of the language switcher of the Thelia back office (the `BoLanguageSwitcher` component of the core) that
-     * moves with the version of Thelia, not with the module: the indentation of its first line (four spaces more on
-     * Thelia `main` in December 2026). A bytes test applies this to the screen AND to the recorded bytes.
+     * moves with the version of Thelia, not with the module: the spaces before its first tag (four more on Thelia `main`
+     * in December 2026), at the start of a line or after another tag on the same line (the sheet of a media). A bytes
+     * test applies this to the screen AND to the recorded bytes.
      */
     protected static function withoutTheMarginOfTheLanguageSwitcher(string $html): string
     {
-        return (string) preg_replace('/^[ \t]*(<div class="dropdown" data-testid="bo-language-switcher">)/m', '$1', $html);
+        return (string) preg_replace('/[ \t]*(<div class="dropdown" data-testid="bo-language-switcher">)/', '$1', $html);
     }
 
     protected function locale(): string
