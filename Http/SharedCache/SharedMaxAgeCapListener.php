@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http\SharedCache;
 
+use OpenStudio\CmsBundle\Http\PageCachePolicy;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
-use TheliaCMS\Http\PageCachePolicy;
 
 /**
  * Stops what the shared cache of the core keeps at the next date a page of the

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -58,7 +58,7 @@ final class HomePageAddressScreenTest extends AdminScreenTestCase
         $home = $this->givenTheHomePage('Accueil enregistré', self::SLUG);
         $home->setLocale($this->locale())->setFixedUrl('legacy/home.html')->save();
         // As the settings screen stores a fixed address: the address follows it.
-        $this->urls()->refresh($home, $this->locale());
+        $this->urls()->refresh((int) $home->getId(), $this->locale());
         $addressBefore = $this->addressOf($home);
 
         $form = $this->screen($this->editUrl($home))->filter('form[name="cms_page"]')->form();
@@ -69,8 +69,8 @@ final class HomePageAddressScreenTest extends AdminScreenTestCase
 
         $reloaded = $this->reloaded($home)->setLocale($this->locale());
         self::assertSame('Accueil renommé', $reloaded->getTitle(), 'The save went through, no "required" error.');
-        self::assertSame(self::SLUG, $this->urls()->slugOf($reloaded, $this->locale()));
-        self::assertSame('legacy/home.html', $this->urls()->fixedAddressOf($reloaded, $this->locale()));
+        self::assertSame(self::SLUG, $this->urls()->slugOf((int) $reloaded->getId(), $this->locale()));
+        self::assertSame('legacy/home.html', $this->urls()->fixedAddressOf((int) $reloaded->getId(), $this->locale()));
         self::assertSame($addressBefore, $this->addressOf($home));
     }
 
@@ -97,10 +97,10 @@ final class HomePageAddressScreenTest extends AdminScreenTestCase
         $page = $this->createPage($title);
 
         if (null !== $slug) {
-            $this->urls()->refresh($page, $this->locale(), $slug);
+            $this->urls()->refresh((int) $page->getId(), $this->locale(), $slug);
         }
 
-        $this->writer()->setAsHome($page);
+        $this->writer()->setAsHome((int) $page->getId());
 
         return $page;
     }

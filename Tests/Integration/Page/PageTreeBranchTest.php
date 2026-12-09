@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\PageFilters;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

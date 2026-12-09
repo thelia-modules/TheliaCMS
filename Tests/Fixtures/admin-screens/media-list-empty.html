@@ -1,0 +1,59 @@
+<title>Media - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-media-list" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#media" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Media    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+            </div>
+</div>
+
+        <form method="post" enctype="multipart/form-data"
+          class="border border-2 rounded p-3 mb-3" style="border-style: dashed !important"
+          action="/admin/cms/media?edit_language_id=2"
+          data-testid="cms-media-upload-form"
+          data-cms-media-upload
+          data-accepted="image/jpeg,image/png,image/webp,image/svg+xml,.svg,video/mp4"
+          data-max-size="10485760"
+          data-video-accepted="video/mp4"
+          data-max-video-size="20971520"
+          data-describe-url="/admin/cms/media/describe?edit_language_id=2"
+          data-prepare-url="/admin/cms/media/svg/00000000000000000000000000000000?edit_language_id=2"
+          data-token-placeholder="00000000000000000000000000000000"
+          data-messages="{&quot;sending&quot;:&quot;Sending\u2026&quot;,&quot;added&quot;:&quot;Added&quot;,&quot;format&quot;:&quot;Only JPEG, PNG, WebP and SVG images, or MP4 videos, can be uploaded.&quot;,&quot;prepared&quot;:&quot;To prepare&quot;,&quot;prepare&quot;:&quot;Prepare the SVG file|Prepare the %count% SVG files&quot;,&quot;thenDescribe&quot;:&quot;, then describe the image|, then describe the %count% images&quot;,&quot;dropSvg&quot;:&quot;Do not add this SVG file|Do not add these SVG files&quot;,&quot;tooLarge&quot;:&quot;The image is heavier than 10 MB.&quot;,&quot;tooLargeVideo&quot;:&quot;The file is larger than the server accepts.&quot;,&quot;failed&quot;:&quot;The file did not arrive whole. Send it again.&quot;,&quot;describe&quot;:&quot;Describe the image added|Describe the %count% images added&quot;,&quot;describeLater&quot;:&quot;Describe later&quot;,&quot;showVideos&quot;:&quot;See the video added|See the %count% videos added&quot;}">
+        <input type="hidden" name="_token" value="TOKEN">
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+            <i class="bi bi-cloud-arrow-up fs-3 text-body-secondary" aria-hidden="true"></i>
+            <div class="flex-grow-1">
+                <label class="form-label mb-1 fw-medium" for="cms-media-files">Drop images or videos here, or choose them</label>
+                <input class="form-control" type="file" id="cms-media-files" name="files[]" multiple
+                       accept="image/jpeg,image/png,image/webp,image/svg+xml,.svg,video/mp4" onchange="this.form.requestSubmit()">
+                <div class="form-text">JPEG, PNG, WebP or SVG images, or MP4 videos. Several at once.</div>
+                                                    <div class="form-text text-warning-emphasis" data-testid="cms-media-video-php-limits">The server accepts files of 20 MB at most (PHP upload_max_filesize and post_max_size): raise both above 50 MB to send phone videos.</div>
+                            </div>
+            <button type="submit" class="btn btn-primary text-nowrap" data-cms-media-upload-submit>
+                <i class="bi bi-upload me-1" aria-hidden="true"></i>Add files
+            </button>
+        </div>
+        <ul class="list-unstyled small mt-3 mb-0 d-none" data-cms-media-upload-files aria-live="polite"></ul>
+        <div class="d-flex gap-2 mt-2 d-none" data-cms-media-upload-done></div>
+    </form>
+
+            
+    
+            <div class="card">
+            <div class="card-body text-center py-5">
+                                    <p class="text-muted mb-0">No image yet. Images added here can be placed in any page, and are described once for every page that uses them.</p>
+                            </div>
+        </div>
+        <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-upload.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-list.js?v=VERSION" defer></script>
+                        
+                    </main>

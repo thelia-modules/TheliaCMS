@@ -1,0 +1,466 @@
+<title>Edit menu - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-menu-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#menus" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Bytes menu
+            <code class="ms-2 fs-6">bytes-menu</code>            </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/menus?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to menus
+            </a>
+            </div>
+</div>
+
+    
+    
+    <div class="row g-3">
+        <div class="col-lg-7">
+                            <div class="card mb-3">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span>Entries</span>
+                                <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@?edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@?edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@?edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@?edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+                    </div>
+
+                                                            <div class="card-body border-bottom" data-testid="cms-menu-locale-status" data-menu-locale="">
+                        <p class="mb-2">
+                                                            <span class="badge text-bg-secondary me-1" data-testid="cms-menu-status-shared">Shared menu</span>
+                                <strong>This language follows the shared menu</strong>
+                                (English).
+                                What you change here applies to every language that follows it.
+                                                    </p>
+
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                                    <form method="post" action="/admin/cms/menus/@MENU@/detach?edit_language_id=2">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <button class="btn btn-sm btn-outline-primary" type="submit" data-testid="cms-menu-detach">
+                                            Give this language a menu of its own
+                                        </button>
+                                    </form>
+                                
+                                                                    <form method="get" class="d-inline-flex gap-1" action="/admin/cms/menus/@MENU@/realign">
+                                        <input type="hidden" name="edit_language_id" value="2">
+                                        <label class="visually-hidden" for="cms-menu-realign-source">Realign on…</label>
+                                        <select class="form-select form-select-sm w-auto" id="cms-menu-realign-source" name="source" data-testid="cms-menu-realign-source">
+                                                                                            <option value="fr_FR">
+                                                    Français
+                                                    (6)
+                                                </option>
+                                                                                    </select>
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-menu-realign">
+                                            Realign on…
+                                        </button>
+                                    </form>
+                                
+                                                            </div>
+                                            </div>
+
+                                            <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 cms-menu-tree">
+                                <tbody data-cms-menu-tree data-place-url="/admin/cms/menus/@MENU@/entries/{id}/place?edit_language_id=2">
+                                                                            <tr data-row-id="@ENTRY-PAGE@" data-parent="0" data-depth="1"
+                                            class=""
+                                            data-testid="cms-menu-entry-@ENTRY-PAGE@">
+                                            <td class="cms-menu-tree__handle" style="width: 2rem"
+                                                draggable="true"                                                title="Drag to move. The buttons do the same thing without a mouse.">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </td>
+                                            <td>
+                                                                                                                                                <span class="fw-medium">Bytes page entry</span>
+                                                                                                                                                <span class="badge bg-light text-dark border ms-2">CMS page</span>
+
+                                                <div class="small text-muted">
+                                                                                                            http://localhost/bytes-menu-page
+                                                                                                    </div>
+                                            </td>
+                                            <td class="text-end" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-PAGE@/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" disabled>
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-PAGE@/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" >
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-PAGE@?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-PAGE@/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020entry\u0020and\u0020everything\u0020nested\u0020under\u0020it\u003F')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                            <tr data-row-id="@ENTRY-URL@" data-parent="0" data-depth="1"
+                                            class=""
+                                            data-testid="cms-menu-entry-@ENTRY-URL@">
+                                            <td class="cms-menu-tree__handle" style="width: 2rem"
+                                                draggable="true"                                                title="Drag to move. The buttons do the same thing without a mouse.">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </td>
+                                            <td>
+                                                                                                                                                <span class="fw-medium">Bytes address</span>
+                                                                                                                                                    <i class="bi bi-box-arrow-up-right ms-1 text-secondary" aria-hidden="true"
+                                                       title="Opens in a new tab"></i>
+                                                                                                <span class="badge bg-light text-dark border ms-2">Web address</span>
+
+                                                <div class="small text-muted">
+                                                                                                            https://example.org/bytes
+                                                                                                    </div>
+                                            </td>
+                                            <td class="text-end" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-URL@/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" >
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-URL@/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" >
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-URL@?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-URL@/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020entry\u0020and\u0020everything\u0020nested\u0020under\u0020it\u003F')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                            <tr data-row-id="@ENTRY-HEADING@" data-parent="0" data-depth="1"
+                                            class=""
+                                            data-testid="cms-menu-entry-@ENTRY-HEADING@">
+                                            <td class="cms-menu-tree__handle" style="width: 2rem"
+                                                draggable="true"                                                title="Drag to move. The buttons do the same thing without a mouse.">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </td>
+                                            <td>
+                                                                                                                                                <span class="fw-medium">Bytes heading</span>
+                                                                                                                                                <span class="badge bg-light text-dark border ms-2">Label only</span>
+
+                                                <div class="small text-muted">
+                                                                                                            No link — this entry is a heading
+                                                                                                    </div>
+                                            </td>
+                                            <td class="text-end" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-HEADING@/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" >
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-HEADING@/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" >
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-HEADING@?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-HEADING@/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020entry\u0020and\u0020everything\u0020nested\u0020under\u0020it\u003F')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                            <tr data-row-id="@ENTRY-NESTED@" data-parent="@ENTRY-HEADING@" data-depth="2"
+                                            class=""
+                                            data-testid="cms-menu-entry-@ENTRY-NESTED@">
+                                            <td class="cms-menu-tree__handle" style="width: 2rem"
+                                                draggable="true"                                                title="Drag to move. The buttons do the same thing without a mouse.">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </td>
+                                            <td>
+                                                                                                                                                    <span style="display: inline-block; width: 1.75rem"></span>
+                                                    <span class="text-secondary me-1" aria-hidden="true">↳</span>
+                                                                                                <span class="fw-medium">Bytes nested</span>
+                                                                                                                                                <span class="badge bg-light text-dark border ms-2">Web address</span>
+
+                                                <div class="small text-muted">
+                                                                                                            /bytes-nested
+                                                                                                    </div>
+                                            </td>
+                                            <td class="text-end" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-NESTED@/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" disabled>
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-NESTED@/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" disabled>
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-NESTED@?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-NESTED@/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020entry\u0020and\u0020everything\u0020nested\u0020under\u0020it\u003F')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                            <tr data-row-id="@ENTRY-CATEGORY@" data-parent="0" data-depth="1"
+                                            class=""
+                                            data-testid="cms-menu-entry-@ENTRY-CATEGORY@">
+                                            <td class="cms-menu-tree__handle" style="width: 2rem"
+                                                draggable="true"                                                title="Drag to move. The buttons do the same thing without a mouse.">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </td>
+                                            <td>
+                                                                                                                                                <span class="fw-medium">Bytes category entry</span>
+                                                                                                                                                <span class="badge bg-light text-dark border ms-2">Category</span>
+
+                                                <div class="small text-muted">
+                                                                                                            http://localhost/bytes-menu-category.html
+                                                                                                    </div>
+                                            </td>
+                                            <td class="text-end" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-CATEGORY@/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" >
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-CATEGORY@/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" >
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-CATEGORY@?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-CATEGORY@/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020entry\u0020and\u0020everything\u0020nested\u0020under\u0020it\u003F')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                            <tr data-row-id="@ENTRY-HIDDEN@" data-parent="0" data-depth="1"
+                                            class="table-active text-muted"
+                                            data-testid="cms-menu-entry-@ENTRY-HIDDEN@" data-hidden="true">
+                                            <td class="cms-menu-tree__handle" style="width: 2rem"
+                                                draggable="true"                                                title="Drag to move. The buttons do the same thing without a mouse.">
+                                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                            </td>
+                                            <td>
+                                                                                                                                                <span class="fw-medium text-decoration-line-through">Bytes hidden</span>
+                                                                                                    <span class="badge text-bg-secondary ms-1" data-testid="cms-menu-entry-@ENTRY-HIDDEN@-hidden">
+                                                        <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                                                        Hidden                                                    </span>
+                                                                                                                                                <span class="badge bg-light text-dark border ms-2">Web address</span>
+
+                                                <div class="small text-muted">
+                                                                                                            /bytes-hidden
+                                                                                                    </div>
+                                            </td>
+                                            <td class="text-end" style="width: 12rem">
+                                                <div class="d-inline-flex gap-1">
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@/move/up?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move up" >
+                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@/move/down?edit_language_id=2">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                                aria-label="Move down" disabled>
+                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       href="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@?edit_language_id=2">
+                                                        Edit
+                                                    </a>
+                                                    <form method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@/delete?edit_language_id=2"
+                                                          onsubmit="return confirm('Remove\u0020this\u0020entry\u0020and\u0020everything\u0020nested\u0020under\u0020it\u003F')">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                                                    </tbody>
+                            </table>
+                        </div>
+                                    </div>
+            
+            <div class="card">
+                <div class="card-header">Menu settings</div>
+                <div class="card-body">
+                    <form name="cms_menu" method="post" action="/admin/cms/menus/@MENU@?edit_language_id=2">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        
+                        <div class="mb-3"><label for="cms_menu_title" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Only shown here, to tell your menus apart.</small></label><input type="text" id="cms_menu_title" name="cms_menu[title]" required="required" class="form-control" value="Bytes menu" /></div>
+                        <div class="mb-3"><label for="cms_menu_code" class="form-label required">
+            <span class="bo-form-label__text">Code</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">What the theme calls this menu by, for example main or footer. Letters, digits, dashes.</small></label><input type="text" id="cms_menu_code" name="cms_menu[code]" required="required" class="form-control" value="bytes-menu" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_menu_visible" name="cms_menu[visible]" class="form-check-input" value="1" checked="checked"><label for="cms_menu_visible" class="form-check-label">Visible on the site</label></div>
+                        <button type="submit" class="btn btn-primary">
+                            Save
+                        </button>
+                    <input type="hidden" id="cms_menu__token" name="cms_menu[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                </div>
+            </div>
+        </div>
+
+                    <div class="col-lg-5">
+                <div class="card position-sticky cms-menu-side-panel" style="top: 1rem" data-cms-menu-form>
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span>Edit entry</span>
+                                                    <a class="btn btn-sm btn-link p-0" href="/admin/cms/menus/@MENU@?edit_language_id=2">
+                                Cancel
+                            </a>
+                                            </div>
+                    <div class="card-body">
+                        <form name="cms_menu_item" method="post" action="/admin/cms/menus/@MENU@/entries/@ENTRY-HIDDEN@?edit_language_id=2" novalidate="novalidate">
+                            <input type="hidden" name="_token" value="TOKEN">
+                                                        
+                                                        <noscript><style>[data-cms-menu-target-field][hidden] { display: block !important; }</style></noscript>
+                            <div class="mb-3"><label class="form-label required" for="cms_menu_item_targetType">
+            <span class="bo-form-label__text">This entry points at</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><select id="cms_menu_item_targetType" name="cms_menu_item[targetType]" data-cms-menu-target-select="true" class="form-select"><option value="page">CMS page</option><option value="content">Content</option><option value="folder">Folder</option><option value="category">Category</option><option value="product">Product</option><option value="url" selected="selected">Web address</option><option value="none">Label only</option></select></div>
+                            <div data-cms-menu-target-field="page" hidden="hidden" class="mb-3"><label for="cms_menu_item_pageId" class="form-label required">
+            <span class="bo-form-label__text">Page</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Choose in the list, or type a few letters of the title to narrow it.</small></label><input type="number" id="cms_menu_item_pageId" name="cms_menu_item[pageId]" required="required" min="1" data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+                            <div data-cms-menu-target-field="content" hidden="hidden" class="mb-3"><label for="cms_menu_item_contentId" class="form-label required">
+            <span class="bo-form-label__text">Content</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Choose in the list, or type a few letters of the title to narrow it.</small></label><input type="number" id="cms_menu_item_contentId" name="cms_menu_item[contentId]" required="required" min="1" data-cms-picker="/admin/cms/partials/sources/contents?locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+                            <div data-cms-menu-target-field="folder" hidden="hidden" class="mb-3"><label for="cms_menu_item_folderId" class="form-label required">
+            <span class="bo-form-label__text">Folder</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Choose in the list, or type a few letters of the title to narrow it.</small></label><input type="number" id="cms_menu_item_folderId" name="cms_menu_item[folderId]" required="required" min="1" data-cms-picker="/admin/cms/partials/sources/folders/search?locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+                            <div data-cms-menu-target-field="category" hidden="hidden" class="mb-3"><label for="cms_menu_item_categoryId" class="form-label required">
+            <span class="bo-form-label__text">Category</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Choose in the list, or type a few letters of the title to narrow it.</small></label><input type="number" id="cms_menu_item_categoryId" name="cms_menu_item[categoryId]" required="required" min="1" data-cms-picker="/admin/cms/partials/sources/categories?offline=1&amp;locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+                            <div data-cms-menu-target-field="product" hidden="hidden" class="mb-3"><label for="cms_menu_item_productId" class="form-label required">
+            <span class="bo-form-label__text">Product</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Choose in the list, or type a few letters of the title or the start of the reference to narrow it.</small></label><input type="number" id="cms_menu_item_productId" name="cms_menu_item[productId]" required="required" min="1" data-cms-picker="/admin/cms/partials/sources/products?offline=1&amp;locale=en_US" data-cms-picker-searchable="1" class="form-control" /></div>
+                            <div data-cms-menu-target-field="url"  class="mb-3"><label for="cms_menu_item_url" class="form-label required">
+            <span class="bo-form-label__text">Web address</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">A full address such as https://example.org, a path of this site such as /contact, or an anchor such as #prices.</small></label><input type="text" id="cms_menu_item_url" name="cms_menu_item[url]" required="required" class="form-control" value="/bytes-hidden" /></div>
+                            <div class="mb-3"><label for="cms_menu_item_label" class="form-label">
+            <span class="bo-form-label__text">Label</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Leave empty to show the title of the target.</small></label><input type="text" id="cms_menu_item_label" name="cms_menu_item[label]" class="form-control" value="Bytes hidden" /></div>
+                            <div class="mb-3"><label class="form-label required" for="cms_menu_item_parent">
+            <span class="bo-form-label__text">Nested under</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">A menu goes three levels deep at most.</small></label><select id="cms_menu_item_parent" name="cms_menu_item[parent]" class="form-select"><option value="0" selected="selected">Top level</option><option value="@ENTRY-PAGE@">Bytes page entry</option><option value="@ENTRY-URL@">Bytes address</option><option value="@ENTRY-HEADING@">Bytes heading</option><option value="@ENTRY-NESTED@">— Bytes nested</option><option value="@ENTRY-CATEGORY@">Bytes category entry</option></select></div>
+                            <div class="form-check mb-3"><input type="checkbox" id="cms_menu_item_openNewTab" name="cms_menu_item[openNewTab]" class="form-check-input" value="1"><label for="cms_menu_item_openNewTab" class="form-check-label">Open in a new tab</label></div>
+                            <div class="form-check mb-3"><input type="checkbox" id="cms_menu_item_visible" name="cms_menu_item[visible]" class="form-check-input" value="1"><label for="cms_menu_item_visible" class="form-check-label">Visible on the site</label></div>
+
+                            <button type="submit" class="btn btn-primary" data-testid="cms-menu-entry-submit">
+                                Save the entry
+                            </button>
+                        <input type="hidden" id="cms_menu_item__token" name="cms_menu_item[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                    </div>
+                </div>
+            </div>
+            </div>
+                        
+                    </main>

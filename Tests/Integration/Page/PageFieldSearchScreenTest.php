@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Model\CmsForm;
@@ -22,7 +23,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsFormTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 

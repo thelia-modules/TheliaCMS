@@ -14,16 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Settings;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\PageTypeWriter;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -118,22 +120,37 @@ final class PageTemplateScreenTest extends AdminScreenTestCase
 
         $model = $this->types()->modelOf(self::TYPE);
         self::assertNotNull($model);
-        self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/content', $model->getId()), (string) $this->client->getResponse()->headers->get('Location'));
-        self::assertSame(0, $this->screen(\sprintf('/admin/cms/pages/%d/content', $model->getId()))->filter('[data-testid="cms-content-publish"]')->count(), 'The content of a model offers no publication.');
+        self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/content', $model->id), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertSame(0, $this->screen(\sprintf('/admin/cms/pages/%d/content', $model->id))->filter('[data-testid="cms-content-publish"]')->count(), 'The content of a model offers no publication.');
 
-        $edit = $this->screen(\sprintf('/admin/cms/pages/%d', $model->getId()));
+        $edit = $this->screen(\sprintf('/admin/cms/pages/%d', $model->id));
         self::assertSame(1, $edit->filter('[data-testid="cms-page-model-badge"]')->count());
         self::assertSame(0, $edit->filter('form[action*="/publish"]')->count(), 'A model offers no publication.');
         self::assertNotNull($edit->filter('select[name="cms_page[pageType]"]')->attr('disabled'), 'The model stays the model of its type.');
-        self::assertSame(0, $this->screen('/admin/cms/pages')->filter(\sprintf('[data-testid="cms-page-row-%d"]', $model->getId()))->count(), 'A model is not listed with the pages.');
+        self::assertSame(0, $this->screen('/admin/cms/pages')->filter(\sprintf('[data-testid="cms-page-row-%d"]', $model->id))->count(), 'A model is not listed with the pages.');
+    }
+
+    public function testTheModelIsMadeOnceAndNamedAfterItsType(): void
+    {
+        $action = $this->typeUrl().'/model';
+        $token = $this->tokenOfTheForm($this->screen($this->typeUrl()), $action);
+        self::assertSame(302, $this->send('POST', $action, ['_token' => $token]));
+        $model = $this->types()->modelOf(self::TYPE);
+        self::assertNotNull($model);
+        self::assertStringContainsString(self::TYPE, (string) (new PropelPageRows())->textsIn($model->id, $this->locale())->title, 'The title of the model names its type.');
+
+        self::assertSame(302, $this->send('POST', $action, ['_token' => $token]), 'A second click opens the model it made.');
+
+        self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/content', $model->id), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertSame($model->id, $this->types()->modelOf(self::TYPE)?->id);
     }
 
     public function testAPageIsStartedFromTheTemplateUnderItsOwnTitle(): void
     {
         $this->typeWriter()->saveField(self::TYPE, null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
-        $model = $this->writer()->createModel(self::TYPE, $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveContent($model, $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
-        $this->writer()->saveFields($model, $this->locale(), ['servings' => 4]);
+        $model = SavedDraft::model($this->writer(), self::TYPE, $this->locale(), 'Recette (modèle)');
+        $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
+        $this->writer()->saveFields((int) $model->getId(), $this->locale(), ['servings' => 4]);
 
         $list = $this->screen('/admin/cms/pages');
         $form = $list->filter('[data-testid="cms-pages-from-type"]')->form();
@@ -146,7 +163,7 @@ final class PageTemplateScreenTest extends AdminScreenTestCase
         self::assertNotNull($page);
         self::assertSame('Tarte aux pommes', $page->setLocale($this->locale())->getTitle());
         self::assertStringContainsString('Le modèle de la recette', (string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftHtml());
-        self::assertSame(4, $this->fields()->valuesOf($page, $this->locale())['servings']);
+        self::assertSame(4, SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale())['servings']);
     }
 
     public function testTheFieldsOfAPageAreFilledOnItsScreen(): void
@@ -166,7 +183,7 @@ final class PageTemplateScreenTest extends AdminScreenTestCase
         self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
 
         CmsPageTableMap::clearInstancePool();
-        self::assertSame(['servings' => 6, 'vegetarian' => true], $this->fields()->valuesOf(CmsPageQuery::create()->findPk($page->getId()), $this->locale()));
+        self::assertSame(['servings' => 6, 'vegetarian' => true], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()));
     }
 
     public function testAPublicationWithoutARequiredFieldIsRefusedAndSaid(): void
@@ -210,7 +227,7 @@ final class PageTemplateScreenTest extends AdminScreenTestCase
         self::assertStringContainsString('- `servings`: Personnes (a whole number, required)', $request->messages[0]->content);
 
         CmsPageTableMap::clearInstancePool();
-        self::assertSame(['servings' => 6, 'cooking_time' => 45], $this->fields()->valuesOf(CmsPageQuery::create()->findPk($page->getId()), $this->locale()));
+        self::assertSame(['servings' => 6, 'cooking_time' => 45], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()));
         self::assertStringContainsString('Six parts', (string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftHtml());
         self::assertSame(1, $this->screen($url)->filter('[data-testid="cms-content-type-brief"]')->count(), 'The screen says the brief of the type is read first.');
     }

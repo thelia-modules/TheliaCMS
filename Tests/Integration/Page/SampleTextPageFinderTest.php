@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Install\LegalPageTemplates;
+use OpenStudio\CmsBundle\Install\LegalPageTemplates;
+use OpenStudio\CmsBundle\Page\SampleTextPageFinder;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\SampleTextPageFinder;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -139,7 +139,7 @@ final class SampleTextPageFinderTest extends CmsIntegrationTestCase
             'The fixture proves nothing unless the page was found before it was binned.',
         );
 
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertNotContains(
             (int) $binned->getId(),

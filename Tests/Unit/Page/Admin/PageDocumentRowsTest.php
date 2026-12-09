@@ -14,14 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageDocumentRows;
+use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
+use OpenStudio\CmsBundle\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUrl;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RequestContext;
-use TheliaCMS\Page\Admin\PageDocumentRows;
-use TheliaCMS\Page\Admin\PageDocumentSize;
-use TheliaCMS\Page\Document\PageDocument;
-use TheliaCMS\Page\Document\PageDocumentRepository;
-use TheliaCMS\Page\Document\PageDocumentUrl;
+use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
 
 /**
  * What the Documents tab shows of the files of a page: the order each arrow
@@ -90,7 +92,7 @@ final class PageDocumentRowsTest extends TestCase
     /**
      * @param list<PageDocument> $documents
      *
-     * @return list<\TheliaCMS\Page\Admin\PageDocumentRow>
+     * @return list<\OpenStudio\CmsBundle\Page\Admin\PageDocumentRow>
      */
     private function rows(array $documents): array
     {
@@ -113,7 +115,7 @@ final class PageDocumentRowsTest extends TestCase
             }
         };
 
-        return (new PageDocumentRows(new PageDocumentRepository(), new PageDocumentUrl($generator)))->present($documents, 'en_US');
+        return (new PageDocumentRows(new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()), new PageDocumentUrl($generator)))->present($documents, 'en_US');
     }
 
     private function document(int $id, string $originalName, ?string $title = null, ?string $description = null, string $file = 'file-00000000.pdf', int $size = 100): PageDocument

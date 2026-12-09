@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -102,7 +102,7 @@ final class SectionImageKeptTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Cards', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent($page->getId(), $this->locale(), new Document([
             new Section('cards', 'Site:CardPicture', ['image' => $imageId, 'items' => [['title' => 'One', 'image' => $rowImageId]]]),
         ]));
 
@@ -132,7 +132,7 @@ final class SectionImageKeptTest extends AdminScreenTestCase
         $image->save();
 
         if ($tagged) {
-            $this->getService(CmsMediaLibrary::class)->tag($image);
+            $this->getService(CmsMediaLibrary::class)->tag($image->getId());
         }
 
         return $image;

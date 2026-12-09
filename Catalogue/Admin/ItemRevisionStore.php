@@ -14,82 +14,49 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\ContentKey;
-use TheliaCMS\Content\Editing\ContentSnapshot;
-use TheliaCMS\Content\Editing\Revision;
-use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Model\CmsItemContentQuery;
-use TheliaCMS\Model\CmsItemRevision;
-use TheliaCMS\Model\CmsItemRevisionQuery;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\Revision;
+use OpenStudio\CmsBundle\Content\Editing\RevisionStore;
 
 /**
- * The versions of the documents of catalogue items, in `cms_item_revision`.
+ * The versions of the documents of catalogue items: the draft an item holds now, and the revisions kept in
+ * `cms_item_revision` through `ItemRevisionRows`.
  */
 final readonly class ItemRevisionStore implements RevisionStore
 {
+    public function __construct(
+        private ItemRevisionRows $rows,
+        private ItemContentRows $contents,
+    ) {
+    }
+
     public function draftOf(ContentKey $key): ?ContentSnapshot
     {
-        $content = CmsItemContentQuery::create()->filterByItemType($key->kind)->filterByItemId($key->id)->filterByLocale($key->locale)->findOne();
+        $content = $this->contents->find($key);
 
-        return null === $content ? null : new ContentSnapshot($content->getDraftDocument(), $content->getDraftHtml(), $content->getDraftProvenance());
+        return null === $content ? null : new ContentSnapshot($content->draftDocument, $content->draftHtml, $content->draftProvenance);
     }
 
-    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy, ?ConnectionInterface $connection = null): void
+    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy): void
     {
-        (new CmsItemRevision())
-            ->setItemType($key->kind)
-            ->setItemId($key->id)
-            ->setLocale($key->locale)
-            ->setDocument($snapshot->document)
-            ->setHtml($snapshot->html)
-            ->setProvenance($snapshot->provenance)
-            ->setLabel($label)
-            ->setCreatedBy($createdBy)
-            ->save($connection);
+        $this->rows->add($key, $snapshot, $label, $createdBy);
     }
 
-    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null, ?ConnectionInterface $connection = null): array
+    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null): array
     {
-        $query = $this->query($key, $label)->orderByCreatedAt(Criteria::DESC)->orderById(Criteria::DESC)->offset($offset);
-
-        if (null !== $limit) {
-            $query->limit($limit);
-        }
-
-        $revisions = [];
-
-        foreach ($query->find($connection) as $row) {
-            $revisions[] = $this->revision($row);
-        }
-
-        return $revisions;
+        return $this->rows->revisions($key, $label, $offset, $limit);
     }
 
     public function find(ContentKey $key, ?string $label, int $revisionId): ?Revision
     {
-        $row = $this->query($key, $label)->filterById($revisionId)->findOne();
-
-        return null === $row ? null : $this->revision($row);
+        return $this->rows->find($key, $label, $revisionId);
     }
 
-    public function delete(ContentKey $key, int $revisionId, ?ConnectionInterface $connection = null): void
+    public function delete(ContentKey $key, int $revisionId): void
     {
-        CmsItemRevisionQuery::create()->filterByItemType($key->kind)->filterByItemId($key->id)->filterByLocale($key->locale)->filterById($revisionId)->delete($connection);
-    }
-
-    private function query(ContentKey $key, ?string $label): CmsItemRevisionQuery
-    {
-        return CmsItemRevisionQuery::create()
-            ->filterByItemType($key->kind)
-            ->filterByItemId($key->id)
-            ->filterByLocale($key->locale)
-            ->filterByLabel($label, null === $label ? Criteria::ISNULL : Criteria::EQUAL);
-    }
-
-    private function revision(CmsItemRevision $row): Revision
-    {
-        return new Revision((int) $row->getId(), $row->getCreatedAt(), new ContentSnapshot($row->getDocument(), $row->getHtml(), $row->getProvenance()));
+        $this->rows->remove($key, $revisionId);
     }
 }

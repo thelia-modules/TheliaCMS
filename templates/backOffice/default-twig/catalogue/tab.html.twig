@@ -9,20 +9,20 @@
         <table class="table table-sm align-middle mb-0">
             <thead>
                 <tr>
-                    <th scope="col">{{ 'Language'|trans({}, 'theliacms') }}</th>
-                    <th scope="col">{{ 'Status'|trans({}, 'theliacms') }}</th>
-                    <th scope="col" class="text-end"><span class="visually-hidden">{{ 'Actions'|trans({}, 'theliacms') }}</span></th>
+                    <th scope="col">{{ 'Language'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col">{{ 'Status'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">{{ 'Actions'|trans({}, 'openstudio_cms') }}</span></th>
                 </tr>
             </thead>
             <tbody>
                 {% for language in languages %}
                     <tr data-testid="cms-item-content-language">
                         <td>{{ language.title }}</td>
-                        <td><span class="badge {{ language.status.badgeClass }}">{{ language.status.label|trans({}, 'theliacms') }}</span></td>
+                        <td><span class="badge {{ language.status.badgeClass }}">{{ language.status.label|trans({}, 'openstudio_cms') }}</span></td>
                         <td class="text-end">
                             {% if may_publish and language.status.value in ['published', 'modified'] %}
                                 <form method="post" action="{{ language.unpublish_url }}" class="d-inline" data-testid="cms-item-content-unpublish">
-                                    <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Take offline'|trans({}, 'theliacms') }}</button>
                                 </form>
                             {% endif %}

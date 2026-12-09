@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\SubmissionPurger;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\SubmissionPurger;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -35,6 +35,8 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
  */
 final class SubmissionStatusTest extends AdminScreenTestCase
 {
+    use ReadsStoredForms;
+
     public function testTheListShowsTheCurrentAnswersAndTheArchivedOnesATabAway(): void
     {
         $form = $this->createForm('status-tabs');
@@ -150,9 +152,9 @@ final class SubmissionStatusTest extends AdminScreenTestCase
         self::assertSame('archived', $this->statusOf($recent));
     }
 
-    private function answers(CmsForm $form): string
+    private function answers(StoredForm $form): string
     {
-        return '/admin/cms/forms/'.$form->getId().'/submissions';
+        return '/admin/cms/forms/'.$form->id.'/submissions';
     }
 
     /**
@@ -173,7 +175,7 @@ final class SubmissionStatusTest extends AdminScreenTestCase
     /**
      * @return list<int>
      */
-    private function exportedIds(CmsForm $form, string $query): array
+    private function exportedIds(StoredForm $form, string $query): array
     {
         self::assertSame(200, $this->send('GET', $this->answers($form).'/export.json?x=1'.$query));
         $rows = json_decode((string) $this->client->getInternalResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
@@ -188,11 +190,9 @@ final class SubmissionStatusTest extends AdminScreenTestCase
         return CmsFormSubmissionQuery::create()->findPk($id)?->getStatus();
     }
 
-    private function createForm(string $code, int $retentionDays = 0): CmsForm
+    private function createForm(string $code, int $retentionDays = 0): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: $code,
             active: true,
             recipients: '',
@@ -209,6 +209,7 @@ final class SubmissionStatusTest extends AdminScreenTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
 
         return $form;
     }
@@ -217,12 +218,12 @@ final class SubmissionStatusTest extends AdminScreenTestCase
      * Each one a second older than the one before, so the list, newest first,
      * shows them in the order they were made.
      */
-    private function submission(CmsForm $form, string $status, ?string $email = null, ?\DateTimeImmutable $createdAt = null): int
+    private function submission(StoredForm $form, string $status, ?string $email = null, ?\DateTimeImmutable $createdAt = null): int
     {
         static $offset = 0;
 
         $submission = (new CmsFormSubmission())
-            ->setFormId($form->getId())
+            ->setFormId($form->id)
             ->setLocale($this->locale())
             ->setEmail($email)
             ->setData('[]')

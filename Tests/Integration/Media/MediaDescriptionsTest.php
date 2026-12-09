@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
-use TheliaCMS\Media\ImageState;
-use TheliaCMS\Media\MediaDescriptions;
+use OpenStudio\CmsBundle\Media\ImageState;
+use OpenStudio\CmsBundle\Media\MediaDescriptions;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaLibrary\Model\LibraryImage;

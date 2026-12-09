@@ -14,6 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiGatewayInterface;
@@ -25,23 +33,15 @@ use Thelia\Domain\Ai\UntrustedSource;
 use Thelia\Model\AiUsageSetting;
 use Thelia\Model\AiUsageSettingQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\ReferenceFile;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Support\MinimalPdf;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * A component prototyped from the content screen of a page: asked in the
@@ -115,7 +115,7 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
         $this->getService(SiteComponentRepository::class)->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
         $this->getService(SectionCatalog::class)->reset();
         $variant = PriceTable::component();
-        $variant = new \TheliaCMS\Content\Site\SiteComponent('PriceGrid', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template);
+        $variant = new \OpenStudio\CmsBundle\Content\Site\SiteComponent('PriceGrid', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template);
         $this->api
             ->answer(ComponentOutcome::copy('Site:PriceTable', 'a darker look.'))
             ->answer(FakeAiGateway::response(ComponentPrompt::json($variant)));
@@ -146,6 +146,10 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
         self::assertSame(SiteComponentRepository::STATUS_DRAFT, $repository->status('PriceTable'), 'Kept as a prototype.');
         $componentId = (int) CmsComponentQuery::create()->findOneByCode('PriceTable')?->getId();
         self::assertSame($componentId, (int) CmsPageGenerationQuery::create()->findPk($candidateId)?->getTargetId(), 'The call it came from starts its history.');
+
+        $manual = CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetType('page')->filterByTargetId($page->getId())->filterByLocale($this->locale())->count();
+        self::assertSame(1, $manual, 'The section added is told in the history of this page, in this language.');
+        self::assertSame(0, CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetId($other->getId())->count(), 'Not in the history of another page.');
 
         $document = json_decode((string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftDocument(), true);
         self::assertSame(['cms:richtext', 'Site:PriceTable'], array_column($document['sections'], 'component'), 'The component is added at the end of the draft.');

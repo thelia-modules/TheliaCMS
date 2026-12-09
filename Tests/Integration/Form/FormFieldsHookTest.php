@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Partial\Definition\FormPartial;
 use Psr\Log\NullLogger;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Partial\Definition\FormPartial;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use Twig\Environment;
 use TwigEngine\Extension\ThemeHookExtension;
@@ -33,6 +33,8 @@ use TwigEngine\Service\ThemeHookRenderer;
  */
 final class FormFieldsHookTest extends CmsIntegrationTestCase
 {
+    use ReadsStoredForms;
+
     public function testTheFieldsOfAnotherModuleAreRenderedInsideTheForm(): void
     {
         if (!class_exists(ThemeHookExtension::class)) {
@@ -57,17 +59,15 @@ final class FormFieldsHookTest extends CmsIntegrationTestCase
             }
         }])));
 
-        $html = $twig->render($partial->fallbackTemplate(), $partial->context(['form' => $form->getId()], $this->locale()));
+        $html = $twig->render($partial->fallbackTemplate(), $partial->context(['form' => $form->id], $this->locale()));
 
         self::assertStringContainsString('name="form_stamp"', $html, 'The form was not rendered: the test proves nothing.');
         self::assertMatchesRegularExpression('#<form[^>]*>.*<input type="hidden" name="check-token" data-form="contact-test-hook">.*</form>#s', $html);
     }
 
-    private function createForm(): CmsForm
+    private function createForm(): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: 'contact-test-hook',
             active: true,
             recipients: '',
@@ -84,6 +84,7 @@ final class FormFieldsHookTest extends CmsIntegrationTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
         // A form with no field to fill in is not shown at all.
         $this->getService(CmsFormWriter::class)->saveField($form, null, $this->locale(), new FieldData(FieldType::Email, 'email', 'Email', true, '', '', '', 0));
 

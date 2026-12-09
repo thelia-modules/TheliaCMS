@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http;
 
+use OpenStudio\CmsBundle\Settings\HostValues;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\RequestContext;
 use Thelia\Core\HttpFoundation\Session\Session;
-use Thelia\Model\ConfigQuery;
 use Thelia\Tools\URL;
 
 /**
@@ -46,6 +46,7 @@ final readonly class ConsoleRequest
         private RequestContext $context,
         // Taken for its creation alone, which sets the singleton.
         private URL $url,
+        private HostValues $host,
     ) {
     }
 
@@ -63,7 +64,7 @@ final readonly class ConsoleRequest
             return $work();
         }
 
-        $url = '' !== (string) $url ? (string) $url : (string) ConfigQuery::getConfiguredShopUrl();
+        $url = '' !== (string) $url ? (string) $url : $this->host->siteUrl();
 
         // Without an address, no request is made up: the links of a page
         // would point at a host that is not the shop's.

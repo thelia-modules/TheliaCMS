@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;

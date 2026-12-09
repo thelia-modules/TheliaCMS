@@ -18,6 +18,15 @@ declare(strict_types=1);
 $theliaRoot = dirname(__DIR__, 3);
 $loader = require $theliaRoot.'/vendor/autoload.php';
 
+// The rule of the architecture the analysis runs is a class of the tests of the module, which no autoload of the host
+// maps (the archive of the bundle does not hold its own copy): the folder of this module.
+$loader->addPsr4('TheliaCMS\\Tests\\PHPStan\\', __DIR__.'/Tests/PHPStan/');
+
+// PHPStan does not read the class_alias of the alias files (Compat/Legacy2x): the fixtures and tests naming an old class need it here.
+foreach (TheliaCMS\Compat\Legacy2x::CLASSES as $old => $new) {
+    class_alias($new, $old);
+}
+
 foreach (['test', 'dev'] as $environment) {
     $propelDirectory = $theliaRoot.'/var/propel/'.$environment;
 

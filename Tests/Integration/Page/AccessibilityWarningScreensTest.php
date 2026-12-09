@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
@@ -44,10 +43,8 @@ final class AccessibilityWarningScreensTest extends AdminScreenTestCase
         self::assertStringContainsString('no description', $warning->text());
 
         $link = $warning->filter('a')->reduce(static fn ($anchor): bool => str_contains((string) $anchor->attr('href'), '/pages/'))->first();
-        $languageId = (int) LangQuery::create()->findOneByLocale($this->locale())?->getId();
-
         self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/content', $page->getId()), (string) $link->attr('href'));
-        self::assertStringContainsString('edit_language_id='.$languageId, (string) $link->attr('href'));
+        self::assertStringContainsString('edit_locale='.$this->locale(), (string) $link->attr('href'));
     }
 
     public function testThePageListSaysNothingWhenNoPageHasAProblem(): void
@@ -85,12 +82,12 @@ final class AccessibilityWarningScreensTest extends AdminScreenTestCase
         $image = (new LibraryImage())->setFileName(bin2hex(random_bytes(6)).'.jpg')->setWidth(800)->setHeight(600)->setDecorative(0);
         $image->setLocale($this->locale())->setTitle('Image');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         $page = $this->createPage($title, published: false);
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>%s</h2><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', htmlspecialchars($title), $image->getId())));
-        $writer->publish($page, $this->locale());
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>%s</h2><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', htmlspecialchars($title), $image->getId())));
+        $writer->publish((int) $page->getId(), $this->locale());
 
         return $page;
     }

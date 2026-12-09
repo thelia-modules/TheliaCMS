@@ -14,28 +14,28 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiFinishReason;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Preview\ComponentPreviewLink;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * A component made in the back office: asked for, looked at in the theme,
@@ -84,6 +84,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         $screen = $this->screen($location);
         self::assertSame('done', $screen->filter('[data-testid="cms-site-component-outcome"]')->attr('data-status'));
         self::assertSame(1, $screen->filter('[data-testid="cms-site-component-keep"]')->count());
+        self::assertMatchesRegularExpression('/\d+ turn\(s\), [\d.]+ s, \d+\.\d{3} USD/', $screen->filter('[data-testid="cms-site-component-outcome"]')->text(), 'Thelia knows what its calls cost: the outcome says it.');
         self::assertSame(3, $screen->filter('[data-testid="cms-site-component-props"] tbody tr')->count(), 'Every prop is listed: title, plans, tone.');
         self::assertNull(CmsComponentQuery::create()->findOneByCode('PriceTable'), 'Nothing is kept before the editor says so.');
 
@@ -223,7 +224,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
 
         $page = $this->createPage('Nos tarifs', published: false);
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $keep = $this->screen($breaking)->filter('[data-testid="cms-site-component-keep"]')->form();
         self::assertSame(302, $this->send('POST', $keep->getUri(), $keep->getPhpValues()));
@@ -242,7 +243,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         $repository->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
         $page = $this->createPage('Nos tarifs', published: false);
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $screen = $this->screen('/admin/cms/components/Site:PriceTable');
         self::assertSame(1, $screen->filter('[data-testid="cms-site-component-in-use"]')->count());
@@ -252,7 +253,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         self::assertSame(302, $this->send('POST', '/admin/cms/components/site/PriceTable/delete', ['_token' => $token]));
         self::assertNotNull($repository->find('PriceTable'), 'A component a page holds stays.');
 
-        $writer->saveContent($page, $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Tarifs</h2>'])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Tarifs</h2>'])]));
         $delete = $this->screen('/admin/cms/components/Site:PriceTable')->filter('[data-testid="cms-site-component-delete"]')->form();
         self::assertSame(302, $this->send('POST', $delete->getUri(), $delete->getPhpValues()));
         self::assertNull($repository->find('PriceTable'));
@@ -413,6 +414,29 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         self::assertSame('refused', $screen->filter('[data-testid="cms-site-component-outcome"]')->attr('data-status'));
         self::assertSame(0, $screen->filter('[data-testid="cms-site-component-keep"]')->count());
         self::assertSame(1, $screen->filter('[data-testid="cms-site-component-request"]')->count(), 'The editor may ask again.');
+    }
+
+    public function testAnEmptyRequestIsSaidAndNeverSentToTheGenerator(): void
+    {
+        $this->getService(SiteComponentRepository::class)->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
+        $this->getService(SectionCatalog::class)->reset();
+        $token = $this->tokenOfTheForm($this->screen(self::NEW), self::GENERATE);
+
+        self::assertSame(302, $this->send('POST', self::GENERATE, ['_token' => $token, 'request' => "  \n "]));
+
+        self::assertSame(self::NEW, parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_PATH));
+        self::assertSame(1, $this->screen(self::NEW)->filter('.alert-danger, .cms-toast--danger')->count(), 'The editor is told to say what the component is for.');
+        self::assertSame([], $this->api->requests, 'The API is not called.');
+
+        self::assertSame(302, $this->send('POST', self::GENERATE, ['_token' => $token, 'request' => '', 'component' => 'PriceTable']));
+        self::assertSame('/admin/cms/components/Site:PriceTable', parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_PATH), 'Back to the component it was asked for.');
+        self::assertSame([], $this->api->requests);
+    }
+
+    public function testTheGeneratorIsReachedByAPostOnly(): void
+    {
+        self::assertSame(405, $this->send('GET', self::GENERATE));
+        self::assertSame([], $this->api->requests);
     }
 
     public function testSeeingTheComponentsIsNotTheRightToMakeOne(): void

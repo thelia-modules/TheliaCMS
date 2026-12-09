@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The Publish button of the header of the content screen, of a page and of a
@@ -187,6 +187,6 @@ final class ContentPublishHeaderTest extends AdminScreenTestCase
     {
         $translator = $this->getService(TranslatorInterface::class);
 
-        return $translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME);
+        return $translator->trans($message, $parameters, TranslationDomain::NAME);
     }
 }

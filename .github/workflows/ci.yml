@@ -31,7 +31,7 @@ jobs:
           php-version: '8.3'
           coverage: none
           # The version thelia/thelia pins, so the module and the core agree.
-          tools: composer, php-cs-fixer:3.95.27
+          tools: composer, php-cs-fixer:3.95.32
 
       - name: Validate composer.json
         run: composer validate --strict
@@ -41,7 +41,8 @@ jobs:
 
       - name: Audit the dependencies
         # The module ships no lock file: resolve its requirements alone, as a
-        # shop requiring it would, and audit that resolution.
+        # shop requiring it would (the bundle comes from Packagist), and audit
+        # that resolution.
         if: ${{ !cancelled() }}
         run: |
           composer update --no-install --no-scripts --no-plugins --no-interaction --no-progress
@@ -52,9 +53,11 @@ jobs:
     # thelia/thelia on main with the themes on their development branch, the
     # module checked out in local/modules/TheliaCMS. Its two PHPUnit
     # configurations bootstrap from that place (../../../vendor/autoload.php and
-    # ../../../tests/bootstrap.php). One more run uses the lowest release of
-    # Thelia composer.json accepts, with the themes that release requires, and
-    # one follows the newest release line (see "Resolve the version of Thelia").
+    # ../../../tests/bootstrap.php). The bundle it requires (openstudio/cms-bundle)
+    # is installed from Packagist, like any dependency of the module. One more
+    # run uses the lowest release of Thelia composer.json accepts, with the
+    # themes that release requires, and one follows the newest release line
+    # (see "Resolve the version of Thelia").
     name: Tests (PHP ${{ matrix.php }}, Thelia ${{ matrix.thelia }})
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
@@ -156,7 +159,9 @@ jobs:
         # the themes it requires. The module sits in local/modules rather than
         # being required, so Composer never reads its composer.json: its own
         # dependencies are required from it here, every package but PHP, the
-        # core (the checkout above) and the installer.
+        # core (the checkout above) and the installer. The bundle
+        # (openstudio/cms-bundle) is one of them: it comes from Packagist, with
+        # the constraint the module writes (Thelia accepts beta stability).
         env:
           THELIA_REF: ${{ steps.thelia.outputs.ref }}
         run: |
@@ -239,6 +244,8 @@ jobs:
       - name: Static analysis
         # Once: the analysis reads the code for PHP 8.3, the lowest version the
         # module supports, whatever PHP runs it. It needs the Propel models
-        # test-prepare built under var/propel/test.
+        # test-prepare built under var/propel/test. The autoload file maps the
+        # rule of the architecture, a class of the tests of the module, before
+        # PHPStan builds its rules (see phpstan.dist.neon).
         if: ${{ !cancelled() && matrix.php == '8.3' && matrix.thelia == 'main' }}
-        run: vendor/bin/phpstan analyse -c local/modules/TheliaCMS/phpstan.dist.neon --memory-limit=-1 --no-progress --error-format=github
+        run: vendor/bin/phpstan analyse -c local/modules/TheliaCMS/phpstan.dist.neon --autoload-file=local/modules/TheliaCMS/phpstan-bootstrap.php --memory-limit=-1 --no-progress --error-format=github

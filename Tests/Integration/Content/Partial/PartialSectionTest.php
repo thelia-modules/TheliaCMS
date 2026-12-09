@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Partial;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Partial\PartialSection;
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
+use OpenStudio\CmsBundle\Partial\PartialProp;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Partial\PartialSection;
-use TheliaCMS\Content\PropType;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Partial\PartialProp;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Partial\FakePartial;
 
 /**
  * The partials of the site reach a document as sections: the page stores the
@@ -91,11 +91,11 @@ final class PartialSectionTest extends CmsIntegrationTestCase
     public function testAPageHoldingAPartialSectionIsPublishedWithThePlaceholderAndServedResolved(): void
     {
         $page = $this->createPage('Page avec bloc dynamique', published: false);
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', 'cms:richtext', ['html' => '<h1>Formulaire</h1>']),
             new Section('form', 'Partial:cms-form', ['form' => 1]),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
 

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Module;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Profile;
 use Thelia\Model\ProfileResourceQuery;
 use Thelia\Model\ResourceQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

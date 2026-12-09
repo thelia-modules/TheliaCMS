@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\TrashPurger;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Thelia\Core\Event\Maintenance\MaintenancePurgeEvent;
 use Thelia\Core\Event\TheliaEvents;
@@ -35,14 +36,7 @@ final readonly class TrashPurgeListener
     #[AsEventListener(event: TheliaEvents::MAINTENANCE_PURGE)]
     public function onMaintenancePurge(MaintenancePurgeEvent $event): void
     {
-        // A dry run reports and deletes nothing, as the other purges of the
-        // maintenance do.
-        $dryRun = $event->isDryRun();
-
-        $event->addResult(\sprintf(
-            '<comment>CMS pages past their time in the bin:</comment> <info>%d %s</info>',
-            $dryRun ? \count($this->purger->due()) : $this->purger->purge(),
-            $dryRun ? 'to delete' : 'deleted',
-        ));
+        // The dry run of the maintenance deletes no page either.
+        $event->addResult($this->purger->purgeDue($event->isDryRun())->line());
     }
 }

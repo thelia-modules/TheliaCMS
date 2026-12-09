@@ -14,26 +14,30 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Preview;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\ImageSection;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionAvailability;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionWrapper;
+use Propel\Runtime\Propel;
+use Psr\Log\AbstractLogger;
+use Psr\Log\NullLogger;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionAvailability;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Preview\ComponentPreviewLink;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * What is kept of the props typed in the controls of the page of a component:
@@ -145,7 +149,7 @@ final class ComponentSaveTest extends AdminScreenTestCase
         $before = (string) $this->content($page)?->getPublishedHtml();
 
         self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>Typed in the controls</p>'])));
-        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_language_id=%d', $page->getId(), Lang::getDefaultLanguage()->getId()), $this->client->getResponse()->headers->get('Location'));
+        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_locale=%s', $page->getId(), Lang::getDefaultLanguage()->getLocale()), $this->client->getResponse()->headers->get('Location'));
 
         $sections = Document::fromJson((string) $this->content($page)?->getDraftDocument())->sections;
         self::assertCount(2, $sections);
@@ -189,14 +193,14 @@ final class ComponentSaveTest extends AdminScreenTestCase
         self::assertStringEndsWith($component, (string) $this->client->getResponse()->headers->get('Location'), 'A page that does not exist.');
         self::assertStringContainsString('does not exist', $this->flashes());
 
-        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: 999999)));
+        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: 'xx_XX')));
         self::assertStringEndsWith($component, (string) $this->client->getResponse()->headers->get('Location'), 'A language the shop has not.');
 
         // A language the shop has, turned off: the same refusal, said as such.
         $off = LangQuery::create()->filterById(Lang::getDefaultLanguage()->getId(), Criteria::NOT_EQUAL)->findOne();
         self::assertNotNull($off, 'The shop of the tests has a second language.');
         $off->setActive(0)->save();
-        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: (int) $off->getId())));
+        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: (string) $off->getLocale())));
         self::assertStringEndsWith($component, (string) $this->client->getResponse()->headers->get('Location'), 'A language turned off.');
         self::assertStringContainsString('not active', $this->flashes());
 
@@ -208,15 +212,14 @@ final class ComponentSaveTest extends AdminScreenTestCase
 
     /**
      * The page of the component shows no draft: the version checked is the
-     * one read with the draft the section goes into. A save landed between
-     * that read and the write is refused, not written over. The read is made
-     * stale here through the instance pool of Propel, which keeps the row the
-     * test loaded while the version moves in the table.
-     *
-     * Sabotage: pass no version to saver() in addComponentToPage(): the
-     * section is written over the save that landed.
+     * one read with the draft the section goes into. The read goes through the
+     * storage port, so it gives the table and never an instance the pool of
+     * Propel kept: a save that landed before the read is the draft the section
+     * is added to (and the version it moves), not a refusal. A save landing
+     * between the read and the write is the window of `DraftLock::claim()`,
+     * shown by two processes in `DraftRaceTest` and `DraftVersionTest`.
      */
-    public function testASaveLandedDuringTheAdditionRefusesIt(): void
+    public function testASaveLandedBeforeTheReadIsTheDraftTheSectionIsAddedTo(): void
     {
         $page = $this->pageWithAParagraph();
         $token = $this->tokenOfTheControls(RichTextSection::NAME);
@@ -225,6 +228,58 @@ final class ComponentSaveTest extends AdminScreenTestCase
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page_content SET draft_version = draft_version + 1 WHERE id = %d', $content->getId()));
 
         self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>Typed</p>'])));
+        self::assertStringContainsString('/content', (string) $this->client->getResponse()->headers->get('Location'));
+
+        CmsPageContentTableMap::clearInstancePool();
+        self::assertCount(2, Document::fromJson((string) $this->content($page)?->getDraftDocument())->sections, 'The section was added.');
+    }
+
+    /**
+     * A save that lands after the screen read the draft, before the
+     * section is written: the version the screen read is stale, and the add is
+     * refused, not written over. The window is made here by a logger on the
+     * connection of Propel (the services of the container are already built,
+     * none can be replaced): when the claim of the storage port has found the
+     * row and is about to lock it, the version moves in the table, as a save of another editor.
+     *
+     * Sabotage: pass no version to saver() in addComponentToPage(): the
+     * section is written over the save that landed.
+     */
+    public function testASaveLandingBetweenTheReadAndTheWriteRefusesTheAddition(): void
+    {
+        $page = $this->pageWithAParagraph();
+        $token = $this->tokenOfTheControls(RichTextSection::NAME);
+        $content = $this->content($page);
+        \assert(null !== $content);
+        $connection = Propel::getConnection('TheliaMain');
+        \assert($connection instanceof ConnectionWrapper);
+        $bump = \sprintf('UPDATE cms_page_content SET draft_version = draft_version + 1 WHERE id = %d', $content->getId());
+        $landed = 0;
+        $connection->setLogger(new class($connection, $bump, $landed) extends AbstractLogger {
+            public function __construct(private readonly ConnectionWrapper $connection, private readonly string $bump, public int &$landed)
+            {
+            }
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                // The claim of the port looks the row up by its key (the id alone), then locks it: the save lands between the two.
+                if (0 === $this->landed && str_starts_with((string) $message, 'SELECT `cms_page_content`.`id` AS "Id" FROM `cms_page_content`')) {
+                    $this->landed = 1;
+                    $this->connection->useDebug(false);
+                    $this->connection->exec($this->bump);
+                }
+            }
+        });
+        $connection->useDebug(true);
+
+        try {
+            self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>Typed</p>'])));
+        } finally {
+            $connection->useDebug(false);
+            $connection->setLogger(new NullLogger());
+        }
+
+        self::assertSame(1, $landed, 'The save landed between the read and the claim.');
         self::assertStringEndsWith('/admin/cms/components/'.RichTextSection::NAME, (string) $this->client->getResponse()->headers->get('Location'), 'Back to the page of the component.');
         self::assertStringContainsString('nothing was added', $this->flashes());
 
@@ -335,9 +390,10 @@ final class ComponentSaveTest extends AdminScreenTestCase
      *
      * @return array<string, mixed>
      */
-    private function added(string $token, CmsPage $page, array $props, ?int $pageId = null, ?int $language = null, array $raw = []): array
+    private function added(string $token, CmsPage $page, array $props, ?int $pageId = null, ?string $language = null, array $raw = []): array
     {
-        return ['_token' => $token, 'page' => $pageId ?? $page->getId(), 'language' => $language ?? Lang::getDefaultLanguage()->getId()] + ([] !== $raw ? $raw : [self::FORM => $props]);
+        // The language is posted by its locale, as the select of the page of the component names it.
+        return ['_token' => $token, 'page' => $pageId ?? $page->getId(), 'language' => $language ?? Lang::getDefaultLanguage()->getLocale()] + ([] !== $raw ? $raw : [self::FORM => $props]);
     }
 
     private function addUrl(string $name): string

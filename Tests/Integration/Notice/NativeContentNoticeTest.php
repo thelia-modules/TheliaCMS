@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Notice;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminController;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\Console\Event\ConsoleTerminateEvent;
@@ -32,7 +33,6 @@ use Thelia\Tools\TokenProvider;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Notice\NativeContentNotice;
 use TheliaCMS\Notice\NativeContentNoticeController;
-use TheliaCMS\Page\Admin\CmsPageAdminController;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

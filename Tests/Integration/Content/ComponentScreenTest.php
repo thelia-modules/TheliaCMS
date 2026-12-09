@@ -15,25 +15,25 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Content;
 
 use FlexyBundle\Toolkit\StoryProviderInterface;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentRenderer;
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAvailability;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\CatalogSheet;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\Tool\ReadSectionTool;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentRenderer;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAvailability;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Generation\Admin\ToolkitLink;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\CatalogSheet;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\Tool\ReadSectionTool;
-use TheliaCMS\Security\CmsResources;
+use TheliaCMS\Tests\Integration\Generation\TargetOfPage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -253,7 +253,7 @@ final class ComponentScreenTest extends AdminScreenTestCase
     {
         self::assertSame(302, $this->toggle(self::COMPONENT, false));
 
-        $target = GenerationTarget::page($this->createPage('Page revised with a disabled component'), $this->locale());
+        $target = TargetOfPage::of($this->createPage('Page revised with a disabled component'), $this->locale());
         $document = new Document([new Section('contact', self::COMPONENT, ['form' => 1])]);
         $request = GenerationRequest::revision($target, $this->locale(), $document, new Brief('Shorter.'));
 

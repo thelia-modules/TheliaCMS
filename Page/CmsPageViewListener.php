@@ -14,17 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\PageResponder;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
-use TheliaCMS\Http\CacheTags;
-use TheliaCMS\Http\ContentSecurityPolicyListener;
-use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -37,9 +32,8 @@ use TheliaCMS\TheliaCMS;
 final readonly class CmsPageViewListener
 {
     public function __construct(
-        private LangService $langService,
-        private PublishedPageRepository $pages,
-        private CmsPageRenderer $renderer,
+        private Languages $languages,
+        private PageResponder $responder,
     ) {
     }
 
@@ -65,42 +59,6 @@ final readonly class CmsPageViewListener
             throw new NotFoundHttpException();
         }
 
-        // The home page is reachable both on "/" and on its own slug. Serving
-        // the same content twice is duplicate content, so the slug redirects.
-        if ($pageId === (int) TheliaCMS::getConfigValue('home_page_id', 0) && '/' !== $request->getPathInfo()) {
-            $event->setResponse(new RedirectResponse('/', Response::HTTP_MOVED_PERMANENTLY));
-
-            return;
-        }
-
-        $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
-        $page = $this->pages->find($pageId, $locale);
-
-        if (null === $page) {
-            // Serving another locale under this URL would index the wrong
-            // language, so a page not published in the requested locale is a
-            // 404, not a fallback.
-            throw new NotFoundHttpException();
-        }
-
-        if (null !== $page->canonical) {
-            $request->attributes->set(TheliaCMS::PAGE_CANONICAL_ATTRIBUTE, $page->canonical);
-        }
-
-        $request->attributes->set(TheliaCMS::SERVED_PAGE_ATTRIBUTE, $pageId);
-
-        $response = new Response($this->renderer->render($page));
-
-        if ($page->noindex) {
-            $response->headers->set('X-Robots-Tag', 'noindex'.($page->nofollow ? ', nofollow' : ''));
-        }
-
-        // The headers are written on kernel.response, once the session
-        // listener has had its say about cookies: whether this answer may be
-        // shared depends on them.
-        $request->attributes->set(PageCacheListener::TAGS_ATTRIBUTE, CacheTags::forPage($pageId));
-        ContentSecurityPolicyListener::mark($request);
-
-        $event->setResponse($response);
+        $event->setResponse($this->responder->respond($request, $pageId, $this->languages->visitor()->locale));
     }
 }

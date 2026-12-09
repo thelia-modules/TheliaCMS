@@ -38,9 +38,10 @@ use PHPStan\Rules\RuleErrorBuilder;
  */
 final class ContentDoesNotDependOnGenerationRule implements Rule
 {
-    private const string CONTENT = 'TheliaCMS\Content\\';
+    /** Content and Generation each live in the core and in the Thelia adapter. */
+    private const array CONTENT = ['TheliaCMS\Content\\', 'OpenStudio\CmsBundle\Content\\'];
 
-    private const string GENERATION = 'TheliaCMS\Generation\\';
+    private const array GENERATION = ['TheliaCMS\Generation\\', 'OpenStudio\CmsBundle\Generation\\'];
 
     public function getNodeType(): string
     {
@@ -52,14 +53,14 @@ final class ContentDoesNotDependOnGenerationRule implements Rule
         $errors = [];
 
         foreach ($node->getNodes() as $statement) {
-            if (!$statement instanceof Node\Stmt\Namespace_ || null === $statement->name || !str_starts_with($statement->name->toString().'\\', self::CONTENT)) {
+            if (!$statement instanceof Node\Stmt\Namespace_ || null === $statement->name || !self::startsWithOneOf($statement->name->toString().'\\', self::CONTENT)) {
                 continue;
             }
 
             foreach ((new NodeFinder())->findInstanceOf($statement->stmts, Node\Name::class) as $name) {
                 $resolved = ltrim($name->getAttribute('resolvedName', $name)->toString(), '\\');
 
-                if (!str_starts_with($resolved.'\\', self::GENERATION)) {
+                if (!self::startsWithOneOf($resolved.'\\', self::GENERATION)) {
                     continue;
                 }
 
@@ -71,5 +72,17 @@ final class ContentDoesNotDependOnGenerationRule implements Rule
         }
 
         return $errors;
+    }
+
+    /** @param list<string> $prefixes */
+    private static function startsWithOneOf(string $name, array $prefixes): bool
+    {
+        foreach ($prefixes as $prefix) {
+            if (str_starts_with($name, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

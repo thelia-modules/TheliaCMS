@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\PageDraft;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * Cases about what is advertised per language: a page published in several
@@ -39,9 +40,9 @@ trait PublishesInOtherLanguages
     protected function publishIn(CmsPage $page, string $locale, string $title): void
     {
         $writer = $this->writer();
-        $writer->saveDraft($page, $locale, new PageDraft(title: $title));
-        $writer->saveContent($page, $locale, Document::richText(\sprintf('<h2>%s</h2>', $title)));
-        $writer->publish($page, $locale);
+        SavedDraft::of($writer, $page, $locale, new PageDraft(title: $title));
+        $writer->saveContent((int) $page->getId(), $locale, Document::richText(\sprintf('<h2>%s</h2>', $title)));
+        $writer->publish((int) $page->getId(), $locale);
     }
 
     protected function markNoindexIn(CmsPage $page, string $locale): void

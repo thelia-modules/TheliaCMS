@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Media\Admin\MediaUsageFinder;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -43,9 +44,21 @@ final class PageImageTest extends CmsIntegrationTestCase
         self::assertSame('Une façade au soleil', $published->image->alt);
     }
 
+    public function testThePreviewOfTheDraftCarriesTheImageToo(): void
+    {
+        $image = $this->cmsImage('draft-image.jpg', alt: 'Un brouillon illustré');
+        $page = $this->createPage('Brouillon illustré', published: false);
+        $page->setImageId((int) $image->getId())->save();
+
+        $draft = $this->getService(PublishedPageRepository::class)->draft((int) $page->getId(), $this->locale());
+
+        self::assertSame((int) $image->getId(), $draft?->image?->id);
+        self::assertSame('Un brouillon illustré', $draft->image->alt);
+    }
+
     public function testAVideoLeftAsTheImageOfAPageIsNoImageOfThePublishedPage(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $page = $this->createPage('Page à vidéo');
         $page->setImageId((int) $video->getId())->save();
 
@@ -85,7 +98,7 @@ final class PageImageTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page illustrée à copier');
         $page->setImageId((int) $image->getId())->save();
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
         self::assertSame((int) $image->getId(), $copy->getImageId());
     }
@@ -117,7 +130,7 @@ final class PageImageTest extends CmsIntegrationTestCase
         $usages = $finder->pagesUsing($imageId);
 
         self::assertCount(1, $usages);
-        self::assertSame((int) $page->getId(), (int) $usages[0]['page']->getId());
+        self::assertSame((int) $page->getId(), $usages[0]['pageId']);
         self::assertSame([$imageId => 1], $finder->countsFor([$imageId]), 'The media grid would show the image as unused.');
     }
 
@@ -127,7 +140,7 @@ final class PageImageTest extends CmsIntegrationTestCase
         $image->setDecorative($decorative ? 1 : 0);
         $image->setLocale($this->locale())->setFileName($fileName)->setTitle($fileName)->setAlt($alt);
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

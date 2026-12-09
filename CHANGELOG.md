@@ -7,6 +7,94 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-09
+
+### What a theme or a module written for 2.x meets
+
+The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of TheliaCMS lives in the bundle, under
+`OpenStudio\CmsBundle\`. It holds every fix of 2.43.4. The list of every class of 2.43.4, the last 2.x release, and where it is now is in
+[UPGRADE-3.0.md](UPGRADE-3.0.md); the changes of the bundle itself are in [CHANGELOG.md of the bundle](https://github.com/openstudio-fr/cms-bundle/blob/main/CHANGELOG.md).
+
+**Still answered, deprecated, removed in 4.0** (each use reports a deprecation of `thelia/cms-module` 3.0):
+
+- The five classes the README of 2.43.1 documents, under their old names, aliased to the bundle: `TheliaCMS\Content\Kind\ContentKind`,
+  `TheliaCMS\Page\Kind\KindContents`, `TheliaCMS\Form\SubmissionCheckEvent`, `TheliaCMS\Page\PublishedPage` and
+  `TheliaCMS\Page\PageImage`. The service `TheliaCMS\Page\Kind\KindContents` is a public, deprecated alias of the registry of the
+  bundle, so a constructor that types it by that name is wired. A host that names none of them reads none of the alias files.
+  PHP never autoloads a class to check a type, so the module lists the aliases the wired services mention
+  (`LegacyClassesCompiler`) and loads them at every boot (`LegacyClassesBoot`); a type hint alone in code no service uses loads
+  nothing. `composer dump-autoload --classmap-authoritative` breaks the aliases.
+- The event of the form check under its old name: a listener (`#[AsEventListener]`) typed on `TheliaCMS\Form\SubmissionCheckEvent`
+  and a subscriber that names that class are called, and their refusal refuses the message. A listener added at run time
+  (`addListener('TheliaCMS\Form\SubmissionCheckEvent', …)`) is not: write the new name.
+- `@TheliaCMSModule/front/<template>.html.twig` for the templates that moved to the bundle (`cmspage`, `consent`, `maintenance`,
+  `edit-button`, `cms-search`, `cms-page-documents`, `cms-page-content-preview`, `component-preview-refusal`, `partials/*`): the
+  module's own three keep being read from the module.
+- The domain `theliacms` for the texts of the core (`'…'|trans({}, 'theliacms')`): the catalogues of the bundle are read under it
+  too, behind the sixteen texts the module owns.
+- The eight old service tags (`thelia_cms.content_kind`, `thelia_cms.section`, `thelia_cms.section_provider`, `thelia_cms.partial`,
+  `thelia_cms.place_writer`, `thelia_cms.generator_tool`, `thelia_cms.cache_purger`, `theliacms.svg_optimization_level`): a service
+  that carries one is collected under the new name, attributes included.
+
+**Breaks** (change the code, nothing answers to the old name):
+
+- The other classes renamed to `OpenStudio\CmsBundle\…` (579 files of the 775 of 2.43.4, see [UPGRADE-3.0.md](UPGRADE-3.0.md)): the
+  `use` lines, `Resource` classes of a service definition, and the identifier of every service of a class that moved (a service
+  is now registered under the new class name).
+- The prefix of the log messages the core writes is `OpenStudioCMS:` (13 files of the core); the adapter keeps `TheliaCMS:`. A
+  log filter on the old prefix misses them.
+- `ThemeSections::FLEXY` and `ThemeSections::FLEXY_HEADING_STYLES` are gone: use `ThemeSections::HEADING_LOOKS`.
+- Not a break, but worth a look: a text of the core a shop overrode in `local/I18n/symfony/<domain>.<locale>.yaml` applies to what
+  Twig renders and to the texts the core translates in PHP (flash messages, form errors, e-mails), under `openstudio_cms` first,
+  then under `theliacms` (deprecated, removed in 4.0): see "A Thelia shop that overrides a text of the module in `local/I18n`" in
+  [Upgrading](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/site/docs/upgrading.md).
+
+### Added
+
+- A Flexy theme without its toolkit (`FlexyBundle\Controller\ToolkitController` no longer exists) with the component showcase 0.5 or later:
+  the module gives its two pages of sections ("All sections", "CMS icons", same slugs, status ready, "All sections" marked as
+  needing data) to the library `flexy` of the showcase (`Content/Section/SectionShowcasePages`, `Example::$library`) and no longer
+  registers `SectionStories`, so the registry of the showcase does not see a slug twice. With the toolkit, or with a showcase older
+  than 0.5, nothing changes; without the showcase, no page is given and no link is drawn.
+- The links "See it in the showcase" of the list of components, of a component and of the content editor open the showcase in that
+  case: the page `cms-all-sections` for the general link, the bare preview of that page at its section for a component (new tab).
+  They follow the access rule of the showcase (debug, or a back-office administrator), no longer `THEME_TOOLKIT`.
+- The shop's overrides reach the PHP of the core (lot 9L): `Locale/ShopTranslationsCompiler` gives every service of the core (a class
+  of `OpenStudio\CmsBundle\`) `Locale/ShopOverridingTranslator` where it would receive the translator of Thelia (69 services; a
+  service that names its translator itself, `SectionChoices`, keeps it). For a text asked under `openstudio_cms`, the translator
+  says the override of `local/I18n` under `openstudio_cms`, then under `theliacms` (deprecated: `trigger_deprecation('thelia/cms-module', '3.0', …)`),
+  then the text of the core from the translator of Thelia. What counts as an override is what the framework translator holds for
+  those two domains (`getCatalogue($locale)->defines()`), which is the overlay of the shop alone. The sixteen texts of the module and
+  the texts asked under another domain are untouched.
+- The files a repository of the module needs sit in the module: `.gitattributes` (what develops and checks the module is left
+  out of the archive Composer installs), `.gitignore`, `.github/workflows/ci.yml` (the module checked out in `local/modules/TheliaCMS`
+  of a Thelia install, the bundle from Packagist) and `.github/workflows/release.yml`.
+- `Tests/PHPStan/ContentDoesNotDependOnGenerationRule.php`: the rule of the architecture that spans the adapter (the content depends
+  on nothing of the generation) is a copy of the one of the bundle, read by the analysis of the module from its own folder.
+
+### Changed
+
+- The links of the list of components and of a component read "See how they render in the showcase" and "See it in the showcase"
+  (`openstudio_cms` catalogue, `en_US` and `fr_FR`): they open the component showcase, which is also where the toolkit of the Flexy theme
+  leads its pages.
+- The bundle is required as `^1.0.2` (the flag `@dev` of a dependency was ignored by Composer): `1.0.2` is the first release of
+  the bundle that holds the fixes of 2.43.2 to 2.43.4, so a site moving from 2.43.4 keeps them.
+- `phpstan-bootstrap.php` maps the rule from the folder of the module, no longer from the installed bundle, whose archive does not
+  hold `Tests/PHPStan/`.
+- `ComponentBenchReplayTest` skips itself outside the repository `openstudio-fr/cms-bundle`: the bench (`docs/evaluation/`,
+  `Tests/Fixtures/component-bench/`) lives there, not in the module alone. `SchemaReferenceTest` moved to the tests of the bundle.
+- The tests that read a file of the bundle (`translations/`, `templates/`) read it from the installed bundle, not from the folder
+  above the module.
+- The image of a share (`og:image`, `twitter:image`) follows the configured address of the site, as the canonical address does,
+  instead of the host of the request. A site answered at its own address sees no change; a request that carries another host
+  (a local address, a proxy that rewrites it) now gets the configured address in these two tags.
+
+### Fixed
+
+- A text of the core a shop overrides under the old domain `theliacms` in `local/I18n/symfony/` is said again from the PHP of the
+  core on a host that registers the bundle in `config/bundles.php` (Flex does): the catalogue of the framework then holds the
+  core's own texts under `openstudio_cms`, and the new domain won over the override for every text.
+
 ## [2.43.2] - 2026-12-08
 
 ### Fixed

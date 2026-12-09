@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Partial;
 
+use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Category;
 use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Partial\Catalogue\PickablePages;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

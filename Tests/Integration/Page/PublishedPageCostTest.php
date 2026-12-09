@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageListQuery;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageI18nQuery;
-use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsPageTypeDefinitionTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\PageListQuery;
-use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
@@ -120,20 +120,20 @@ final class PublishedPageCostTest extends CmsIntegrationTestCase
             $title = \sprintf('Recette du coût %d-%d', ++$run, $index);
             $page = $this->createPage($title, published: false);
             $page->setPageType(self::TYPE);
-            $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title, fields: ['servings' => $index, 'tip' => 'Servir chaud.']));
-            $this->writer()->publish($page, $this->locale());
+            SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title, fields: ['servings' => $index, 'tip' => 'Servir chaud.']));
+            $this->writer()->publish((int) $page->getId(), $this->locale());
             $pages[] = $page;
         }
 
         return $pages;
     }
 
-    private function tagged(CmsTag $tag, int $count): void
+    private function tagged(StoredTag $tag, int $count): void
     {
         static $run = 0;
 
         for ($index = 1; $index <= $count; ++$index) {
-            $this->createPage(\sprintf('Page étiquetée %d-%d', ++$run, $index))->setTagId($tag->getId())->save();
+            $this->createPage(\sprintf('Page étiquetée %d-%d', ++$run, $index))->setTagId($tag->id)->save();
         }
     }
 

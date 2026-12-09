@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -73,12 +73,13 @@ final class PageListReturnTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Returning page');
         $languageId = Lang::getDefaultLanguage()->getId();
+        $locale = Lang::getDefaultLanguage()->getLocale();
 
         foreach (['https://elsewhere.example/admin', '//elsewhere.example', 'q=x&next=/admin/logout'] as $return) {
             $settings = $this->screen(\sprintf('/admin/cms/pages/%d?%s', $page->getId(), http_build_query(['edit_language_id' => $languageId, 'return' => $return])));
 
             self::assertSame(
-                \sprintf('/admin/cms/pages?edit_language_id=%d', $languageId),
+                \sprintf('/admin/cms/pages?edit_locale=%s', $locale),
                 $settings->filter('[data-testid="cms-page-back-to-list"]')->attr('href'),
                 \sprintf('"%s" is not a list of filters, and the way back ignores it.', $return),
             );

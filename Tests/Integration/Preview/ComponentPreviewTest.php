@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Preview;
 
+use OpenStudio\CmsBundle\Content\ImageSection;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Generation\Admin\SectionFormBuilder;
-use TheliaCMS\Preview\ComponentPreviewLink;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The frame that draws any component of the catalogue in the theme, with its

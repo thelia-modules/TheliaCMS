@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Vitrine;
 
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Settings\SiteMode;
 use TheliaCMS\TheliaCMS;
 
 /**

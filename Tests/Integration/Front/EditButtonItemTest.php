@@ -14,6 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Front;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Front\EditButtonPlaceWriter;
+use OpenStudio\CmsBundle\Http\PageCacheListener;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -23,21 +30,14 @@ use Thelia\Model\Admin;
 use Thelia\Model\Lang;
 use Thelia\Model\ModuleConfigQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItem;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentThemeHook;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Front\EditButtonThemeHook;
-use TheliaCMS\Http\PageCacheListener;
+use TheliaCMS\Catalogue\ItemContentPlaceWriter;
 use TheliaCMS\Preview\ItemPreviewLink;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
  * The button on the page of a catalogue item: drawn when the page printed the
  * published document of its own item, the way Flexy prints it (the hooks of
- * ItemContentThemeHook), and asked at the bottom of the body afterwards.
+ * ItemContentPlaceWriter), and asked at the bottom of the body afterwards.
  */
 final class EditButtonItemTest extends CmsIntegrationTestCase
 {
@@ -207,11 +207,11 @@ final class EditButtonItemTest extends CmsIntegrationTestCase
      */
     private function printOnThePage(string $hookName, array $parameters): void
     {
-        $this->getService(ItemContentThemeHook::class)->render($hookName, $parameters);
+        $this->getService(ItemContentPlaceWriter::class)->write($hookName, $parameters);
     }
 
     private function bottomOfThePage(): string
     {
-        return $this->getService(EditButtonThemeHook::class)->render(EditButtonThemeHook::HOOK, []);
+        return $this->getService(EditButtonPlaceWriter::class)->write(EditButtonPlaceWriter::HOOK, []);
     }
 }

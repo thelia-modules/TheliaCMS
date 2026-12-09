@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\MessageRole;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
-use Thelia\Domain\Ai\AiGatewayInterface;
-use Thelia\Domain\Ai\AiMessageRole;
-use Thelia\Domain\Ai\AiRequest;
-use Thelia\Domain\Ai\AiResponse;
-use Thelia\Domain\Ai\Stream\StreamCompleted;
 
 /**
- * The gateway of the core with a memory: it hands every call to the real one
+ * The gateway of the product with a memory: it hands every call to the real one
  * and keeps what was sent (the system prompt, the messages) and the raw text
  * of every answer, streamed or not. The events of a stream go through as they
  * come, so what the generator reads is unchanged.
@@ -30,9 +30,9 @@ use Thelia\Domain\Ai\Stream\StreamCompleted;
  * One instance per trial: a trial is one conversation.
  */
 #[Exclude]
-final class RecordingAiGateway implements AiGatewayInterface
+final class RecordingAiGateway implements Gateway
 {
-    /** @var list<AiRequest> */
+    /** @var list<GatewayRequest> */
     private array $requests = [];
 
     /** @var list<string> */
@@ -40,11 +40,11 @@ final class RecordingAiGateway implements AiGatewayInterface
 
     private string $model = '';
 
-    public function __construct(private readonly AiGatewayInterface $inner)
+    public function __construct(private readonly Gateway $inner)
     {
     }
 
-    public function complete(AiRequest $request): AiResponse
+    public function complete(GatewayRequest $request): GatewayResponse
     {
         $this->requests[] = $request;
         $response = $this->inner->complete($request);
@@ -53,12 +53,12 @@ final class RecordingAiGateway implements AiGatewayInterface
         return $response;
     }
 
-    public function stream(AiRequest $request): iterable
+    public function stream(GatewayRequest $request): iterable
     {
         $this->requests[] = $request;
 
         foreach ($this->inner->stream($request) as $event) {
-            if ($event instanceof StreamCompleted) {
+            if ($event instanceof StreamEnd) {
                 $this->keep($event->response);
             }
 
@@ -80,7 +80,7 @@ final class RecordingAiGateway implements AiGatewayInterface
     public function user(): string
     {
         foreach ($this->requests[0]->messages ?? [] as $message) {
-            if (AiMessageRole::User === $message->role) {
+            if (MessageRole::User === $message->role) {
                 return $message->content;
             }
         }
@@ -111,7 +111,7 @@ final class RecordingAiGateway implements AiGatewayInterface
         return $this->model;
     }
 
-    private function keep(AiResponse $response): void
+    private function keep(GatewayResponse $response): void
     {
         $this->answers[] = $response->text;
         $this->model = $response->model;

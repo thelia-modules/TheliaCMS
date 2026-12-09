@@ -1,0 +1,97 @@
+<title>Edit the tag - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-tag-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#tags" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Recette    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/tags">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to tags
+            </a>
+            </div>
+</div>
+
+    <p class="text-muted">Carried by 1 page(s), the bin included. Renaming or recoloring it changes the label on each of them.
+        <button type="button" class="btn btn-link p-0 align-baseline"
+        data-cms-linked-pages
+        data-url="/admin/cms/linked-pages/tag?key=TAG"
+        data-title="Pages of Recette"
+        data-close="Close"
+        data-loading="Loading…"
+        data-failed="The list could not be loaded. Try again."
+        aria-haspopup="dialog"
+        aria-label="Show the pages of Recette: 1"
+        data-testid="cms-tag-pages-open">See the pages</button>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/linked-pages.js?v=VERSION" defer></script>
+</p>
+
+    <div class="card">
+        <div class="card-body">
+            <form name="page_tag" method="post" action="/admin/cms/tags/TAG">
+                <input type="hidden" name="_token" value="TOKEN">
+                <div class="mb-3"><label for="page_tag_name" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Shown as it is on every page that carries it, in every language.</small></label><input type="text" id="page_tag_name" name="page_tag[name]" required="required" class="form-control" value="Recette" /></div>
+                <div class="mb-3"><div id="page_tag_color"><div class="form-check mb-3"><input type="checkbox" id="page_tag_color_colored" name="page_tag[color][colored]" class="form-check-input" value="1"><label for="page_tag_color_colored" class="form-check-label">Give the tag a color</label></div><div class="mb-3"><label for="page_tag_color_background" class="form-label required">
+            <span class="bo-form-label__text">Background</span><span class="bo-form-label__required" aria-hidden="true">*</span></label>                    <input type="color" id="page_tag_color_background" name="page_tag[color][background]" class="form-control form-control-color" value="#6c757d" /></div><div class="form-check mb-3"><input type="checkbox" id="page_tag_color_automatic_text" name="page_tag[color][automatic_text]" class="form-check-input" value="1" checked="checked"><label for="page_tag_color_automatic_text" class="form-check-label">Text in black or white, whichever reads best on the background</label></div><div class="mb-3"><label for="page_tag_color_text" class="form-label required">
+            <span class="bo-form-label__text">Text</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Used when the box above is unticked.</small></label>                    <input type="color" id="page_tag_color_text" name="page_tag[color][text]" class="form-control form-control-color" value="#ffffff" /></div></div></div>
+                <button class="btn btn-primary" type="submit" data-testid="cms-tag-rename">
+                    Save
+                </button>
+            <input type="hidden" id="page_tag__token" name="page_tag[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+        </div>
+    </div>
+                        
+                    </main>
+<li class="nav-item" data-testid="bo-nav-cms">
+    <a href="#bo-nav-cms-collapse" data-bs-toggle="collapse" aria-expanded="true" class="nav-link bo-side-nav__toggle active">
+        <i class="bi bi-layout-text-window me-2" aria-hidden="true"></i>
+        CMS
+        <i class="bi bi-chevron-right ms-auto bo-side-nav__chevron" aria-hidden="true"></i>
+    </a>
+    <ul class="nav flex-column collapse show" id="bo-nav-cms-collapse">
+                    <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/pages">Pages</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/settings/page-types" data-testid="bo-nav-cms-page-templates">Page templates</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/tags" data-testid="bo-nav-cms-tags">Tags</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/zones/header" data-testid="bo-nav-cms-header-zone">Header zone</a>
+            </li>
+                                    <li class="nav-item" data-testid="bo-nav-cms-folders">
+                <a class="nav-link" href="/admin/folders">Folders</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/menus">Menus</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/forms">Forms</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/media">Media</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/components" data-testid="bo-nav-cms-components">Components</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/skills" data-testid="bo-nav-cms-skills">Skills</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/settings">Settings</a>
+            </li>
+                            <li class="nav-item">
+                <a class="nav-link" href="/admin/cms/documentation" data-testid="bo-nav-cms-documentation">Documentation</a>
+            </li>
+            </ul>
+</li>

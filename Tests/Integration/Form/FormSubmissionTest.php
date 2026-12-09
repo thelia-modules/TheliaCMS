@@ -14,6 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\AntiSpam;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Front\CmsFormSubmitController;
+use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
+use OpenStudio\CmsBundle\Form\VisitorFingerprint;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -23,16 +33,6 @@ use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\AntiSpam;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Form\Front\CmsFormSubmitController;
-use TheliaCMS\Form\Front\SubmissionFlash;
-use TheliaCMS\Form\SubmissionCheckEvent;
-use TheliaCMS\Form\VisitorFingerprint;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -46,6 +46,8 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  */
 final class FormSubmissionTest extends CmsIntegrationTestCase
 {
+    use ReadsStoredForms;
+
     private const string CODE = 'contact-test-chain';
 
     private const string WRITER = 'jeanne@example.com';
@@ -92,7 +94,7 @@ final class FormSubmissionTest extends CmsIntegrationTestCase
         $outcome = $this->post($this->answers(), '203.0.113.10');
 
         self::assertTrue($outcome['sent'] ?? false);
-        $kept = CmsFormSubmissionQuery::create()->filterByFormId($this->form()->getId())->find();
+        $kept = CmsFormSubmissionQuery::create()->filterByFormId($this->form()->id)->find();
         self::assertCount(1, $kept);
         self::assertSame(self::WRITER, $kept[0]->getEmail());
         self::assertSame($this->getService(VisitorFingerprint::class)->of('203.0.113.10'), $kept[0]->getIpHash());
@@ -208,11 +210,11 @@ final class FormSubmissionTest extends CmsIntegrationTestCase
 
         $this->post($this->answers(), '203.0.113.15');
 
-        $kept = CmsFormSubmissionQuery::create()->filterByFormId($this->form()->getId())->findOne();
+        $kept = CmsFormSubmissionQuery::create()->filterByFormId($this->form()->id)->findOne();
         self::assertNotNull($kept);
         self::assertSame('new', $kept->getStatus(), 'An answer arrives as new.');
 
-        $link = \sprintf('/admin/cms/forms/%d/submissions#cms-submission-%d', $this->form()->getId(), $kept->getId());
+        $link = \sprintf('/admin/cms/forms/%d/submissions#cms-submission-%d', $this->form()->id, $kept->getId());
         $mails = $this->mails();
         self::assertStringContainsString($link, (string) $mails[0]->getTextBody());
         self::assertStringContainsString($link, (string) $mails[0]->getHtmlBody());
@@ -340,9 +342,7 @@ final class FormSubmissionTest extends CmsIntegrationTestCase
         string $receiptBody = '',
     ): void {
         $writer = $this->getService(CmsFormWriter::class);
-        $form = new CmsForm();
-
-        $writer->save($form, $this->locale(), new FormSettings(
+        $id = $writer->save(null, $this->locale(), new FormSettings(
             code: self::CODE,
             active: $active,
             recipients: $recipients,
@@ -359,16 +359,17 @@ final class FormSubmissionTest extends CmsIntegrationTestCase
             receiptSubject: '',
             receiptBody: $receiptBody,
         ));
+        $form = $this->storedForm($id);
 
         $writer->saveField($form, null, $this->locale(), new FieldData(FieldType::Text, 'name', 'Name', true, '', '', '', 0));
         $writer->saveField($form, null, $this->locale(), new FieldData(FieldType::Email, 'email', 'Email', true, '', '', '', 0));
         $writer->saveField($form, null, $this->locale(), new FieldData(FieldType::Textarea, 'message', 'Message', true, '', '', '', 4));
     }
 
-    private function form(): CmsForm
+    private function form(): StoredForm
     {
-        $form = $this->getService(\TheliaCMS\Form\FormCatalog::class)->record(self::CODE);
-        self::assertInstanceOf(CmsForm::class, $form);
+        $form = $this->getService(\OpenStudio\CmsBundle\Form\FormCatalog::class)->record(self::CODE);
+        self::assertInstanceOf(StoredForm::class, $form);
 
         return $form;
     }
@@ -453,7 +454,7 @@ final class FormSubmissionTest extends CmsIntegrationTestCase
 
     private function kept(): int
     {
-        return CmsFormSubmissionQuery::create()->filterByFormId($this->form()->getId())->count();
+        return CmsFormSubmissionQuery::create()->filterByFormId($this->form()->id)->count();
     }
 
     private function mailLog(): MessageLoggerListener

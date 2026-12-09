@@ -14,14 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Contracts\Cache\CacheInterface;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconCacheInvalidator;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
+use TheliaCMS\Media\Icon\PropelIconNameRows;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
+use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Service\LibraryImageService;
@@ -38,7 +41,7 @@ final class PreparedSvgCleanupTest extends CmsIntegrationTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -75,10 +78,11 @@ final class PreparedSvgCleanupTest extends CmsIntegrationTestCase
                 throw new \LogicException('The file cannot be deleted.');
             }
         };
+        $media = new TheliaMediaLibrary($images);
         $writer = new CmsMediaWriter(
-            $images,
+            $media,
             $this->getService(CmsMediaLibrary::class),
-            $this->getService(SvgSanitizerInterface::class),
+            new TheliaSvgCleaner($this->getService(SvgSanitizerInterface::class)),
             $this->getService(PreparedSvgStore::class),
             new IconNames(new IconCacheInvalidator(new class implements CacheInterface {
                 public function get(string $key, callable $callback, ?float $beta = null, ?array &$metadata = null): mixed
@@ -90,10 +94,10 @@ final class PreparedSvgCleanupTest extends CmsIntegrationTestCase
                 {
                     throw new \RuntimeException('The cache is down.');
                 }
-            })),
+            }), $media, new PropelIconNameRows()),
             $this->getService(IconCacheInvalidator::class),
-            $this->getService(\TheliaCMS\Media\Video\VideoIntake::class),
-            $this->getService(\TheliaCMS\Media\Video\VideoConversions::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoIntake::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoConversions::class),
             $logger,
         );
 

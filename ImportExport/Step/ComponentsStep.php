@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
-use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\Content\Site\InvalidSiteComponentException;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SiteTemplateRenderer;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
+use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 
 /**
  * The components a site file carries, and the ones its pages need.
@@ -64,7 +64,7 @@ final readonly class ComponentsStep
                     \is_array($row['sample'] ?? null) ? $row['sample'] : [],
                     \is_string($row['template'] ?? null) ? $row['template'] : '',
                     \is_string($row['css'] ?? null) ? $row['css'] : '',
-                    ProvenanceMark::normalize($row['provenance'] ?? null),
+                    ProvenanceNormalizer::normalize($row['provenance'] ?? null),
                 ));
             } catch (InvalidSiteComponentException $exception) {
                 $report->warn(\sprintf('The component "%s" was left out: %s', $code, implode(' ', $exception->problems)));

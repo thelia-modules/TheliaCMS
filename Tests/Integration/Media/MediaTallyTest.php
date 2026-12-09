@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
-use TheliaCMS\Media\Admin\MediaCatalog;
-use TheliaCMS\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Admin\MediaCatalog;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
@@ -86,7 +86,7 @@ final class MediaTallyTest extends CmsIntegrationTestCase
         }
 
         $image->save();
-        $library->tag($image);
+        $library->tag((int) $image->getId());
 
         // Read back, so the count sees what the database holds rather than what
         // this test holds in memory.

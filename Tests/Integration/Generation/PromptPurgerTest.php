@@ -14,10 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\PromptPurger;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Event\Maintenance\MaintenancePurgeEvent;
 use Thelia\Core\Event\TheliaEvents;
-use TheliaCMS\Generation\PromptPurger;
+use TheliaCMS\Generation\Ai\TheliaKeptPrompts;
+use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -39,7 +41,7 @@ final class PromptPurgerTest extends CmsIntegrationTestCase
             'recent' => $this->ledgerRow(null, 'Prompt of a call refused before it reached the core.', '-2 days'),
         ];
 
-        $purger = new PromptPurger();
+        $purger = new PromptPurger(new PropelGenerationLedger(), new TheliaKeptPrompts());
         self::assertSame(3, $purger->purge(dryRun: true), 'Counted, nothing changed.');
         self::assertSame('Prompt of a call whose log was emptied.', $this->prompt($ids['emptied']));
 

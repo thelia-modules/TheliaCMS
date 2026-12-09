@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\CmsPageRenderer;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -71,7 +71,7 @@ final class TitleBandTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page sans bandeau');
         $page->setTitleBand(0)->save();
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), ' (copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), ' (copie)'));
 
         self::assertSame(0, $this->reloaded($copy)->getTitleBand());
     }
@@ -103,7 +103,7 @@ final class TitleBandTest extends CmsIntegrationTestCase
         self::assertSame(1, $this->imported('Page d’un ancien fichier')->getTitleBand());
     }
 
-    private function published(CmsPage $page): \TheliaCMS\Page\PublishedPage
+    private function published(CmsPage $page): \OpenStudio\CmsBundle\Page\PublishedPage
     {
         CmsPageTableMap::clearInstancePool();
         $published = $this->getService(PublishedPageRepository::class)->find((int) $page->getId(), $this->locale());

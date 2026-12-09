@@ -1,0 +1,44 @@
+<title>Realign a menu - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-menu-realign" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#menus" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Realign a menu    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+            </div>
+</div>
+
+    <div class="card" style="max-width: 40rem">
+        <div class="card-body">
+            <p class="mb-3">
+                                    The 6 entry(ies) of this menu are replaced by the 6 entry(ies) of the menu it is copied from. Nothing is merged and this cannot be undone.
+                            </p>
+
+            <dl class="row mb-4" data-testid="cms-menu-confirm-summary">
+                <dt class="col-sm-5">Menu replaced</dt>
+                <dd class="col-sm-7"><span data-testid="cms-menu-confirm-target">Français</span> (6)</dd>
+                                    <dt class="col-sm-5">Copied from</dt>
+                    <dd class="col-sm-7"><span data-testid="cms-menu-confirm-source">Shared menu</span> (6)</dd>
+                            </dl>
+
+            <form method="post" class="d-flex gap-2"
+                  action="/admin/cms/menus/@OWN@/realign?edit_language_id=1">
+                <input type="hidden" name="_token" value="TOKEN">
+                <input type="hidden" name="source" value="shared">                <button type="submit" class="btn btn-danger" data-testid="cms-menu-confirm">
+                    Replace the entries
+                </button>
+                <a class="btn btn-outline-secondary" href="/admin/cms/menus/@OWN@?edit_language_id=1">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+                        
+                    </main>

@@ -16,39 +16,33 @@ namespace TheliaCMS\Seo;
 
 use SEOne\Event\AlternateHreflangEvent;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use TheliaCMS\Locale\AlternateUrls;
-use TheliaCMS\TheliaCMS;
 
 /**
- * Points the hreflang tags of a CMS page at the page itself in each language.
+ * Points the hreflang tags of a CMS page at the page itself in each language, from the head the core
+ * computed: the languages the page is advertised in, each with its address.
  *
- * Runs below the SEOne listener, which sets the alternate without checking
- * whether anything else already did.
- *
- * The addresses come from the same service as the language switcher: hreflang
- * and the switcher disagreeing on where a translation lives is how a site ends
- * up advertising URLs no visitor is ever sent to. Advertising is narrower than
- * switching: a language where the page is noindex or not visible is left out
- * (AdvertisedLanguages), the switcher keeps it.
+ * Runs below the SEOne listener, which sets the alternate without checking whether anything else already
+ * did. The hreflang codes and the x-default are still written by SEOne.
  */
 final readonly class CmsPageHreflangListener
 {
     public function __construct(
-        private AlternateUrls $alternates,
+        private RequestPageHead $heads,
     ) {
     }
 
     #[AsEventListener(event: AlternateHreflangEvent::BASE_EVENT_NAME, priority: 64)]
     public function onAlternateHreflang(AlternateHreflangEvent $event): void
     {
-        if (TheliaCMS::PAGE_VIEW !== $event->getRequest()->attributes->get('_view')) {
+        $head = $this->heads->of($event->getRequest());
+
+        if (null === $head) {
             return;
         }
 
-        // No version in that language: the tag has to be dropped, not left
-        // alone. SEOne fills it in first, from the current URL and a `lang`
-        // parameter, which would advertise a page answering 404 — and an empty
-        // address is how SEOne is told to skip a language.
-        $event->setUrl($this->alternates->advertisedForLocale($event->getLang()->getLocale()) ?? '');
+        // No version in that language: the tag has to be dropped, not left alone. SEOne fills it in first,
+        // from the current URL and a `lang` parameter, which would advertise a page answering 404 and an
+        // empty address is how SEOne is told to skip a language.
+        $event->setUrl($head->alternateOf($event->getLang()->getLocale())->url ?? '');
     }
 }

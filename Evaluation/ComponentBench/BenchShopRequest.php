@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Settings\HostValues;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Thelia\Core\HttpFoundation\Session\Session;
-use Thelia\Model\ConfigQuery;
 use Thelia\Tools\URL;
 
 /**
@@ -31,6 +31,7 @@ use Thelia\Tools\URL;
 final readonly class BenchShopRequest
 {
     public function __construct(
+        private HostValues $host,
         private RequestStack $requests,
         // Built here, so the URL service of the core exists: the HTTP kernel
         // builds it for a request, the console never does.
@@ -50,7 +51,7 @@ final readonly class BenchShopRequest
             return static function (): void {};
         }
 
-        $shop = trim((string) ConfigQuery::getConfiguredShopUrl());
+        $shop = trim($this->host->siteUrl());
         $request = Request::create(rtrim('' !== $shop ? $shop : $this->urls->getBaseUrl(), '/').'/');
         $request->setSession(new Session(new MockArraySessionStorage()));
         $this->requests->push($request);

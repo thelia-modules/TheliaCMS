@@ -14,143 +14,127 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Settings;
 
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageTypeScreenContract;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
+use Thelia\Model\Lang;
+use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Model\CmsPageTypeDefinition;
-use TheliaCMS\Model\CmsPageTypeDefinitionQuery;
-use TheliaCMS\Model\Map\CmsPageTypeDefinitionTableMap;
-use TheliaCMS\Security\CmsResources;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Tests\Integration\Form\ReadsTheAdminLog;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
- * CMS > Settings > Page types, requested over HTTP by an administrator: the
- * list and its template indicator, adding a type, and the deletions the screen
- * refuses.
+ * CMS > Settings > Page types on Thelia, in the layout of its back office: the contract of the screen, and what is this
+ * host's own: the model opens on the content editor, and the language of a link written before the screen moved
+ * (`edit_language_id`) is still read. The fields and the model of a type through the generator stay in
+ * `PageTemplateScreenTest`.
  */
 final class PageTypeScreenTest extends AdminScreenTestCase
 {
-    private const string SCREEN = '/admin/cms/settings/page-types';
+    use PageTypeScreenContract;
+    use ReadsTheAdminLog;
 
-    public function testTheScreenListsTheTypesAndTheTemplateEachOneGets(): void
+    public function testTheModelOpensOnItsContentEditorInTheLanguageBeingEdited(): void
     {
-        $screen = $this->screen(self::SCREEN);
+        $this->typeWriter()->add('recipe');
+        [, $other] = $this->twoLocales();
 
-        foreach (['default', 'full-width', 'landing'] as $code) {
-            self::assertSame(1, $screen->filter(\sprintf('[data-testid="cms-page-type-row-%s"]', $code))->count(), $code.' is listed.');
-        }
+        $action = self::TYPES.'/recipe/model?edit_locale='.$other;
+        $token = (string) $this->openScreen(self::TYPES.'/recipe?edit_locale='.$other)->filterXPath('//form[starts-with(@action, "'.self::TYPES.'/recipe/model")]//input[@name="_token"]')->attr('value');
 
-        $source = (string) $screen->filter('[data-testid="cms-page-type-template-landing"]')->attr('data-source');
-        self::assertContains($source, ['theme', 'module', 'theme-fallback', 'module-fallback']);
-        self::assertSame(0, $screen->filter('[data-testid="cms-page-type-delete-default"]')->count(), 'The default type offers no deletion.');
+        self::assertSame(302, $this->sendRequest('POST', $action, ['_token' => $token]));
+
+        $model = $this->typeRepository()->modelOf('recipe');
+        self::assertNotNull($model);
+        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_locale=%s', $model->id, $other), $this->lastLocation());
+
+        $card = $this->openScreen(self::TYPES.'/recipe')->filterXPath('//*[@data-testid="cms-page-type-model-content"]');
+        self::assertSame(1, $card->count(), 'The model card links to the content editor.');
+        self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/content?edit_locale=', $model->id), (string) $card->attr('href'));
     }
 
-    public function testAValidCodeIsAdded(): void
+    public function testALinkWrittenBeforeTheScreenMovedStillNamesTheLanguageByItsId(): void
     {
-        self::assertSame(302, $this->submitCode('recipe'));
+        [, $other] = $this->twoLocales();
+        $this->typeWriter()->add('recipe');
+        $lang = LangQuery::create()->findOneByLocale($other);
+        self::assertNotNull($lang);
 
-        self::assertTrue($this->typeExists('recipe'));
+        $form = $this->openScreen(self::TYPES.'/recipe?edit_language_id='.$lang->getId())->filterXPath('//*[@data-testid="cms-page-type-save"]')->form();
+
+        self::assertStringContainsString('edit_locale='.$other, $form->getUri(), 'The language of the old link is the one edited.');
     }
 
-    public function testACodeThatIsNotOneIsRefused(): void
+    public function testTheLinksAndTheSwitcherOfTheEditScreenCarryTheLanguageBeingEdited(): void
     {
-        self::assertSame(200, $this->submitCode('Recette du jour'));
+        [, $other] = $this->twoLocales();
+        $this->typeWriter()->add('recipe');
 
-        self::assertFalse($this->typeExists('Recette du jour'));
-        self::assertGreaterThan(0, $this->client->getCrawler()->filter('.invalid-feedback, .form-error-message')->count(), 'The refusal is shown on the field.');
+        $screen = $this->openScreen(self::TYPES.'/recipe?edit_locale='.$other);
+
+        self::assertStringContainsString('edit_locale='.$other, (string) $screen->filterXPath('//a[contains(@href, "/settings/page-types")][contains(., "Back")]|//main//a[contains(@href, "page-types?edit_locale")]')->first()->attr('href'));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="bo-language-switcher"]')->count(), 'The switcher of the back office.');
     }
 
-    public function testATypeTheSiteHasIsNotAddedTwice(): void
+    protected function openScreen(string $url): Crawler
     {
-        $this->givenType('recipe');
-
-        self::assertSame(200, $this->submitCode('recipe'));
-
-        self::assertSame(1, CmsPageTypeDefinitionQuery::create()->filterByCode('recipe')->count());
+        return $this->screen($url);
     }
 
-    public function testATypeAPageHasIsKept(): void
+    protected function sendRequest(string $method, string $url, array $parameters = [], array $server = []): int
     {
-        $this->givenType('recipe');
-        $page = $this->createPage('Gratin de pâtes');
-        $page->setPageType('recipe')->save();
-
-        $screen = $this->screen(self::SCREEN);
-        $action = self::SCREEN.'/recipe/delete';
-
-        self::assertSame(302, $this->send('POST', $action, ['_token' => $this->tokenOfTheForm($screen, $action)]));
-
-        self::assertTrue($this->typeExists('recipe'));
-        self::assertStringContainsString('recipe', $this->client->followRedirect()->filter('[role="alert"]')->text(''));
+        return $this->send($method, $url, $parameters, [] === $server ? self::SAME_SITE : $server);
     }
 
-    public function testATypeNoPageHasIsDeleted(): void
+    protected function lastScreen(): Crawler
     {
-        $this->givenType('recipe');
-
-        $screen = $this->screen(self::SCREEN);
-        $action = self::SCREEN.'/recipe/delete';
-
-        self::assertSame(302, $this->send('POST', $action, ['_token' => $this->tokenOfTheForm($screen, $action)]));
-
-        self::assertFalse($this->typeExists('recipe'));
+        return $this->client->getCrawler();
     }
 
-    /**
-     * `cms_page_type.code` ignores case and trailing spaces: without the route
-     * requirement, `DEFAULT` would reach the row of `default`.
-     */
-    public function testTheDefaultTypeCannotBeDeletedUnderAnySpelling(): void
+    protected function followTheRedirect(): Crawler
     {
-        $token = $this->tokenOfTheScripts($this->screen(self::SCREEN));
-
-        foreach (['default', 'DEFAULT', 'Default', 'default%20'] as $spelling) {
-            self::assertSame(404, $this->send('POST', self::SCREEN.'/'.$spelling.'/delete', [], [...self::XHR, 'HTTP_X_CSRF_TOKEN' => $token]), $spelling);
-        }
-
-        self::assertTrue($this->typeExists('default'));
+        return $this->client->followRedirect();
     }
 
-    public function testSeeingTheTypesIsNotTheRightToChangeThem(): void
+    protected function lastLocation(): string
     {
-        $this->givenType('recipe');
+        return (string) $this->client->getResponse()->headers->get('Location');
+    }
+
+    protected function signInAsViewerOfTheSettings(): void
+    {
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
             CmsResources::SETTINGS => [AccessManager::VIEW],
         ]));
-
-        $token = $this->tokenOfTheScripts($this->screen(self::SCREEN));
-        $server = [...self::XHR, 'HTTP_X_CSRF_TOKEN' => $token];
-
-        self::assertSame(403, $this->send('POST', self::SCREEN, ['page_type_create' => ['code' => 'news']], $server));
-        self::assertSame(403, $this->send('POST', self::SCREEN.'/recipe/delete', [], $server));
-
-        self::assertFalse($this->typeExists('news'));
-        self::assertTrue($this->typeExists('recipe'));
     }
 
-    private function submitCode(string $code): int
+    protected function pageRows(): PageRows
     {
-        $form = $this->screen(self::SCREEN)->filter('[data-testid="cms-page-type-add"]')->form();
-        $form['page_type_create[code]'] = $code;
-
-        return $this->send('POST', $form->getUri(), $form->getPhpValues());
+        return $this->getService(PropelPageRows::class);
     }
 
-    private function givenType(string $code): void
+    protected function typeRepository(): PageTypeRepository
     {
-        (new CmsPageTypeDefinition())->setCode($code)->save();
+        return $this->getService(PageTypeRepository::class);
     }
 
-    /**
-     * Compared byte for byte: the column ignores case, and the test has to
-     * tell `default` from `DEFAULT`.
-     */
-    private function typeExists(string $code): bool
+    protected function typeWriter(): PageTypeWriter
     {
-        CmsPageTypeDefinitionTableMap::clearInstancePool();
+        return $this->getService(PageTypeWriter::class);
+    }
 
-        $statement = $this->getPropelConnection()->prepare('SELECT COUNT(*) FROM cms_page_type WHERE BINARY code = ?');
-        $statement->execute([$code]);
+    protected function twoLocales(): array
+    {
+        $default = Lang::getDefaultLanguage()->getLocale();
+        $other = LangQuery::create()->filterByLocale($default, Criteria::NOT_EQUAL)->filterByActive(true)->findOne();
+        self::assertNotNull($other);
 
-        return 0 < (int) $statement->fetchColumn();
+        return [$default, $other->getLocale()];
     }
 }

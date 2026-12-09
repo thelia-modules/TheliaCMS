@@ -14,25 +14,27 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Kind\KindContentDeletionRefusedException;
-use TheliaCMS\Content\Kind\KindContentNotFoundException;
-use TheliaCMS\Content\Kind\UnknownContentKindException;
-use TheliaCMS\Model\CmsPage;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Content\Kind\KindContentDeletionRefusedException;
+use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\TrashPurger;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZoneKind;
+use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageStatus;
-use TheliaCMS\Page\Kind\KindContents;
-use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
-use TheliaCMS\Tests\Support\GuideKind;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
-use TheliaCMS\Zone\HeaderZone;
-use TheliaCMS\Zone\HeaderZoneKind;
 
 /**
  * What a module does with its contents of a kind: make, find, read what is
@@ -63,7 +65,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $content = $this->contents()->create('test_guide', ['fr_FR' => 'Guide des blousons', 'en_US' => 'Jackets guide']);
 
         CmsPageTableMap::clearInstancePool();
-        $stored = CmsPageQuery::create()->findPk($content->getId());
+        $stored = CmsPageQuery::create()->findPk($content->id);
         self::assertNotNull($stored);
         self::assertSame(2, $stored->getModel());
         self::assertSame('test_guide', $stored->getContentKind());
@@ -71,8 +73,8 @@ final class KindContentsTest extends CmsIntegrationTestCase
         self::assertSame(0, $stored->getParent(), 'At the root, under no page.');
         self::assertSame('Guide des blousons', $stored->getTranslation('fr_FR')->getTitle());
         self::assertSame('Jackets guide', $stored->getTranslation('en_US')->getTitle());
-        self::assertSame(0, (int) $this->getPropelConnection()->query(\sprintf("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $content->getId()))->fetchColumn(), 'No address.');
-        self::assertSame((int) $content->getId(), (int) $this->contents()->find('test_guide', (int) $content->getId())?->getId());
+        self::assertSame(0, (int) $this->getPropelConnection()->query(\sprintf("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $content->id))->fetchColumn(), 'No address.');
+        self::assertSame($content->id, $this->contents()->find('test_guide', $content->id)?->id);
     }
 
     public function testACreationWithoutKindOrWithoutTitleIsRefused(): void
@@ -108,13 +110,18 @@ final class KindContentsTest extends CmsIntegrationTestCase
 
         self::assertSame([(int) $first->getId(), (int) $second->getId()], $this->ids($this->contents()->all('test_guide')));
         self::assertSame([(int) $kept->getId()], $this->ids($this->contents()->all('test_kept')));
-        self::assertSame([(int) $zone->getId()], $this->ids($this->contents()->all('header')), 'The zone is the content of the kind header.');
+        self::assertSame([$zone->id], $this->ids($this->contents()->all('header')), 'The zone is the content of the kind header.');
 
         self::assertNotNull($this->contents()->find('test_guide', (int) $first->getId()));
         self::assertNull($this->contents()->find('test_guide', (int) $kept->getId()), 'The content of another kind is not found by this one.');
-        self::assertNull($this->contents()->find('test_guide', (int) $zone->getId()));
+        self::assertNull($this->contents()->find('test_guide', $zone->id));
         self::assertNull($this->contents()->find('test_guide', (int) $page->getId()), 'Nor a page.');
         self::assertNull($this->contents()->find('test_guide', 0));
+
+        // A page that keeps the code of a kind in its column is still a page.
+        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page SET content_kind = 'test_guide' WHERE id = %d", $page->getId()));
+        self::assertNull($this->contents()->find('test_guide', (int) $page->getId()), 'The model of the page says it is no content.');
+        self::assertSame([(int) $first->getId(), (int) $second->getId()], $this->ids($this->contents()->all('test_guide')));
 
         $this->contents()->moveToBin('test_guide', (int) $first->getId());
 
@@ -131,16 +138,18 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $guide = $this->kindContent('test_guide', 'Un guide', published: false);
         $page = $this->createPage('Une page', published: false);
 
-        self::assertSame($this->kinds['guide'], $registry->of($guide));
-        self::assertNull($registry->of($page), 'A page has no kind.');
+        self::assertSame($this->kinds['guide'], $registry->of($this->stored((int) $guide->getId())), 'A row of the table names its kind.');
+        self::assertNull($registry->of($this->stored((int) $page->getId())), 'A page has no kind.');
 
         $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page SET content_kind = 'ghost' WHERE id = %d", $guide->getId()));
         CmsPageTableMap::clearInstancePool();
-        self::assertNull($registry->of(CmsPageQuery::create()->findPk($guide->getId()) ?? new CmsPage()), 'A kind no module declares names nothing.');
+        self::assertNull($registry->of($this->stored((int) $guide->getId())), 'A kind no module declares names nothing.');
+        self::assertTrue($registry->isOrphan($this->stored((int) $guide->getId())), 'It is an orphan.');
 
         $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page SET model = 0, content_kind = 'test_guide' WHERE id = %d", $guide->getId()));
         CmsPageTableMap::clearInstancePool();
-        self::assertNull($registry->of(CmsPageQuery::create()->findPk($guide->getId()) ?? new CmsPage()), 'The kind is read on a hidden page only.');
+        self::assertNull($registry->of($this->stored((int) $guide->getId())), 'The kind is read on a hidden page only.');
+        self::assertFalse($registry->isOrphan($this->stored((int) $guide->getId())), 'A page is no orphan.');
     }
 
     /**
@@ -156,7 +165,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $draft = $this->contents()->publishedHtml('test_guide', $id, $this->locale());
         self::assertNull($draft, 'A draft is not published.');
 
-        $this->writer()->publish($content, $this->locale());
+        $this->writer()->publish((int) $content->getId(), $this->locale());
         CmsPageContentTableMap::clearInstancePool();
 
         $html = $this->contents()->publishedHtml('test_guide', $id, $this->locale());
@@ -197,7 +206,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
         self::assertNull($this->contents()->find('test_guide', $id));
         self::assertContains(GuideKind::tagOf($id), $purger->purged, 'The cache of what shows it is dropped.');
         self::assertSame($inTheBin, $repository->countInTrash(), 'The bin of the pages does not count it: its module brings it back.');
-        self::assertNotContains($id, array_map(static fn (array $row): int => (int) $row['page']->getId(), $repository->trash($this->locale())), 'Nor does it list it.');
+        self::assertNotContains($id, array_map(static fn (array $row): int => $row['page']->page->id, $repository->trash($this->locale())), 'Nor does it list it.');
 
         $this->getService(TrashPurger::class)->purge(new \DateTimeImmutable('+40 days'));
 
@@ -244,7 +253,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
         }
 
         try {
-            $this->contents()->moveToBin('header', (int) $zone->getId());
+            $this->contents()->moveToBin('header', $zone->id);
             self::fail('The header zone is never deleted.');
         } catch (KindContentDeletionRefusedException $exception) {
             self::assertSame($this->kinds['header']->deletionRefusal(), $exception->getMessage());
@@ -253,7 +262,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
 
         CmsPageTableMap::clearInstancePool();
         self::assertNull(CmsPageQuery::create()->findPk($kept->getId())?->getDeletedAt());
-        self::assertNull(CmsPageQuery::create()->findPk($zone->getId())?->getDeletedAt());
+        self::assertNull(CmsPageQuery::create()->findPk($zone->id)?->getDeletedAt());
     }
 
     /**
@@ -279,7 +288,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
 
         $restored = $this->purgingWith(KindContents::class, $purger)->restore('test_guide', $id);
 
-        self::assertSame($id, (int) $restored->getId());
+        self::assertSame($id, $restored->id);
         self::assertSame([], $this->contents()->binned('test_guide'));
         self::assertContains(GuideKind::tagOf($id), $purger->purged, 'The cache of what shows it is dropped.');
         CmsPageTableMap::clearInstancePool();
@@ -298,27 +307,63 @@ final class KindContentsTest extends CmsIntegrationTestCase
     }
 
     /**
-     * Sabotage: remove `joinWithI18n()` from `KindContents::all()`: each title
-     * costs a query of its own and the count is no longer 1.
+     * Sabotage: make `KindContents::all()` read each content by `find()`: the count
+     * is no longer 1.
      */
-    public function testTheTitlesOfAllTheContentsAreReadInTheSameQuery(): void
+    public function testAllTheContentsAreReadInOneQuery(): void
     {
         foreach (['Un', 'Deux', 'Trois'] as $title) {
             $this->kindContent('test_guide', 'Guide '.$title, published: false);
         }
 
         $this->forgetWhatWasRead([CmsPageTableMap::class, CmsPageI18nTableMap::class]);
-        $locale = $this->locale();
-        $titles = [];
+        $found = [];
 
-        $statements = $this->statementsFor(function () use ($locale, &$titles): void {
-            foreach ($this->contents()->all('test_guide', $locale) as $content) {
-                $titles[] = $content->setLocale($locale)->getTitle();
-            }
+        $statements = $this->statementsFor(function () use (&$found): void {
+            $found = $this->contents()->all('test_guide');
         });
 
-        self::assertSame(['Guide Un', 'Guide Deux', 'Guide Trois'], $titles);
+        self::assertCount(3, $found);
         self::assertSame(1, $statements, 'One query, whatever the number of contents.');
+        self::assertSame(['Guide Un', 'Guide Deux', 'Guide Trois'], array_map(fn (StoredPage $content): ?string => $this->getService(PageRows::class)->textsIn($content->id, $this->locale())->title, $found));
+    }
+
+    /**
+     * Sabotage: return `$html` as it is from `KindContents::publishedHtml()`: a blank document is returned.
+     */
+    public function testABlankPublishedDocumentSaysNothing(): void
+    {
+        $content = $this->kindContent('test_guide', 'Guide muet');
+        $id = (int) $content->getId();
+        self::assertNotNull($this->contents()->publishedHtml('test_guide', $id, $this->locale()));
+
+        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page_content SET published_html = '  \n ' WHERE page_id = %d", $id));
+        CmsPageContentTableMap::clearInstancePool();
+
+        self::assertNull($this->contents()->publishedHtml('test_guide', $id, $this->locale()));
+        self::assertNull($this->contents()->publishedHtml('test_guide', $id, 'xx_XX'), 'Nothing in a language it is not published in.');
+    }
+
+    /**
+     * Sabotage: make `KindContentTarget` ask its kind for the tags of content 0: the cache of the content is not dropped.
+     */
+    public function testTheCacheOfAContentIsDroppedByItsKindWhenItIsPublishedUnpublishedAndRenderedAgain(): void
+    {
+        $content = $this->kindContent('test_guide', 'Guide en cache', published: false);
+        $purger = new RecordingCachePurger();
+        $writer = $this->writerPurgingWith($purger);
+        $tag = GuideKind::tagOf((int) $content->getId());
+
+        $writer->publish((int) $content->getId(), $this->locale());
+        self::assertContains($tag, $purger->purged, 'Published.');
+
+        $purger->purged = [];
+        $this->purgingWith(ContentTargets::class, $purger)->forPage((int) $content->getId(), $this->locale())->afterRenderedAgain();
+        self::assertContains($tag, $purger->purged, 'Rendered again.');
+
+        $purger->purged = [];
+        $writer->unpublish((int) $content->getId(), $this->locale());
+        self::assertContains($tag, $purger->purged, 'Unpublished.');
     }
 
     /**
@@ -331,16 +376,21 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $repository = $this->getService(CmsPageAdminRepository::class);
         $content = $this->kindContent('test_guide', 'Guide', published: false);
 
-        self::assertSame(PageStatus::Draft, $repository->statusOfContent($content, $this->locale()));
+        self::assertSame(PageStatus::Draft, $repository->statusOfContent($this->stored((int) $content->getId()), $this->locale()));
 
-        $this->writer()->publish($content, $this->locale());
+        $this->writer()->publish((int) $content->getId(), $this->locale());
         CmsPageContentTableMap::clearInstancePool();
         self::assertSame(0, $content->getVisible(), 'Hidden, as every content of a kind is.');
-        self::assertSame(PageStatus::Published, $repository->statusOfContent($content, $this->locale()));
+        self::assertSame(PageStatus::Published, $repository->statusOfContent($this->stored((int) $content->getId()), $this->locale()));
 
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page_content SET updated_at = DATE_ADD(published_at, INTERVAL 1 HOUR) WHERE page_id = %d', $content->getId()));
         CmsPageContentTableMap::clearInstancePool();
-        self::assertSame(PageStatus::ModifiedSincePublish, $repository->statusOfContent($content, $this->locale()), 'Written since.');
+        self::assertSame(PageStatus::ModifiedSincePublish, $repository->statusOfContent($this->stored((int) $content->getId()), $this->locale()), 'Written since.');
+    }
+
+    private function stored(int $id): StoredPage
+    {
+        return $this->getService(PageRows::class)->find($id) ?? self::fail('The page is stored.');
     }
 
     private function contents(): KindContents
@@ -349,12 +399,12 @@ final class KindContentsTest extends CmsIntegrationTestCase
     }
 
     /**
-     * @param list<CmsPage> $pages
+     * @param list<StoredPage> $pages
      *
      * @return list<int>
      */
     private function ids(array $pages): array
     {
-        return array_map(static fn (CmsPage $page): int => (int) $page->getId(), $pages);
+        return array_map(static fn (StoredPage $page): int => $page->id, $pages);
     }
 }

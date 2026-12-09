@@ -14,21 +14,22 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\CmsPageRenderer;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -114,7 +115,7 @@ final class ProvenanceTest extends AdminScreenTestCase
         self::assertStringNotContainsString('data-ai-generated', $this->served((int) $page->getId()));
         self::assertSame($draftBefore, CmsPageRevisionQuery::create()->filterByPageId($page->getId())->filterByProvenance(null, Criteria::ISNOTNULL)->count(), 'The revisions keep theirs: putting one back brings its mark back.');
         self::assertCount(0, $this->screen($url)->filter('[data-testid="cms-page-remove-ai-mark"]'), 'Nothing left to remove, no button.');
-        self::assertFalse($this->writer()->removeProvenance($page, $this->locale()));
+        self::assertFalse($this->writer()->removeProvenance((int) $page->getId(), $this->locale()));
     }
 
     public function testAPageWrittenByHandOffersNoMarkToRemove(): void
@@ -142,7 +143,7 @@ final class ProvenanceTest extends AdminScreenTestCase
         $marked = $this->content($page->getId())?->getDraftProvenance();
         self::assertNotNull($marked);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Retouchée</h2><p>Réécrite en entier par une personne.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Retouchée</h2><p>Réécrite en entier par une personne.</p>'));
 
         self::assertSame($marked, $this->content($page->getId())?->getDraftProvenance(), 'A rewrite by hand does not take the mark away: nothing tells when the page stopped being the work of the model.');
     }
@@ -150,21 +151,21 @@ final class ProvenanceTest extends AdminScreenTestCase
     public function testADraftPutBackBringsItsOwnMarkOrNone(): void
     {
         $page = $this->createPage('Restaurée', published: false);
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Avant</h2><p>Écrit à la main.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Avant</h2><p>Écrit à la main.</p>'));
         $this->generate($page->getId(), withMark: true);
         $marked = $this->content($page->getId())?->getDraftProvenance();
         self::assertNotNull($marked, 'The generation wrote the mark of the call.');
 
-        $handWritten = $this->writer()->previousDrafts($page, $this->locale());
+        $handWritten = $this->writer()->previousDrafts((int) $page->getId(), $this->locale());
         self::assertCount(1, $handWritten);
         self::assertNull(CmsPageRevisionQuery::create()->findPk($handWritten[0]['id'])?->getProvenance());
 
-        $this->writer()->restoreDraft($page, $this->locale(), $handWritten[0]['id']);
+        $this->writer()->restoreDraft((int) $page->getId(), $this->locale(), $handWritten[0]['id']);
         self::assertNull($this->content($page->getId())?->getDraftProvenance(), 'The hand-written draft is put back without the mark of the one that replaced it.');
 
-        $generatedBefore = $this->writer()->previousDrafts($page, $this->locale())[0]['id'];
+        $generatedBefore = $this->writer()->previousDrafts((int) $page->getId(), $this->locale())[0]['id'];
         self::assertSame($marked, CmsPageRevisionQuery::create()->findPk($generatedBefore)?->getProvenance(), 'The generated draft was kept with its mark.');
-        $this->writer()->restoreDraft($page, $this->locale(), $generatedBefore);
+        $this->writer()->restoreDraft((int) $page->getId(), $this->locale(), $generatedBefore);
         self::assertSame($marked, $this->content($page->getId())?->getDraftProvenance());
     }
 
@@ -177,14 +178,14 @@ final class ProvenanceTest extends AdminScreenTestCase
 
         self::assertNull($this->content($page->getId())?->getPublishedProvenance(), 'A draft is not online.');
 
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = $this->content($page->getId());
         self::assertSame($draftMark, $content?->getPublishedProvenance(), 'Published, the page carries the mark of its draft.');
         $publication = CmsPageRevisionQuery::create()->filterByPageId($page->getId())->filterByLabel(null, Criteria::ISNULL)->findOne();
         self::assertSame($draftMark, $publication?->getProvenance(), 'The revision taken at the publication keeps it.');
 
-        $this->writer()->unpublish($page, $this->locale());
+        $this->writer()->unpublish((int) $page->getId(), $this->locale());
         self::assertNull($this->content($page->getId())?->getPublishedProvenance(), 'Nothing online, nothing marked.');
         self::assertSame($draftMark, $this->content($page->getId())?->getDraftProvenance(), 'The draft keeps its mark.');
     }
@@ -196,7 +197,7 @@ final class ProvenanceTest extends AdminScreenTestCase
         $mark = $this->content($page->getId())?->getDraftProvenance();
         self::assertNotNull($mark, 'The generation wrote the mark of the call.');
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), ' (copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), ' (copie)'));
 
         self::assertSame($mark, $this->content($copy->getId())?->getDraftProvenance());
     }

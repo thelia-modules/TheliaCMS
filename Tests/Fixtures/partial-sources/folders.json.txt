@@ -1,0 +1,2 @@
+type=application/json
+[{"id":@FOLDER@,"name":"Bytes folder"}]

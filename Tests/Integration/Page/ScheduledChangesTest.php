@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Page\PageInvalidator;
-use TheliaCMS\Page\ScheduledChanges;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
+use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
@@ -57,6 +57,13 @@ final class ScheduledChangesTest extends CmsIntegrationTestCase
         $this->createPage('Page déjà arrivée')->setPublishAt($this->now->modify('-1 day'))->save();
 
         self::assertEquals($this->now->modify('+2 days'), $this->changes()->nextAfter($this->now));
+    }
+
+    public function testAPublicationAloneIsTheNextChangeAndSoIsARemovalAlone(): void
+    {
+        $this->createPage('Page qui arrive seule')->setPublishAt($this->now->modify('+3 days'))->save();
+
+        self::assertEquals($this->now->modify('+3 days'), $this->changes()->nextAfter($this->now));
     }
 
     /**

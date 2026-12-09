@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\LangQuery;
 use Thelia\Model\Profile;
@@ -21,7 +22,6 @@ use Thelia\Model\ProfileQuery;
 use Thelia\Model\ProfileResource;
 use Thelia\Model\ProfileResourceQuery;
 use Thelia\Model\ResourceQuery;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Creates the profile a showcase site hands to the person who edits it.

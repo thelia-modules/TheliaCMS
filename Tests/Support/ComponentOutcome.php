@@ -14,12 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Thelia\Domain\Ai\AiResponse;
 
 /**
  * The answers of the generator of components that are not a component: the
  * site already has it (`existing`), or it is a variant of one of the site
  * (`copy`), every field of the component left empty as the schema asks.
+ * The `scripted` ones are the same answers on the AI port of the core, for
+ * the tests of the generators that call it (ScriptedGateway).
  */
 final class ComponentOutcome
 {
@@ -33,9 +37,24 @@ final class ComponentOutcome
         return self::answer('copy', $name, $reason);
     }
 
+    public static function scriptedExisting(string $name, string $reason): GatewayResponse
+    {
+        return ScriptedGateway::response(self::json('existing', $name, $reason));
+    }
+
+    public static function scriptedCopy(string $name, string $reason): GatewayResponse
+    {
+        return ScriptedGateway::response(self::json('copy', $name, $reason));
+    }
+
     private static function answer(string $outcome, string $name, string $reason): AiResponse
     {
-        return FakeAiGateway::response((string) json_encode([
+        return FakeAiGateway::response(self::json($outcome, $name, $reason));
+    }
+
+    private static function json(string $outcome, string $name, string $reason): string
+    {
+        return (string) json_encode([
             'outcome' => $outcome,
             'existing' => $name,
             'reason' => $reason,
@@ -46,6 +65,6 @@ final class ComponentOutcome
             'sample' => '',
             'template' => '',
             'css' => '',
-        ], \JSON_THROW_ON_ERROR));
+        ], \JSON_THROW_ON_ERROR);
     }
 }

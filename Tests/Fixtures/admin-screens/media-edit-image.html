@@ -1,0 +1,194 @@
+<title>Bytes described - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-media-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#media" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Bytes described
+                        </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/image-library/@DESCRIBED@/full/max/0/default.jpg" target="_blank" rel="noopener">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open the file
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" data-testid="cms-media-back" href="/admin/cms/media?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to media
+            </a>
+            </div>
+</div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                        <div class="d-flex flex-wrap align-items-center gap-2" data-testid="cms-media-descriptions">
+            <span class="small text-body-secondary">Description by language</span>
+                            <a class="badge text-decoration-none text-bg-warning "
+                   href="/admin/cms/media/@DESCRIBED@?edit_language_id=1"
+                   data-locale="fr_FR" data-state="missing"
+                   >
+                    FR · To describe
+                </a>
+                            <a class="badge text-decoration-none text-bg-success border border-2 border-dark"
+                   href="/admin/cms/media/@DESCRIBED@?edit_language_id=2"
+                   data-locale="en_US" data-state="described"
+                   aria-current="true">
+                    EN · Described
+                </a>
+                            <a class="badge text-decoration-none text-bg-warning "
+                   href="/admin/cms/media/@DESCRIBED@?edit_language_id=3"
+                   data-locale="es_ES" data-state="missing"
+                   >
+                    ES · To describe
+                </a>
+                            <a class="badge text-decoration-none text-bg-warning "
+                   href="/admin/cms/media/@DESCRIBED@?edit_language_id=4"
+                   data-locale="it_IT" data-state="missing"
+                   >
+                    IT · To describe
+                </a>
+                    </div>
+                        <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/media/@DESCRIBED@?edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/media/@DESCRIBED@?edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/media/@DESCRIBED@?edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/media/@DESCRIBED@?edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="ratio ratio-4x3 bg-body-secondary rounded-top overflow-hidden">
+                                            <img src="/image-library/@DESCRIBED@/full/320,!/0/default.jpg" alt="" style="object-fit: scale-down">
+                                    </div>
+                <ul class="list-group list-group-flush small">
+                                                                <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Dimensions</span>
+                            <span>800 × 600 px</span>
+                        </li>
+                                                                <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Weight</span>
+                            <span>1000 B</span>
+                        </li>
+                                                                <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Format</span>
+                            <span>JPG</span>
+                        </li>
+                                                        </ul>
+            </div>
+
+            
+            <div class="card mt-3">
+                                <div class="card-header">
+                                            Not used yet
+                                    </div>
+                                    <div class="card-body text-muted small">
+                        Deleting it now affects nothing.
+                    </div>
+                            </div>
+        </div>
+
+        <div class="col-lg-7">
+                        <form name="cms_media" method="post" novalidate="novalidate" enctype="multipart/form-data">
+                <input type="hidden" name="_token" value="TOKEN">
+                                                    <div class="mb-3"><label for="cms_media_alt" class="form-label required">
+            <span class="bo-form-label__text">Alternative text</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">What the image shows, for people who cannot see it. Translated per language.</small></label><input type="text" id="cms_media_alt" name="cms_media[alt]" required="required" class="form-control" value="A green armchair" /></div>
+
+                                        <div class="form-check mb-3"><input type="checkbox" id="cms_media_decorative" name="cms_media[decorative]" class="form-check-input" value="1"><label for="cms_media_decorative" class="form-check-label">This image is decorative</label></div>
+                    <p class="form-text mt-n2 mb-3">Decorative images are published with an empty alternative text so screen readers skip them. Use it for backgrounds and separators, never for a photo that carries information.</p>
+                
+                <div class="mb-3"><label for="cms_media_caption" class="form-label">
+            <span class="bo-form-label__text">Caption</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Shown next to the image where a theme displays one. Translated per language.</small></label><textarea id="cms_media_caption" name="cms_media[caption]" rows="2" class="form-control"></textarea></div>
+                <div class="mb-3"><label for="cms_media_title" class="form-label">
+            <span class="bo-form-label__text">Name</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Only used to find the image again in this library.</small></label><input type="text" id="cms_media_title" name="cms_media[title]" class="form-control" value="Bytes described" /></div>
+                                <div class="mb-3"><label for="cms_media_tags" class="form-label">
+            <span class="bo-form-label__text">Tags</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Comma separated. Tags are how the library is searched until it gets folders.</small></label><input type="text" id="cms_media_tags" name="cms_media[tags]" data-cms-media-tags="[]" data-remove-label="Remove the tag" class="form-control" /></div>
+                <div class="mb-3"><label for="cms_media_file" class="form-label">
+            <span class="bo-form-label__text">Replace the file</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">The new file keeps the same address, so the pages using this image show it right away.</small></label><input type="file" id="cms_media_file" name="cms_media[file]" data-cms-media-replace="" class="form-control" /></div>
+                <div class="mb-3 d-none" data-cms-media-replace-preview>
+                    <p class="small text-body-secondary mb-1">The new file, in place of the current one once saved:</p>
+                    <img class="img-thumbnail" alt="" style="max-height: 200px">
+                    <video class="img-thumbnail d-none" muted playsinline preload="metadata" style="max-height: 200px"></video>
+                    <p class="small text-body-secondary mt-1 mb-0" data-cms-media-replace-size></p>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            <input type="hidden" id="cms_media__token" name="cms_media[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+
+                        <form method="post" class="mt-3 pt-3 border-top" data-cms-media-delete
+                  action="/admin/cms/media/@DESCRIBED@/delete?edit_language_id=2">
+                <input type="hidden" name="_token" value="TOKEN">
+                <button type="submit" class="btn btn-sm btn-outline-danger" >
+                    <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete this image
+                </button>
+                            </form>
+
+            <dialog class="border-0 rounded shadow p-0" data-cms-media-delete-dialog aria-labelledby="cms-media-delete-title"
+                    style="width: min(480px, calc(100vw - 32px))">
+                <div class="p-4">
+                    <h2 class="h5" id="cms-media-delete-title">Delete this image for good?</h2>
+                    <p class="text-body-secondary">Its file is removed. No page uses it, so none changes.</p>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary" data-cms-media-delete-cancel>Cancel</button>
+                        <button type="button" class="btn btn-danger" data-cms-media-delete-confirm>Delete this image</button>
+                    </div>
+                </div>
+            </dialog>
+        </div>
+    </div>
+
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-sheet.js?v=VERSION" defer></script>
+                        
+                    </main>

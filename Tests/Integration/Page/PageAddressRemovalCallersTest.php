@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\TrashPurger;
 use Propel\Runtime\Propel;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -71,7 +71,7 @@ final class PageAddressRemovalCallersTest extends CmsIntegrationTestCase
     {
         $writer = $this->getService(PageTypeWriter::class);
         $writer->add('recipe');
-        $model = $this->writer()->createModel('recipe', $this->locale(), 'Modèle de recette');
+        $model = SavedDraft::model($this->writer(), 'recipe', $this->locale(), 'Modèle de recette');
         $address = $this->firstAddressOf($model);
         $this->redirection('content', '987654', 'ancien-modele.html', $address);
 

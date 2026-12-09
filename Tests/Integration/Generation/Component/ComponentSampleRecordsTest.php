@@ -14,31 +14,35 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\Component\SampleRecords;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\ShopContext;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Category;
 use Thelia\Model\Lang;
 use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentUsage;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SitePropReader;
-use TheliaCMS\Front\BlockStyles;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\ComponentRequest;
-use TheliaCMS\Generation\Component\SampleRecords;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Generation\ShopContext;
+use TheliaCMS\Catalogue\PropelItemContentRows;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Skill\SkillRepository;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * What the generator of components is told of the records of the shop: the
@@ -132,9 +136,9 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
     {
         $category = $this->category('Rayon');
         $product = $this->product($category, 'Montrée', 'SHOWN-02');
-        $api = (new FakeAiGateway())
-            ->answer(FakeAiGateway::response(ComponentPrompt::json(self::shelf([['id' => 999999]], null))))
-            ->answer(FakeAiGateway::response(ComponentPrompt::json(self::shelf([['id' => $product->getId()]], null))));
+        $api = (new ScriptedGateway())
+            ->answer(ScriptedGateway::response(ComponentPrompt::json(self::shelf([['id' => 999999]], null))))
+            ->answer(ScriptedGateway::response(ComponentPrompt::json(self::shelf([['id' => $product->getId()]], null))));
 
         $result = $this->generator($api)->generate(new ComponentRequest('Une étagère de produits.', $this->locale()));
 
@@ -194,7 +198,7 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
         );
     }
 
-    private function generator(FakeAiGateway $api): ComponentGenerator
+    private function generator(ScriptedGateway $api): ComponentGenerator
     {
         return new ComponentGenerator(
             $api,
@@ -204,8 +208,8 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
             $this->getService(SiteComponentRepository::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class)),
-            new SiteComponentUsage(),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
+            new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
             records: $this->getService(SampleRecords::class),
         );

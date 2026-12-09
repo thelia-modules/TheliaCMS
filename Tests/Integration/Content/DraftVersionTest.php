@@ -14,12 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
 use Thelia\Domain\Ai\AiProvenance;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\StaleDraftException;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -39,10 +40,10 @@ final class DraftVersionTest extends CmsIntegrationTestCase
         $page = $this->createPage('Deux onglets', published: false);
         $read = $this->version($page);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Premier onglet.</p>'), null, $read);
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Premier onglet.</p>'), null, $read);
 
         try {
-            $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Second onglet.</p>'), null, $read);
+            $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Second onglet.</p>'), null, $read);
             self::fail('A save made on the version the first save moved went through.');
         } catch (StaleDraftException $stale) {
             self::assertSame($read, $stale->readVersion);
@@ -58,8 +59,8 @@ final class DraftVersionTest extends CmsIntegrationTestCase
         $page = $this->createPage('Un seul onglet', published: false);
         $read = $this->version($page);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Une fois.</p>'), null, $read);
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Deux fois.</p>'), null, $read + 1);
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Une fois.</p>'), null, $read);
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Deux fois.</p>'), null, $read + 1);
 
         self::assertStringContainsString('Deux fois.', (string) $this->content($page)->getDraftDocument());
         self::assertSame($read + 2, $this->version($page));
@@ -70,7 +71,7 @@ final class DraftVersionTest extends CmsIntegrationTestCase
         $page = $this->createPage('Ligne de commande', published: false);
         $read = $this->version($page);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Importé.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Importé.</p>'));
 
         self::assertSame($read + 1, $this->version($page), 'A screen open on the draft before must be refused.');
     }
@@ -78,20 +79,20 @@ final class DraftVersionTest extends CmsIntegrationTestCase
     public function testARestoreAskedOnAStaleVersionKeepsNothingAndChangesNothing(): void
     {
         $page = $this->createPage('Restauration', published: false);
-        $this->writer()->keepDraft($page, $this->locale());
-        $kept = $this->writer()->previousDrafts($page, $this->locale());
+        $this->writer()->keepDraft((int) $page->getId(), $this->locale());
+        $kept = $this->writer()->previousDrafts((int) $page->getId(), $this->locale());
         self::assertNotSame([], $kept);
         $read = $this->version($page);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Écrit ailleurs.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Écrit ailleurs.</p>'));
 
         try {
-            $this->writer()->restoreDraft($page, $this->locale(), $kept[0]['id'], $read);
+            $this->writer()->restoreDraft((int) $page->getId(), $this->locale(), $kept[0]['id'], $read);
             self::fail('A restore asked on a stale version went through.');
         } catch (StaleDraftException) {
         }
 
-        self::assertCount(\count($kept), $this->writer()->previousDrafts($page, $this->locale()), 'The refused restore kept the draft it did not replace.');
+        self::assertCount(\count($kept), $this->writer()->previousDrafts((int) $page->getId(), $this->locale()), 'The refused restore kept the draft it did not replace.');
         self::assertStringContainsString('Écrit ailleurs.', (string) $this->content($page)->getDraftDocument());
     }
 
@@ -100,17 +101,17 @@ final class DraftVersionTest extends CmsIntegrationTestCase
         $page = $this->createPage('Publication', published: false);
         $read = $this->version($page);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Jamais relu.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Jamais relu.</p>'));
 
         try {
-            $this->writer()->publish($page, $this->locale(), $read);
+            $this->writer()->publish((int) $page->getId(), $this->locale(), $read);
             self::fail('A draft that moved since it was read went online.');
         } catch (StaleDraftException) {
         }
 
         self::assertNull($this->content($page)->getPublishedDocument());
 
-        $this->writer()->publish($page, $this->locale(), $read + 1);
+        $this->writer()->publish((int) $page->getId(), $this->locale(), $read + 1);
 
         self::assertStringContainsString('Jamais relu.', (string) $this->content($page)->getPublishedDocument());
         self::assertSame($read + 1, $this->version($page), 'Publishing does not move the version.');
@@ -133,19 +134,19 @@ final class DraftVersionTest extends CmsIntegrationTestCase
     public function testTheMarkOfTheAiStaysOnADraftThatMovedSinceTheEditorReadIt(): void
     {
         $page = $this->createPage('Marque', published: false);
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Écrit par le modèle.</p>'), new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:00:00+00:00'), 1));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Écrit par le modèle.</p>'), ProvenanceMark::encode((new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:00:00+00:00'), 1))->toArray()));
         $read = $this->version($page);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<p>Régénéré ailleurs.</p>'), new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:05:00+00:00'), 2));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Régénéré ailleurs.</p>'), ProvenanceMark::encode((new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:05:00+00:00'), 2))->toArray()));
 
         try {
-            $this->writer()->removeProvenance($page, $this->locale(), $read);
+            $this->writer()->removeProvenance((int) $page->getId(), $this->locale(), $read);
             self::fail('The mark of a draft the editor never read was removed.');
         } catch (StaleDraftException) {
         }
 
         self::assertNotNull($this->content($page)->getDraftProvenance());
-        self::assertTrue($this->writer()->removeProvenance($page, $this->locale(), $read + 1));
+        self::assertTrue($this->writer()->removeProvenance((int) $page->getId(), $this->locale(), $read + 1));
         self::assertSame($read + 1, $this->version($page), 'Removing the mark does not move the version: the text is the same.');
     }
 

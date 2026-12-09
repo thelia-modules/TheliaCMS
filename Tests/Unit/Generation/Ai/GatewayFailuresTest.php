@@ -14,29 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCallCosts;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use Thelia\Domain\Ai\AiFinishReason;
-use Thelia\Domain\Ai\AiJurisdiction;
-use Thelia\Domain\Ai\AiToolCall;
-use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
-use Thelia\Domain\Ai\Exception\AiExceptionInterface;
-use Thelia\Domain\Ai\Exception\AiGuardrailBlockedException;
-use Thelia\Domain\Ai\Exception\AiJurisdictionRefusedException;
-use Thelia\Domain\Ai\Exception\AiKeyDecryptionException;
-use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
-use Thelia\Domain\Ai\Exception\AiRateLimitExceededException;
-use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
-use Thelia\Domain\Ai\Exception\InvalidAiArgumentException;
-use Thelia\Domain\Ai\Guardrail\GuardrailMode;
-use Thelia\Domain\Ai\Guardrail\GuardrailStage;
-use Thelia\Domain\Ai\Guardrail\GuardrailVerdict;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationRefusedException;
-use TheliaCMS\Generation\GenerationUnavailableException;
-use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * What an editor reads when the AI layer of the core does not answer: one
@@ -46,7 +36,7 @@ use TheliaCMS\Tests\Support\FakeAiGateway;
 final class GatewayFailuresTest extends TestCase
 {
     #[DataProvider('causes')]
-    public function testEachCauseHasItsOwnSentenceAndNoTechnicalDetail(AiExceptionInterface $exception, string $class, string $expected): void
+    public function testEachCauseHasItsOwnSentenceAndNoTechnicalDetail(GatewayRefusal $exception, string $class, string $expected): void
     {
         $failure = $this->failures()->exceptionFor($exception);
 
@@ -58,20 +48,20 @@ final class GatewayFailuresTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{AiExceptionInterface, class-string<GenerationException>, string}>
+     * @return iterable<string, array{GatewayRefusal, class-string<GenerationException>, string}>
      */
     public static function causes(): iterable
     {
-        yield 'budget of the usage' => [new AiBudgetExceededException('theliacms.page_generation'), GenerationUnavailableException::class, 'The AI budget of the site is spent for now. The generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.'];
-        yield 'global cap' => [new AiBudgetExceededException('theliacms.text', true), GenerationUnavailableException::class, 'The AI budget of the site is spent for now. The generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.'];
-        yield 'rate' => [new AiRateLimitExceededException('theliacms.text', new \DateTimeImmutable('+1 minute')), GenerationUnavailableException::class, 'Too many requests were sent to the generator in a short time. Wait a few minutes and try again.'];
-        yield 'jurisdiction' => [new AiJurisdictionRefusedException('anthropic-main', AiJurisdiction::OutsideEuropeanUnion), GenerationUnavailableException::class, 'The AI settings of the site only allow providers in the European Union, and the connection of the generator is not one. Choose another connection, or change that setting, in the AI settings of Thelia.'];
-        yield 'inactive usage, no connection, no model' => [new InactiveAiUsageException('theliacms.component'), GenerationUnavailableException::class, 'The generator is turned off, or no AI connection and model is set up for it. Turn it on and check the connection in the AI settings of Thelia.'];
-        yield 'key that cannot be read' => [new AiKeyDecryptionException('anthropic-main'), GenerationUnavailableException::class, 'The key of the AI connection cannot be read. Enter it again in the AI settings of Thelia.'];
-        yield 'provider down' => [new AiProviderUnavailableException('anthropic-main', true, 'secret-provider-text overloaded_error'), GenerationUnavailableException::class, 'The AI provider does not answer right now. Try again in a few minutes.'];
-        yield 'provider refusing the call' => [new AiProviderUnavailableException('anthropic-main', false, 'secret-provider-text invalid x-api-key'), GenerationUnavailableException::class, 'The AI provider does not answer right now. Try again in a few minutes.'];
-        yield 'guardrail' => [new AiGuardrailBlockedException(new GuardrailVerdict('limits', GuardrailStage::Input, false, GuardrailMode::Block, 'secret-provider-text')), GenerationRefusedException::class, 'A safety check of the site stopped this request. Reword the brief and try again.'];
-        yield 'a request the core cannot take' => [new InvalidAiArgumentException('secret-provider-text'), GenerationException::class, 'The generator could not reach the AI. Try again, and tell the person who looks after the site if it lasts.'];
+        yield 'budget of the usage' => [GatewayRefusal::budget(), GenerationUnavailableException::class, 'The AI budget of the site is spent for now. The generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.'];
+        yield 'global cap' => [GatewayRefusal::budget(), GenerationUnavailableException::class, 'The AI budget of the site is spent for now. The generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.'];
+        yield 'rate' => [GatewayRefusal::rateLimit(), GenerationUnavailableException::class, 'Too many requests were sent to the generator in a short time. Wait a few minutes and try again.'];
+        yield 'jurisdiction' => [GatewayRefusal::jurisdiction(), GenerationUnavailableException::class, 'The AI settings of the site only allow providers in the European Union, and the connection of the generator is not one. Choose another connection, or change that setting, in the AI settings of Thelia.'];
+        yield 'inactive usage, no connection, no model' => [GatewayRefusal::usageOff(), GenerationUnavailableException::class, 'The generator is turned off, or no AI connection and model is set up for it. Turn it on and check the connection in the AI settings of Thelia.'];
+        yield 'key that cannot be read' => [GatewayRefusal::keyUnreadable(), GenerationUnavailableException::class, 'The key of the AI connection cannot be read. Enter it again in the AI settings of Thelia.'];
+        yield 'provider down' => [GatewayRefusal::providerDown(true), GenerationUnavailableException::class, 'The AI provider does not answer right now. Try again in a few minutes.'];
+        yield 'provider refusing the call' => [GatewayRefusal::providerDown(false), GenerationUnavailableException::class, 'The AI provider does not answer right now. Try again in a few minutes.'];
+        yield 'guardrail' => [GatewayRefusal::blockedByGuardrail('limits', 'secret-provider-text'), GenerationRefusedException::class, 'A safety check of the site stopped this request. Reword the brief and try again.'];
+        yield 'a request the core cannot take' => [GatewayRefusal::failure(), GenerationException::class, 'The generator could not reach the AI. Try again, and tell the person who looks after the site if it lasts.'];
     }
 
     public function testAConversationThatNeverAnswersSaysHowManyTurnsItTookAndForWhat(): void
@@ -83,7 +73,7 @@ final class GatewayFailuresTest extends TestCase
     public function testTheTurnsMessagesAreTranslatedInBothLanguages(): void
     {
         foreach (['en_US', 'fr_FR'] as $locale) {
-            $messages = require \dirname(__DIR__, 4).'/I18n/'.$locale.'.php';
+            $messages = require BundleFiles::path('translations/openstudio_cms.'.$locale.'.php');
 
             foreach (['The model made more than %turns% turns without answering with a document.', 'The model made more than %turns% turns without answering with a text.'] as $key) {
                 self::assertArrayHasKey($key, $messages, $locale);
@@ -96,9 +86,19 @@ final class GatewayFailuresTest extends TestCase
     {
         $failures = $this->failures();
 
-        self::assertSame(77, $failures->logIdOf(new AiProviderUnavailableException('anthropic-main', true, '', null, 77)));
-        self::assertSame(78, $failures->logIdOf(new AiGuardrailBlockedException(new GuardrailVerdict('limits', GuardrailStage::Input, false, GuardrailMode::Block, 'too long'), 78)));
-        self::assertNull($failures->logIdOf(new AiBudgetExceededException('theliacms.text')));
+        self::assertSame(77, $failures->logIdOf(GatewayRefusal::providerDown(true, 77)));
+        self::assertSame(78, $failures->logIdOf(GatewayRefusal::blockedByGuardrail('limits', 'too long', 78)));
+        self::assertNull($failures->logIdOf(GatewayRefusal::budget()));
+    }
+
+    public function testTheCostOfAFailedCallIsTheOneThePortOfTheHostGives(): void
+    {
+        $failures = new GatewayFailures(new IdentityTranslator(), (new InMemoryCallCosts())->record(5, '0.00420000')->record(6, null), new \TheliaCMS\Generation\TheliaAiSettingsWording());
+
+        self::assertSame(0.0042, $failures->costOf(5));
+        self::assertSame(0.0, $failures->costOf(6), 'A line whose cost the host does not know costs nothing to the generation.');
+        self::assertSame(0.0, $failures->costOf(7));
+        self::assertSame(0.0, $failures->costOf(null), 'A call that left no line costs nothing.');
     }
 
     public function testARefusalBecomesTheRefusalOfTheModule(): void
@@ -106,13 +106,13 @@ final class GatewayFailuresTest extends TestCase
         $this->expectException(GenerationRefusedException::class);
         $this->expectExceptionMessage('The model declined to write this. Reword the brief.');
 
-        $this->failures()->assertUsable(FakeAiGateway::response('', finishReason: AiFinishReason::ContentFilter), 2000, 'ask for less.');
+        $this->failures()->assertUsable(ScriptedGateway::response('', finishReason: FinishReason::ContentFilter), 2000, 'ask for less.');
     }
 
     public function testACutAnswerNamesTheLimitAndTheAdvice(): void
     {
         try {
-            $this->failures()->assertUsable(FakeAiGateway::response('{', finishReason: AiFinishReason::MaxTokens, outputTokens: 2000), 2000, 'ask for a shorter text.');
+            $this->failures()->assertUsable(ScriptedGateway::response('{', finishReason: FinishReason::MaxTokens, outputTokens: 2000), 2000, 'ask for a shorter text.');
             self::fail('A cut answer must end the generation.');
         } catch (GenerationException $exception) {
             self::assertNotInstanceOf(GenerationRefusedException::class, $exception);
@@ -130,7 +130,7 @@ final class GatewayFailuresTest extends TestCase
         $this->expectException(GenerationException::class);
         $this->expectExceptionMessage('The answer was cut at 8191 tokens, below the 48000 asked: the AI settings of Thelia hold this usage, or its model, to less. Raise the limit there, or ask for less.');
 
-        $this->failures()->assertUsable(FakeAiGateway::response('{', finishReason: AiFinishReason::MaxTokens, outputTokens: 8191), 48000, 'raise the limit of the generator or ask for a shorter page.');
+        $this->failures()->assertUsable(ScriptedGateway::response('{', finishReason: FinishReason::MaxTokens, outputTokens: 8191), 48000, 'raise the limit of the generator or ask for a shorter page.');
     }
 
     public function testACutAnswerWithoutALimitOfTheRequestSaysItWasTheLimitOfTheUsage(): void
@@ -138,7 +138,7 @@ final class GatewayFailuresTest extends TestCase
         $this->expectException(GenerationException::class);
         $this->expectExceptionMessage('The answer was cut at the output limit: ask for a shorter page.');
 
-        $this->failures()->assertUsable(FakeAiGateway::response('{', finishReason: AiFinishReason::MaxTokens), null, 'ask for a shorter page.');
+        $this->failures()->assertUsable(ScriptedGateway::response('{', finishReason: FinishReason::MaxTokens), null, 'ask for a shorter page.');
     }
 
     public function testAnUnknownReasonWithNothingToCheckEndsTheGeneration(): void
@@ -146,13 +146,13 @@ final class GatewayFailuresTest extends TestCase
         $this->expectException(GenerationException::class);
         $this->expectExceptionMessage('The AI provider stopped before it had written anything. Try again.');
 
-        $this->failures()->assertUsable(FakeAiGateway::response('  ', finishReason: AiFinishReason::Other), 2000, 'ask for less.');
+        $this->failures()->assertUsable(ScriptedGateway::response('  ', finishReason: FinishReason::Other), 2000, 'ask for less.');
     }
 
     #[DataProvider('answersThatLetTheGenerationGoOn')]
-    public function testTheOtherAnswersEndNothing(AiFinishReason $reason, string $text, bool $withToolCall): void
+    public function testTheOtherAnswersEndNothing(FinishReason $reason, string $text, bool $withToolCall): void
     {
-        $response = FakeAiGateway::response($text, toolCalls: $withToolCall ? [new AiToolCall('toolu_1', 'search_pages', [])] : [], finishReason: $reason);
+        $response = ScriptedGateway::response($text, toolCalls: $withToolCall ? [new ToolCall('toolu_1', 'search_pages', [])] : [], finishReason: $reason);
 
         $this->failures()->assertUsable($response, 2000, 'ask for less.');
 
@@ -160,14 +160,14 @@ final class GatewayFailuresTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{AiFinishReason, string, bool}>
+     * @return iterable<string, array{FinishReason, string, bool}>
      */
     public static function answersThatLetTheGenerationGoOn(): iterable
     {
-        yield 'completed' => [AiFinishReason::Completed, '{}', false];
-        yield 'tool calls' => [AiFinishReason::ToolCalls, '', true];
-        yield 'a reason the layer does not know, with a text to check' => [AiFinishReason::Other, '{}', false];
-        yield 'a reason the layer does not know, with a tool call' => [AiFinishReason::Other, '', true];
+        yield 'completed' => [FinishReason::Completed, '{}', false];
+        yield 'tool calls' => [FinishReason::ToolCalls, '', true];
+        yield 'a reason the layer does not know, with a text to check' => [FinishReason::Other, '{}', false];
+        yield 'a reason the layer does not know, with a tool call' => [FinishReason::Other, '', true];
     }
 
     /**
@@ -177,13 +177,14 @@ final class GatewayFailuresTest extends TestCase
      */
     public function testEverySentenceIsInBothCatalogues(): void
     {
-        $root = \dirname(__DIR__, 4);
-        $english = require $root.'/I18n/en_US.php';
-        $french = require $root.'/I18n/fr_FR.php';
-        $sources = [$root.'/Generation/Ai/GatewayFailures.php', $root.'/Generation/PageGenerator.php', $root.'/Generation/Text/TextGenerator.php', $root.'/Generation/Component/ComponentGenerator.php'];
+        $root = BundleFiles::root();
+        $english = require $root.'/translations/openstudio_cms.en_US.php';
+        $french = require $root.'/translations/openstudio_cms.fr_FR.php';
+        $sources = [$root.'/src/Generation/Ai/GatewayFailures.php', $root.'/src/Generation/PageGenerator.php', $root.'/src/Generation/Text/TextGenerator.php', $root.'/src/Generation/Component/ComponentGenerator.php'];
         $messages = [];
 
         foreach ($sources as $source) {
+            self::assertFileExists($source, 'A source that moved is read where it is now.');
             preg_match_all("/(?:say\\(|assertUsable\\([^;]*?, )'((?:[^'\\\\]|\\\\.)*)'/", (string) file_get_contents($source), $found);
             array_push($messages, ...array_map(static fn (string $message): string => stripslashes($message), $found[1]));
         }
@@ -199,6 +200,6 @@ final class GatewayFailuresTest extends TestCase
 
     private function failures(): GatewayFailures
     {
-        return new GatewayFailures(new IdentityTranslator());
+        return new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording());
     }
 }

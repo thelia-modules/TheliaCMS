@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Media\Admin\CmsMediaType;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\CeilingImages;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -57,14 +57,14 @@ final class MediaSheetScreenTest extends AdminScreenTestCase
             ->attr('href');
 
         self::assertStringContainsString(\sprintf('/admin/cms/media/%d?', $image->getId()), (string) $link);
-        self::assertStringContainsString('edit_language_id='.$other->getId(), (string) $link);
+        self::assertStringContainsString('edit_locale='.$other->getLocale(), (string) $link);
         self::assertStringContainsString('tag=Chaises', (string) $link);
     }
 
     public function testTheTagsOfTheLibraryAreSuggested(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $library->retag($this->image('Autre'), ['Fauteuils', 'Salon']);
+        $library->retag((int) $this->image('Autre')->getId(), ['Fauteuils', 'Salon']);
         $image = $this->image('Sans étiquette');
 
         $suggested = json_decode((string) $this->screen($this->sheet($image))->filter('input[data-cms-media-tags]')->attr('data-cms-media-tags'), true);
@@ -134,7 +134,7 @@ final class MediaSheetScreenTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title)->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

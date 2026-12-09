@@ -14,160 +14,74 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\TagScreenContract;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Thelia\Core\Security\AccessManager;
+use Thelia\Model\AdminLogQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Model\Map\CmsTagTableMap;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Security\CmsResources;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Page\PropelPageTagRows;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
- * CMS > Tags and the tag of a page, requested over HTTP by an administrator.
+ * CMS > Tags and the tag of a page on Thelia, requested over HTTP by an administrator: the contract of the screen,
+ * drawn in the layout of the Thelia back office, and what only this host has (the form of a page, the list of pages).
  */
 final class TagScreenTest extends AdminScreenTestCase
 {
-    private const string SCREEN = '/admin/cms/tags';
+    use TagScreenContract;
 
-    public function testTheScreenListsTheTagsWithTheirPages(): void
+    public function testEachGestureIsLoggedUnderItsAction(): void
     {
-        $tag = $this->givenTag('Recette');
-        $page = $this->createPage('Gratin de pâtes');
-        $page->setTagId($tag->getId())->save();
-
-        $screen = $this->screen(self::SCREEN);
-
-        self::assertSame('Recette', $screen->filter(\sprintf('[data-testid="cms-tag-edit-%d"]', $tag->getId()))->text(''));
-        self::assertSame('1', $screen->filter(\sprintf('[data-testid="cms-tag-pages-%d"]', $tag->getId()))->text(''));
-    }
-
-    public function testATagIsAdded(): void
-    {
-        self::assertSame(302, $this->submitName('Recette'));
-
-        self::assertNotNull($this->tagNamed('Recette'));
-    }
-
-    public function testABlankNameIsRefused(): void
-    {
-        self::assertSame(200, $this->submitName('   '));
-
-        self::assertGreaterThan(0, $this->client->getCrawler()->filter('.invalid-feedback, .form-error-message')->count(), 'The refusal is shown on the field.');
-    }
-
-    public function testATagTheSiteHasIsNotAddedTwice(): void
-    {
-        $this->givenTag('Recette');
-
-        self::assertSame(200, $this->submitName('recette'));
-
-        self::assertSame(1, CmsTagQuery::create()->filterByName('Recette')->count());
-    }
-
-    public function testATagIsRenamed(): void
-    {
-        $tag = $this->givenTag('Recette');
-        $url = \sprintf('%s/%d', self::SCREEN, $tag->getId());
-
-        $form = $this->screen($url)->filter('[data-testid="cms-tag-rename"]')->form();
+        $last = (int) AdminLogQuery::create()->orderById('desc')->findOne()?->getId();
+        $this->submitTagName('Recette');
+        $tag = $this->tagRows()->findByName('Recette');
+        self::assertNotNull($tag);
+        $form = $this->screen('/admin/cms/tags/'.$tag->id)->filterXPath('//*[@data-testid="cms-tag-rename"]')->form();
         $form['page_tag[name]'] = 'Recettes';
+        $this->send('POST', $form->getUri(), $form->getPhpValues());
+        $screen = $this->screen('/admin/cms/tags');
+        $action = '/admin/cms/tags/'.$tag->id.'/delete';
+        $token = (string) $screen->filterXPath(\sprintf('//form[@action="%s"]//input[@name="_token"]', $action))->attr('value');
+        $this->send('POST', $action, ['_token' => $token]);
 
-        self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
-        CmsTagTableMap::clearInstancePool();
-        self::assertSame('Recettes', CmsTagQuery::create()->findPk($tag->getId())?->getName());
+        $entries = [];
+
+        foreach (AdminLogQuery::create()->filterById($last, Criteria::GREATER_THAN)->orderById()->find() as $entry) {
+            $entries[] = [$entry->getAction(), $entry->getResource(), $entry->getResourceId(), $entry->getMessage()];
+        }
+
+        self::assertSame([
+            ['CREATE', 'admin.cms.page', (int) $tag->id, 'Tag "Recette" added'],
+            ['UPDATE', 'admin.cms.page', (int) $tag->id, 'Tag "Recette" renamed to "Recettes"'],
+            ['DELETE', 'admin.cms.page', (int) $tag->id, 'Tag "Recettes" deleted, 0 page(s) detached'],
+        ], $entries);
     }
 
-    public function testATagIsAddedInAColorOfItsOwnWithTheTextChosen(): void
+    public function testTheListOfPagesShowsTheColorOfTheTagOfAPage(): void
     {
-        $form = $this->screen(self::SCREEN)->filter('[data-testid="cms-tag-add"]')->form();
-        $form['page_tag[name]'] = 'Recette';
-        $form['page_tag[color][colored]']->tick();
-        $form['page_tag[color][background]'] = '#DC4A7B';
-        $form['page_tag[color][automatic_text]']->untick();
-        $form['page_tag[color][text]'] = '#ffffff';
-
-        self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
-
-        $tag = $this->tagNamed('Recette');
-        self::assertSame('#dc4a7b', $tag?->getColor());
-        self::assertSame('#ffffff', $tag?->getTextColor());
-        $badge = $this->screen(self::SCREEN)->filter(\sprintf('[data-testid="cms-tag-badge-%d"]', $tag->getId()));
-        self::assertSame('background-color: #dc4a7b; color: #ffffff;', $badge->attr('style'));
-        self::assertStringNotContainsString(PageTagColor::NO_COLOR_BADGE, (string) $badge->attr('class'));
-    }
-
-    public function testATagIsRecoloredThenLosesItsColor(): void
-    {
-        $tag = $this->givenTag('Recette');
-        $page = $this->createPage('Gratin de pâtes');
-        $page->setTagId($tag->getId())->save();
-        $url = \sprintf('%s/%d', self::SCREEN, $tag->getId());
-
-        $form = $this->screen($url)->filter('[data-testid="cms-tag-rename"]')->form();
-        self::assertFalse($form['page_tag[color][colored]']->hasValue(), 'A tag without a color has the box unticked.');
-        $form['page_tag[color][colored]']->tick();
-        $form['page_tag[color][background]'] = '#007040';
-
-        self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
-        self::assertSame('#007040', $this->tagNamed('Recette')?->getColor());
-        self::assertNull($this->tagNamed('Recette')?->getTextColor(), 'The text is left to the contrast.');
-        self::assertSame('background-color: #007040; color: #ffffff;', $this->screen('/admin/cms/pages?q=Gratin')->filter(\sprintf('[data-testid="cms-page-tag-%d"]', $page->getId()))->attr('style'));
-
-        $form = $this->screen($url)->filter('[data-testid="cms-tag-rename"]')->form();
-        self::assertTrue($form['page_tag[color][colored]']->hasValue(), 'The screen shows the color the tag has.');
-        self::assertSame('#007040', $form['page_tag[color][background]']->getValue());
-        $form['page_tag[color][colored]']->untick();
-
-        self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
-        self::assertNull($this->tagNamed('Recette')?->getColor());
-        self::assertStringContainsString(PageTagColor::NO_COLOR_BADGE, (string) $this->screen('/admin/cms/pages?q=Gratin')->filter(\sprintf('[data-testid="cms-page-tag-%d"]', $page->getId()))->attr('class'));
-    }
-
-    public function testACodeThatIsNotAColorIsRefused(): void
-    {
-        $tag = $this->givenTag('Recette');
-        $url = \sprintf('%s/%d', self::SCREEN, $tag->getId());
-        $form = $this->screen($url)->filter('[data-testid="cms-tag-rename"]')->form();
-        $values = $form->getPhpValues();
-        $values['page_tag']['color'] = ['colored' => '1', 'background' => '#ff00ff;x:y', 'automatic_text' => '1', 'text' => '#ffffff'];
-
-        self::assertSame(200, $this->send('POST', $form->getUri(), $values));
-        self::assertNull($this->tagNamed('Recette')?->getColor());
-    }
-
-    public function testATagIsDeletedAndItsPagesDetached(): void
-    {
-        $tag = $this->givenTag('Recette');
+        $tag = (new CmsTag())->setName('Recette')->setColor('#007040');
+        $tag->save();
         $page = $this->createPage('Gratin de pâtes');
         $page->setTagId($tag->getId())->save();
 
-        $screen = $this->screen(self::SCREEN);
-        $action = \sprintf('%s/%d/delete', self::SCREEN, $tag->getId());
+        $badge = $this->screen('/admin/cms/pages?q=Gratin')->filter(\sprintf('[data-testid="cms-page-tag-%d"]', $page->getId()));
 
-        self::assertSame(302, $this->send('POST', $action, ['_token' => $this->tokenOfTheForm($screen, $action)]));
-
-        self::assertNull($this->tagNamed('Recette'));
-        CmsPageTableMap::clearInstancePool();
-        self::assertNull(CmsPageQuery::create()->findPk($page->getId())?->getTagId());
-        self::assertStringContainsString('1', $this->client->followRedirect()->filter('[role="alert"]')->text(''));
-    }
-
-    public function testATagThatDoesNotExistAnswers404(): void
-    {
-        $token = $this->tokenOfTheScripts($this->screen(self::SCREEN));
-
-        self::assertSame(404, $this->send('POST', self::SCREEN.'/999999999/delete', [], [...self::XHR, 'HTTP_X_CSRF_TOKEN' => $token]));
-        $this->client->request('GET', self::SCREEN.'/999999999');
-        self::assertSame(404, $this->client->getResponse()->getStatusCode());
+        self::assertSame('background-color: #007040; color: #ffffff;', $badge->attr('style'));
     }
 
     public function testThePageFormOffersTheTagsAndSavesTheOneChosen(): void
     {
-        $tag = $this->givenTag('Recette');
+        $tag = (new CmsTag())->setName('Recette');
+        $tag->save();
         $page = $this->createPage('Gratin de pâtes');
 
         $form = $this->screen(\sprintf('/admin/cms/pages/%d', $page->getId()))->filter('form[name="cms_page"]')->form();
@@ -184,44 +98,48 @@ final class TagScreenTest extends AdminScreenTestCase
         self::assertSame('Recette', trim($listing->filter(\sprintf('[data-testid="cms-page-tag-%d"]', $page->getId()))->text('')));
     }
 
-    public function testSeeingTheTagsIsNotTheRightToChangeThem(): void
+    private function submitTagName(string $name): void
     {
-        $tag = $this->givenTag('Recette');
+        $form = $this->screen('/admin/cms/tags')->filterXPath('//*[@data-testid="cms-tag-add"]')->form();
+        $form['page_tag[name]'] = $name;
+        $this->send('POST', $form->getUri(), $form->getPhpValues());
+    }
+
+    protected function openScreen(string $url): Crawler
+    {
+        return $this->screen($url);
+    }
+
+    protected function sendRequest(string $method, string $url, array $parameters = [], array $server = []): int
+    {
+        return $this->send($method, $url, $parameters, [] === $server ? self::SAME_SITE : $server);
+    }
+
+    protected function lastScreen(): Crawler
+    {
+        return $this->client->getCrawler();
+    }
+
+    protected function followTheRedirect(): Crawler
+    {
+        return $this->client->followRedirect();
+    }
+
+    protected function signInAsViewerOfPages(): void
+    {
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
             CmsResources::PAGE => [AccessManager::VIEW],
         ]));
-
-        $token = $this->tokenOfTheScripts($this->screen(self::SCREEN));
-        $server = [...self::XHR, 'HTTP_X_CSRF_TOKEN' => $token];
-
-        self::assertSame(403, $this->send('POST', self::SCREEN, ['page_tag' => ['name' => 'Actualité']], $server));
-        self::assertSame(403, $this->send('POST', \sprintf('%s/%d', self::SCREEN, $tag->getId()), ['page_tag' => ['name' => 'Renommée']], $server));
-        self::assertSame(403, $this->send('POST', \sprintf('%s/%d/delete', self::SCREEN, $tag->getId()), [], $server));
-
-        self::assertNull($this->tagNamed('Actualité'));
-        self::assertSame('Recette', $this->tagNamed('Recette')?->getName());
     }
 
-    private function submitName(string $name): int
+    protected function tagRows(): PageTagRows
     {
-        $form = $this->screen(self::SCREEN)->filter('[data-testid="cms-tag-add"]')->form();
-        $form['page_tag[name]'] = $name;
-
-        return $this->send('POST', $form->getUri(), $form->getPhpValues());
+        // The adapter itself: the alias of the port is inlined into the services that ask for it.
+        return $this->getService(PropelPageTagRows::class);
     }
 
-    private function givenTag(string $name): CmsTag
+    protected function pageRows(): PageRows
     {
-        $tag = (new CmsTag())->setName($name);
-        $tag->save();
-
-        return $tag;
-    }
-
-    private function tagNamed(string $name): ?CmsTag
-    {
-        CmsTagTableMap::clearInstancePool();
-
-        return CmsTagQuery::create()->filterByName($name)->findOne();
+        return $this->getService(PropelPageRows::class);
     }
 }

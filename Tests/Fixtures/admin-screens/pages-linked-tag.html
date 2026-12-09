@@ -1,0 +1,22 @@
+<div data-testid="cms-linked-pages" data-kind="tag" data-total="N">
+    <p class="text-body-secondary small px-3 pt-3 mb-2" data-testid="cms-linked-pages-total">
+                    N page(s)
+            </p>
+
+            <ul class="list-group list-group-flush">
+                            <li class="list-group-item" data-testid="cms-linked-page" data-type="page" data-id="@CHILD@">
+                                            <a href="/admin/cms/pages/@CHILD@?edit_language_id=2">Bytes child</a>
+                        <span class="badge bg-success ms-1" data-testid="cms-linked-page-state">Published</span>
+                                    </li>
+                            <li class="list-group-item" data-testid="cms-linked-page" data-type="page" data-id="@PARENT@">
+                                            <a href="/admin/cms/pages/@PARENT@?edit_language_id=2">Bytes parent</a>
+                        <span class="badge bg-success ms-1" data-testid="cms-linked-page-state">Published</span>
+                                    </li>
+                    </ul>
+    
+    
+            <p class="px-3 py-3 mb-0">
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages?tag=@TAG@&amp;edit_language_id=2" data-testid="cms-linked-pages-list">See them in the list of pages</a>
+            <span class="d-block text-body-secondary small mt-1">The list leaves out the pages in the bin.</span>
+        </p>
+    </div>

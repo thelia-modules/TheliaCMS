@@ -1,0 +1,86 @@
+<title>seo - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-skill-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#skills" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        seo    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to skills
+            </a>
+            </div>
+</div>
+
+    <p class="text-muted">
+        <code>seo</code>
+        &middot; How a page earns its place in a search engine without reading like it was written for one.                    &middot; Read when the generator asks for it.
+            </p>
+
+    <div class="row g-3">
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-body">
+                    <form name="cms_skill" method="post" action="/admin/cms/skills/seo">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        
+                        <div class="mb-3"><label for="cms_skill_body" class="form-label required">
+            <span class="bo-form-label__text">Instructions</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Read by the generator before it writes a page. Markdown, in the language you want the model to think in.</small></label><textarea id="cms_skill_body" name="cms_skill[body]" required="required" rows="24" spellcheck="false" class="form-control"># Search engines
+
+- The main heading and the first paragraph say, in the words a visitor would
+  type, what the page is about. Once. Repeating a phrase is read as spam by
+  engines and by people.
+- Each section heading answers a question a visitor could search for.
+- Link to the other pages of the site that help the visitor go further: find
+  them with `search_pages` and use their `url`. Two or three internal links on
+  a page, in the text, with a link text that says where it leads.
+- A page is about one subject. Two subjects are two pages.
+- Questions and answers are what engines show as rich results: write the
+  question as it is asked, and answer it in the first sentence.
+- Nothing hidden, nothing stuffed: no list of keywords, no text written for a
+  machine.</textarea></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check mb-3"><input type="checkbox" id="cms_skill_enabled" name="cms_skill[enabled]" class="form-check-input" value="1" checked="checked"><label for="cms_skill_enabled" class="form-check-label">Read by the generator</label></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3"><label for="cms_skill_position" class="form-label required">
+            <span class="bo-form-label__text">Position</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Skills are read in this order, lowest first.</small></label><input type="number" id="cms_skill_position" name="cms_skill[position]" required="required" min="0" class="form-control" value="8" /></div>
+                            </div>
+                        </div>
+                                                    <button class="btn btn-primary" type="submit" data-testid="cms-skill-save">
+                                Save
+                            </button>
+                                            <input type="hidden" id="cms_skill__token" name="cms_skill[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header">Shipped text</div>
+                <div class="card-body">
+                                                                        <p class="text-muted small">
+                                <i class="bi bi-check2 me-1" aria-hidden="true"></i>The text is the one the module or the theme ships.
+                            </p>
+                                                                            <form method="post"
+                                  action="/admin/cms/skills/seo/restore"
+                                  onsubmit="return confirm('Put\u0020the\u0020shipped\u0020text\u0020back\u003F\u0020What\u0020was\u0020written\u0020here\u0020is\u0020lost.')">
+                                <input type="hidden" name="_token" value="TOKEN">
+                                <button class="btn btn-sm btn-outline-danger" type="submit" data-testid="cms-skill-restore" disabled>
+                                    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Restore the shipped text
+                                </button>
+                            </form>
+                                                            </div>
+            </div>
+        </div>
+    </div>
+                        
+                    </main>

@@ -14,30 +14,35 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
+use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
+use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
+use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
+use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
+use OpenStudio\CmsBundle\Generation\Alongside;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\HeaderOutcome;
+use OpenStudio\CmsBundle\Generation\PageHeader;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\Language;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\Admin\EmptyItemContentException;
 use TheliaCMS\Catalogue\Admin\ItemAccessibilityException;
-use TheliaCMS\Catalogue\Admin\ItemContentStatus;
 use TheliaCMS\Catalogue\Admin\ItemHeadingStructureException;
-use TheliaCMS\Catalogue\CatalogueItem;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\DealerStores;
-use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentTarget;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Editing\TranslationLink;
-use TheliaCMS\Content\Editing\TranslationSource;
-use TheliaCMS\Generation\Alongside;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GenerationTargets;
-use TheliaCMS\Generation\HeaderOutcome;
-use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Preview\ItemPreviewLink;
 
@@ -80,9 +85,9 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
     ) {
     }
 
-    public function lang(): Lang
+    public function language(): Language
     {
-        return $this->lang;
+        return TheliaLanguages::from($this->lang);
     }
 
     public function locale(): string
@@ -111,7 +116,6 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         return new ContentSubject(
             target: $this->generationTarget(),
             locale: $item->locale,
-            languageId: (int) $this->lang->getId(),
             statusLabel: $status->label(),
             statusBadgeClass: $status->badgeClass(),
             backUrl: $this->editUrl(),
@@ -149,7 +153,7 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
 
     public function draftHtml(): ?string
     {
-        return $this->contents->find($this->item->type, $this->item->id, $this->item->locale)?->getDraftHtml();
+        return $this->contents->find($this->item->type, $this->item->id, $this->item->locale)?->draftHtml;
     }
 
     public function translationSources(): array

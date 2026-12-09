@@ -14,15 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Locale;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Address\SiteBase;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\Head\PageAlternates;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Model\ConfigQuery;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Page\AdvertisedLanguages;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -34,12 +33,13 @@ use TheliaCMS\TheliaCMS;
  * were reading, and advertising an alternate the crawler cannot reach loses the
  * translation altogether.
  */
-final readonly class AlternateUrls
+final readonly class AlternateUrls implements LanguageAlternates
 {
     public function __construct(
         private RequestStack $requestStack,
-        private PublishedPageRepository $pages,
-        private AdvertisedLanguages $advertised,
+        private Languages $languages,
+        private PageAlternates $pageAlternates,
+        private SiteBase $siteBase,
     ) {
     }
 
@@ -57,11 +57,11 @@ final readonly class AlternateUrls
             return [];
         }
 
-        $currentLocale = $this->currentLocale($request);
+        $currentLocale = $this->languages->visitor()->locale;
         $alternates = [];
 
-        foreach ($this->activeLanguages() as $lang) {
-            $locale = (string) $lang->getLocale();
+        foreach ($this->languages->active() as $language) {
+            $locale = $language->locale;
             $url = $this->forLocale($locale);
 
             if (null === $url) {
@@ -70,8 +70,8 @@ final readonly class AlternateUrls
 
             $alternates[] = [
                 'locale' => $locale,
-                'code' => (string) $lang->getCode(),
-                'title' => (string) $lang->getTitle(),
+                'code' => $language->code,
+                'title' => $language->title,
                 'url' => $url,
                 'current' => $locale === $currentLocale,
             ];
@@ -127,11 +127,7 @@ final readonly class AlternateUrls
 
         $pageId = $request->query->getInt(TheliaCMS::PAGE_VIEW.'_id');
 
-        if ($pageId <= 0 || !$this->advertised->isAdvertised($pageId, $locale)) {
-            return null;
-        }
-
-        return $this->forLocale($locale);
+        return $pageId <= 0 ? null : $this->pageAlternates->advertisedUrl($pageId, $locale);
     }
 
     /**
@@ -153,20 +149,8 @@ final readonly class AlternateUrls
             return null;
         }
 
-        // A page not published in that language has no address there: serving
-        // the French text under an English URL is worse than having no
-        // alternate at all (decision D3, spec §3.6).
-        if (!$this->pages->isReachable($pageId, $locale)) {
-            return null;
-        }
-
-        if ($pageId === (int) TheliaCMS::getConfigValue('home_page_id', 0)) {
-            return rtrim($this->baseUrl($locale, $request), '/').'/';
-        }
-
-        $path = $this->path(TheliaCMS::PAGE_VIEW, $pageId, $locale);
-
-        return null === $path ? null : $this->absolute($path, $locale, $request);
+        // The rule of the address of a page in a language is written once, in the core.
+        return $this->pageAlternates->url($pageId, $locale);
     }
 
     /**
@@ -247,42 +231,6 @@ final readonly class AlternateUrls
 
     private function baseUrl(string $locale, Request $request): string
     {
-        if (ConfigQuery::isMultiDomainActivated()) {
-            foreach ($this->activeLanguages() as $lang) {
-                if ($locale === $lang->getLocale() && '' !== (string) $lang->getUrl()) {
-                    return (string) $lang->getUrl();
-                }
-            }
-        }
-
-        $configured = (string) ConfigQuery::getConfiguredShopUrl();
-
-        return '' === $configured ? $request->getSchemeAndHttpHost() : $configured;
-    }
-
-    private function currentLocale(Request $request): string
-    {
-        $session = $request->hasSession() ? $request->getSession() : null;
-
-        if ($session instanceof \Thelia\Core\HttpFoundation\Session\Session) {
-            $lang = $session->getLang();
-
-            if ($lang instanceof Lang) {
-                return (string) $lang->getLocale();
-            }
-        }
-
-        return Lang::getDefaultLanguage()->getLocale();
-    }
-
-    /**
-     * @return list<Lang>
-     */
-    private function activeLanguages(): array
-    {
-        return array_values(iterator_to_array(
-            LangQuery::create()->filterByActive(1)->orderByPosition(Criteria::ASC)->find(),
-            false
-        ));
+        return $this->siteBase->of($locale);
     }
 }

@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionRepository;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\SubmissionStatus;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
 use Thelia\Model\AdminLogQuery;
-use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\Admin\SubmissionFilters;
-use TheliaCMS\Form\Admin\SubmissionRepository;
-use TheliaCMS\Form\SubmissionStatus;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
@@ -36,6 +36,8 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 final class SubmissionExportFileTest extends AdminScreenTestCase
 {
     use CountsStatements;
+
+    use ReadsStoredForms;
 
     public function testTheCsvIsSplitTheWayExcelReadsItInTheLanguageOfTheScreen(): void
     {
@@ -68,7 +70,7 @@ final class SubmissionExportFileTest extends AdminScreenTestCase
         $values = [];
 
         for ($i = 0; $i < $total; ++$i) {
-            $values[] = \sprintf("(%d, 'en_US', '[]', 'new', '%s', '%s')", $form->getId(), $at = date('Y-m-d H:i:s', 1767225600 + $i * 60), $at);
+            $values[] = \sprintf("(%d, 'en_US', '[]', 'new', '%s', '%s')", $form->id, $at = date('Y-m-d H:i:s', 1767225600 + $i * 60), $at);
         }
 
         $connection = Propel::getConnection(CmsFormSubmissionTableMap::DATABASE_NAME);
@@ -95,9 +97,9 @@ final class SubmissionExportFileTest extends AdminScreenTestCase
     /**
      * @return list<string> the file, then its lines
      */
-    private function csv(CmsForm $form, string $query): array
+    private function csv(StoredForm $form, string $query): array
     {
-        self::assertSame(200, $this->send('GET', '/admin/cms/forms/'.$form->getId().'/submissions/export.csv'.$query));
+        self::assertSame(200, $this->send('GET', '/admin/cms/forms/'.$form->id.'/submissions/export.csv'.$query));
         $file = (string) $this->client->getInternalResponse()->getContent();
 
         return [$file, ...array_values(array_filter(explode("\n", str_replace(["\u{FEFF}", "\r"], '', $file))))];
@@ -111,11 +113,9 @@ final class SubmissionExportFileTest extends AdminScreenTestCase
         return $connection;
     }
 
-    private function createForm(string $code): CmsForm
+    private function createForm(string $code): StoredForm
     {
-        $form = new CmsForm();
-
-        $this->getService(CmsFormWriter::class)->save($form, $this->locale(), new FormSettings(
+        $id = $this->getService(CmsFormWriter::class)->save(null, $this->locale(), new FormSettings(
             code: $code,
             active: true,
             recipients: '',
@@ -132,6 +132,7 @@ final class SubmissionExportFileTest extends AdminScreenTestCase
             receiptSubject: '',
             receiptBody: '',
         ));
+        $form = $this->storedForm($id);
 
         return $form;
     }
@@ -139,7 +140,7 @@ final class SubmissionExportFileTest extends AdminScreenTestCase
     /**
      * @param array<string, string> $values by name of the question
      */
-    private function submission(CmsForm $form, string $createdAt, array $values): int
+    private function submission(StoredForm $form, string $createdAt, array $values): int
     {
         $answers = [];
 
@@ -148,7 +149,7 @@ final class SubmissionExportFileTest extends AdminScreenTestCase
         }
 
         $submission = (new CmsFormSubmission())
-            ->setFormId($form->getId())
+            ->setFormId($form->id)
             ->setLocale($this->locale())
             ->setData(json_encode($answers, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE))
             ->setStatus('new')

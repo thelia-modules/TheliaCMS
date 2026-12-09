@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Content;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageRevisionQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -60,8 +60,8 @@ final class RevisionRetentionTest extends CmsIntegrationTestCase
         $afterTwenty = [];
 
         for ($i = 1; $i <= 21; ++$i) {
-            $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
-            $writer->publish($page, $this->locale());
+            $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
+            $writer->publish((int) $page->getId(), $this->locale());
 
             if (20 === $i) {
                 $afterTwenty = $this->pageRevisionIds($page, null);
@@ -107,8 +107,8 @@ final class RevisionRetentionTest extends CmsIntegrationTestCase
         $id = (int) $content->getId();
 
         for ($i = 1; $i <= 3; ++$i) {
-            $pageWriter->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
-            $pageWriter->publish($page, $this->locale());
+            $pageWriter->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
+            $pageWriter->publish((int) $page->getId(), $this->locale());
             $itemWriter->saveContent($this->itemTarget(CatalogueItemType::Content, $id, $this->locale()), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
             $itemWriter->publish($this->itemTarget(CatalogueItemType::Content, $id, $this->locale()));
         }
@@ -122,8 +122,8 @@ final class RevisionRetentionTest extends CmsIntegrationTestCase
         self::assertCount(5, $this->itemRevisionIds($content, 'draft'));
 
         for ($i = 4; $i <= 22; ++$i) {
-            $pageWriter->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
-            $pageWriter->publish($page, $this->locale());
+            $pageWriter->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
+            $pageWriter->publish((int) $page->getId(), $this->locale());
             $itemWriter->saveContent($this->itemTarget(CatalogueItemType::Content, $id, $this->locale()), Document::richText(\sprintf('<h2>Version %d</h2>', $i)));
             $itemWriter->publish($this->itemTarget(CatalogueItemType::Content, $id, $this->locale()));
         }
@@ -174,8 +174,8 @@ final class RevisionRetentionTest extends CmsIntegrationTestCase
         $all = [];
 
         for ($i = 1; $i <= $times; ++$i) {
-            $writer->saveContent($page, $locale, Document::richText(\sprintf('<h2>Draft %d</h2>', $i)));
-            $writer->keepDraft($page, $locale);
+            $writer->saveContent((int) $page->getId(), $locale, Document::richText(\sprintf('<h2>Draft %d</h2>', $i)));
+            $writer->keepDraft((int) $page->getId(), $locale);
             $all[] = $this->pageRevisionIds($page, 'draft', $locale);
         }
 

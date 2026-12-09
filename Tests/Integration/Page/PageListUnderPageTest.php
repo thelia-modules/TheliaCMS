@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Content\PropType;
-use TheliaCMS\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Page\PageListQuery;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
+use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\PageListQuery;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Partial\Catalogue\PickablePages;
-use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Partial\PartialRenderer;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -67,7 +67,7 @@ final class PageListUnderPageTest extends CmsIntegrationTestCase
         $this->createPage('Draft event', parent: (int) $year->getId(), published: false);
         $this->createPage('English only', locale: 'en_US' === $this->locale() ? 'fr_FR' : 'en_US', parent: (int) $year->getId());
         $binned = $this->createPage('Binned event', parent: (int) $year->getId());
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertNotContains('Hidden event', $this->titles($news, ['scope' => PageListPartial::SCOPE_BRANCH]));
         self::assertSame(

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
@@ -24,9 +25,6 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 final class DraftLock
 {
-    /** What a screen request that posted no version is taken to have read: no version matches it. */
-    public const int NOT_POSTED = -1;
-
     /**
      * @param string   $table       `cms_page_content` or `cms_item_content`
      * @param int|null $readVersion the version the writer read; null writes whatever the draft holds

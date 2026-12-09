@@ -14,9 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
-use TheliaCMS\Content\Document;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
@@ -26,8 +28,6 @@ use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Zone\HeaderZone;
-use TheliaCMS\Zone\HeaderZoneThemeHook;
 
 /**
  * The header zone travels in the export file and comes back as the zone: hidden,
@@ -53,12 +53,12 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
         $report = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions());
 
         self::assertSame([], $report->warnings());
-        $zone = $this->getService(HeaderZone::class)->find();
+        $zone = $this->foundZone();
         self::assertNotNull($zone, 'The zone is found by its kind.');
         self::assertSame(HeaderZone::MODEL, $zone->getModel());
         self::assertSame(0, $zone->getVisible(), 'The zone is hidden.');
-        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales($zone), 'Its published version is kept.');
-        self::assertStringContainsString('Bandeau aller-retour.', $this->getService(HeaderZoneThemeHook::class)->render('layout.header.bottom', []));
+        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales((int) $zone->getId()), 'Its published version is kept.');
+        self::assertStringContainsString('Bandeau aller-retour.', $this->getService(HeaderZonePlaceWriter::class)->write('layout.header.bottom', []));
         self::assertSame(0, (int) $this->getPropelConnection()->query(\sprintf("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $zone->getId()))->fetchColumn(), 'No address written for the zone.');
         self::assertSame(0, CmsPageSearchQuery::create()->filterByPageId($zone->getId())->count(), 'The zone is not in the search.');
         self::assertSame($ordinary, CmsPageQuery::create()->filterByModel(0)->filterByVisible(1)->count(), 'The pages of the site are as many as before, the zone is not one.');
@@ -84,7 +84,7 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
 
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions());
 
-        $zone = $this->getService(HeaderZone::class)->find();
+        $zone = $this->foundZone();
         self::assertNotNull($zone);
         self::assertSame(0, $zone->getVisible(), 'Hidden whatever the file says.');
         self::assertSame(0, $zone->getParent(), 'At the root, under no page.');
@@ -97,8 +97,8 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
         $zone = $this->publishedZone('<h2>Soldes</h2><p>Premier texte.</p>');
         $document = $this->getService(SiteExporter::class)->export();
 
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Texte du site.</p>'));
-        $this->writer()->publish($zone, $this->locale());
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Texte du site.</p>'));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
 
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions());
         self::assertSame(1, CmsPageQuery::create()->filterByModel(HeaderZone::MODEL)->count(), 'No second zone.');
@@ -137,9 +137,9 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
 
     private function publishedZone(string $html): CmsPage
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText($html));
-        $this->writer()->publish($zone, $this->locale());
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText($html));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
 
         return $zone;
     }

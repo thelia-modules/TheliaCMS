@@ -1,0 +1,197 @@
+<title>Summary of the answers - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-form-submissions-summary" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#forms" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Summary of the answers
+            <span class="text-muted fs-6 ms-2">Contact us</span>
+            </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms/FORM/submissions?from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2" data-testid="cms-summary-answers-link">
+                <i class="bi bi-card-list me-1" aria-hidden="true"></i> See the answers
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms/FORM?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the form
+            </a>
+            </div>
+</div>
+
+    <form method="get" action="/admin/cms/forms/FORM/submissions/summary" class="card mb-3 cms-filter-card" data-testid="cms-submissions-filters">
+    <input type="hidden" name="edit_language_id" value="2">
+        <div class="card-body py-2">
+        <div class="cms-filter-bar">
+            <div class="input-group cms-filter-bar__search">
+                <label class="visually-hidden" for="cms-submissions-email">Search by email address</label>
+                <input class="form-control" type="search" id="cms-submissions-email" name="email" value=""
+                       placeholder="Search by email address" title="Part of an address is enough">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span class="visually-hidden">Search</span>
+                </button>
+            </div>
+
+            <details class="cms-filter-menu" data-cms-filter-menu data-testid="cms-submissions-period-menu">
+                <summary class="btn btn-primary">
+                    Received
+                    <span class="badge text-bg-light ms-1">2</span>                </summary>
+                <div class="cms-filter-menu__panel cms-filter-menu__panel--end">
+                                        <div class="row g-2 mb-1">
+                        <div class="col-6">
+                            <label class="form-label" for="cms-submissions-from">From</label>
+                            <input type="date" class="form-control" id="cms-submissions-from" name="from"
+                                   value="2026-03-01" placeholder="2026-01-31" pattern="\d{4}-\d{2}-\d{2}"
+                                   aria-describedby="cms-submissions-period-help" data-testid="cms-submissions-from">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="cms-submissions-to">To</label>
+                            <input type="date" class="form-control" id="cms-submissions-to" name="to"
+                                   value="2026-03-03" placeholder="2026-01-31" pattern="\d{4}-\d{2}-\d{2}"
+                                   aria-describedby="cms-submissions-period-help" data-testid="cms-submissions-to">
+                        </div>
+                    </div>
+                    <div class="form-text mb-3" id="cms-submissions-period-help">Both days included, as 2026-01-31.</div>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </div>
+            </details>
+
+            
+            <div class="cms-filter-bar__sort align-self-center text-muted text-nowrap" data-testid="cms-submissions-total">
+                2 answer(s)
+            </div>
+        </div>
+    </div>
+
+                    <div class="card-footer d-flex flex-wrap align-items-center gap-2 py-2" data-testid="cms-submissions-active-filters">
+            <span class="text-muted small">Showing only</span>
+                                                                                                                        <a class="badge rounded-pill text-bg-light border text-decoration-none d-inline-flex align-items-center gap-1" href="/admin/cms/forms/FORM/submissions/summary?edit_language_id=2">
+                    from 01/03/2026 to 03/03/2026
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    <span class="visually-hidden">Remove this filter</span>
+                </a>
+                        <a class="btn btn-sm btn-link ms-auto" href="/admin/cms/forms/FORM/submissions/summary?edit_language_id=2" data-testid="cms-submissions-reset">
+                Clear
+            </a>
+        </div>
+    </form>
+
+    <ul class="nav nav-pills flex-wrap gap-1 mb-3" data-testid="cms-submissions-statuses">
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3 active" data-testid="cms-submissions-status-current"
+               href="/admin/cms/forms/FORM/submissions/summary?from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               aria-current="page">
+                Current <span class="badge text-bg-light ms-1">2</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-new"
+               href="/admin/cms/forms/FORM/submissions/summary?status=new&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                New <span class="badge text-bg-secondary ms-1">1</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-handled"
+               href="/admin/cms/forms/FORM/submissions/summary?status=handled&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                Handled <span class="badge text-bg-secondary ms-1">1</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-archived"
+               href="/admin/cms/forms/FORM/submissions/summary?status=archived&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                Archived <span class="badge text-bg-secondary ms-1">0</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-all"
+               href="/admin/cms/forms/FORM/submissions/summary?status=all&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                All <span class="badge text-bg-secondary ms-1">2</span>
+            </a>
+        </li>
+    </ul>
+
+        <div class="row g-3 mb-3" data-testid="cms-summary-tiles">
+                    <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body py-3">
+                        <div class="text-muted small">In this list</div>
+                        <div class="fs-3 fw-semibold" data-testid="cms-summary-tile-shown">2</div>
+                    </div>
+                </div>
+            </div>
+                    <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body py-3">
+                        <div class="text-muted small">New</div>
+                        <div class="fs-3 fw-semibold" data-testid="cms-summary-tile-new">1</div>
+                    </div>
+                </div>
+            </div>
+                    <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body py-3">
+                        <div class="text-muted small">Handled</div>
+                        <div class="fs-3 fw-semibold" data-testid="cms-summary-tile-handled">1</div>
+                    </div>
+                </div>
+            </div>
+                    <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body py-3">
+                        <div class="text-muted small">Archived</div>
+                        <div class="fs-3 fw-semibold" data-testid="cms-summary-tile-archived">0</div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                                                Answers by day
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm align-middle mb-0 cms-summary-table" data-testid="cms-summary-periods">
+                            <tbody>
+                                                                    <tr data-testid="cms-summary-period-2026-03-01">
+                                        <th scope="row">Mar 1, 2026</th>
+                                        <td><div class="cms-summary-bar" style="width: 100%" aria-hidden="true"></div></td>
+                                        <td class="text-end" data-testid="cms-summary-count">1</td>
+                                    </tr>
+                                                                    <tr data-testid="cms-summary-period-2026-03-02">
+                                        <th scope="row">Mar 2, 2026</th>
+                                        <td><div class="cms-summary-bar" style="width: 100%" aria-hidden="true"></div></td>
+                                        <td class="text-end" data-testid="cms-summary-count">1</td>
+                                    </tr>
+                                                                    <tr data-testid="cms-summary-period-2026-03-03">
+                                        <th scope="row">Mar 3, 2026</th>
+                                        <td><div class="cms-summary-bar cms-summary-bar--empty" style="width: 0%" aria-hidden="true"></div></td>
+                                        <td class="text-end" data-testid="cms-summary-count">0</td>
+                                    </tr>
+                                                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 d-flex flex-column gap-3">
+                                    <div class="card">
+                        <div class="card-body text-muted">This form has no question with choices to count.</div>
+                    </div>
+                            </div>
+        </div>
+    
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/page-filters.js?v=" defer></script>
+                        
+                    </main>

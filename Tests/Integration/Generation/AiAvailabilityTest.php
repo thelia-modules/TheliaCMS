@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
 use Thelia\Domain\Ai\Exception\UnknownAiUsageException;
 use Thelia\Model\AiUsageSetting;
 use Thelia\Model\AiUsageSettingQuery;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Ai\AiUnavailability;
-use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use Twig\Environment;
 

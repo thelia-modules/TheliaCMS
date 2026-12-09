@@ -1,0 +1,439 @@
+<title>Skills - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-skills" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#skills" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Skills    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/settings">
+                <i class="bi bi-sliders me-1" aria-hidden="true"></i>Settings
+            </a>
+            </div>
+</div>
+
+    <p class="text-muted">
+        A skill is a piece of instructions the generator reads before it writes a page. The module and the theme ship them; what you change here is kept when they are updated, and can be put back at any time.
+    </p>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Position</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Origin</th>
+                        <th scope="col">Always read</th>
+                        <th scope="col">Enabled</th>
+                        <th scope="col">Text</th>
+                        <th scope="col" class="text-end datatable-sticky-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                                            <tr data-testid="cms-skill-row-accessibility">
+                            <td data-testid="cms-skill-position-accessibility">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/accessibility/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-accessibility"
+                                                    aria-label="Move “accessibility” up" disabled>
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/accessibility/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-accessibility"
+                                                    aria-label="Move “accessibility” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">1</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">accessibility</span>
+                                <div class="text-muted small"><code>accessibility</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">What makes a page usable by someone who does not see it, does not use a mouse, or reads slowly.</td>
+                            <td data-testid="cms-skill-origin-accessibility">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Yes</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-accessibility" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/accessibility" data-testid="cms-skill-edit-accessibility">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-catalogue">
+                            <td data-testid="cms-skill-position-catalogue">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/catalogue/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-catalogue"
+                                                    aria-label="Move “catalogue” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/catalogue/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-catalogue"
+                                                    aria-label="Move “catalogue” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">2</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">catalogue</span>
+                                <div class="text-muted small"><code>catalogue</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">How to compose a page from the sections of the catalogue, and the rules every section obeys.</td>
+                            <td data-testid="cms-skill-origin-catalogue">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Yes</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-catalogue" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/catalogue" data-testid="cms-skill-edit-catalogue">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-content-migration">
+                            <td data-testid="cms-skill-position-content-migration">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/content-migration/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-content-migration"
+                                                    aria-label="Move “content-migration” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/content-migration/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-content-migration"
+                                                    aria-label="Move “content-migration” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">3</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">content-migration</span>
+                                <div class="text-muted small"><code>content-migration</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">How to rebuild an existing page from its address or from its content given as material, keeping every word and every media of the source.</td>
+                            <td data-testid="cms-skill-origin-content-migration">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted">On request</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-content-migration" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/content-migration" data-testid="cms-skill-edit-content-migration">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-copywriting">
+                            <td data-testid="cms-skill-position-copywriting">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/copywriting/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-copywriting"
+                                                    aria-label="Move “copywriting” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/copywriting/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-copywriting"
+                                                    aria-label="Move “copywriting” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">4</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">copywriting</span>
+                                <div class="text-muted small"><code>copywriting</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">How to write the text of a page: in the language of the page, in the words of the visitor, without inventing anything the brief did not give.</td>
+                            <td data-testid="cms-skill-origin-copywriting">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Yes</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-copywriting" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/copywriting" data-testid="cms-skill-edit-copywriting">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-design-system">
+                            <td data-testid="cms-skill-position-design-system">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/design-system/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-design-system"
+                                                    aria-label="Move “design-system” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/design-system/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-design-system"
+                                                    aria-label="Move “design-system” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">5</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">design-system</span>
+                                <div class="text-muted small"><code>design-system</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">How a page stays within the components and the styles of the theme, with no look of its own.</td>
+                            <td data-testid="cms-skill-origin-design-system">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Yes</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-design-system" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/design-system" data-testid="cms-skill-edit-design-system">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-motion">
+                            <td data-testid="cms-skill-position-motion">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/motion/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-motion"
+                                                    aria-label="Move “motion” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/motion/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-motion"
+                                                    aria-label="Move “motion” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">6</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">motion</span>
+                                <div class="text-muted small"><code>motion</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">How a component moves or reacts with its stylesheet alone, and what it leaves to the theme.</td>
+                            <td data-testid="cms-skill-origin-motion">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted">On request</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-motion" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/motion" data-testid="cms-skill-edit-motion">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-page-structure">
+                            <td data-testid="cms-skill-position-page-structure">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/page-structure/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-page-structure"
+                                                    aria-label="Move “page-structure” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/page-structure/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-page-structure"
+                                                    aria-label="Move “page-structure” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">7</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">page-structure</span>
+                                <div class="text-muted small"><code>page-structure</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">The order of sections a page of each kind expects, and the heading structure that lets anyone navigate it.</td>
+                            <td data-testid="cms-skill-origin-page-structure">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Yes</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-page-structure" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/page-structure" data-testid="cms-skill-edit-page-structure">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-seo">
+                            <td data-testid="cms-skill-position-seo">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/seo/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-seo"
+                                                    aria-label="Move “seo” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/seo/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-seo"
+                                                    aria-label="Move “seo” down" >
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">8</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">seo</span>
+                                <div class="text-muted small"><code>seo</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">How a page earns its place in a search engine without reading like it was written for one.</td>
+                            <td data-testid="cms-skill-origin-seo">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted">On request</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-seo" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/seo" data-testid="cms-skill-edit-seo">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                            <tr data-testid="cms-skill-row-translation">
+                            <td data-testid="cms-skill-position-translation">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/admin/cms/skills/translation/move/up">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-translation"
+                                                    aria-label="Move “translation” up" >
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/cms/skills/translation/move/down">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-translation"
+                                                    aria-label="Move “translation” down" disabled>
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ms-1">9</span>
+                                    </div>
+                                                            </td>
+                            <td>
+                                <span class="fw-medium">translation</span>
+                                <div class="text-muted small"><code>translation</code></div>
+                            </td>
+                            <td class="text-muted small text-wrap" style="min-width: 14rem">How to write a page in another language without changing what it says or how it is built.</td>
+                            <td data-testid="cms-skill-origin-translation">
+                                                                    Module
+                                                            </td>
+                            <td>
+                                                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Yes</span>
+                                                            </td>
+                            <td data-testid="cms-skill-enabled-translation" data-enabled="1">
+                                                                    <span class="badge text-bg-success">Enabled</span>
+                                                            </td>
+                            <td>
+                                                                    <span class="text-muted small">As shipped</span>
+                                                            </td>
+                            <td class="text-end datatable-sticky-actions">
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/skills/translation" data-testid="cms-skill-edit-translation">
+                                                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                                                                    </a>
+                            </td>
+                        </tr>
+                                    </tbody>
+            </table>
+        </div>
+    </div>
+                        
+                    </main>

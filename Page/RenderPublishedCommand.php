@@ -14,7 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -22,16 +29,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\PublishedRendering;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Model\CmsItemContentQuery;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
  * Renders what is online again from the published documents.
@@ -63,6 +61,9 @@ final class RenderPublishedCommand extends Command
         private readonly ContentTargets $targets,
         private readonly ConsoleRequest $request,
         private readonly ContentKinds $kinds,
+        private readonly ItemContentRows $itemContents,
+        private readonly PageContentRows $contents,
+        private readonly PageRows $rows,
     ) {
         parent::__construct();
     }
@@ -103,10 +104,10 @@ final class RenderPublishedCommand extends Command
         // A page and a content of the catalogue are told apart by their label.
         $work = [];
 
-        foreach ($this->pages($pageIds) as $page) {
-            foreach ($this->pageLocales($page, $locales) as $locale) {
-                $label = \sprintf('page #%d %s', $page->getId(), $locale);
-                $work[] = [$label, fn (): PublishedRendering => $this->pages->renderPublishedAgain($page, $locale, !$dryRun)];
+        foreach ($this->pages($pageIds) as $pageId) {
+            foreach ($this->pageLocales($pageId, $locales) as $locale) {
+                $label = \sprintf('page #%d %s', $pageId, $locale);
+                $work[] = [$label, fn (): PublishedRendering => $this->pages->renderPublishedAgain($pageId, $locale, !$dryRun)];
             }
         }
 
@@ -165,20 +166,18 @@ final class RenderPublishedCommand extends Command
     /**
      * @param list<string> $pageIds
      *
-     * @return list<CmsPage>
+     * @return list<int>
      */
     private function pages(array $pageIds): array
     {
-        $query = CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->orderById();
-
-        if ([] !== $pageIds) {
-            $query->filterById(array_map('intval', $pageIds), Criteria::IN);
-        }
-
-        $pages = iterator_to_array($query->find(), false);
+        $ids = $this->rows->idsOutOfTheBin(array_map('intval', $pageIds));
 
         // Every page leaves out the hidden contents whose kind no active module declares: a module that is off is no failure.
-        return [] === $pageIds ? array_values(array_filter($pages, fn (CmsPage $page): bool => !$this->kinds->isOrphan($page))) : $pages;
+        return [] === $pageIds ? array_values(array_filter($ids, function (int $id): bool {
+            $page = $this->rows->find($id);
+
+            return null !== $page && !$this->kinds->isOrphan($page);
+        })) : $ids;
     }
 
     /**
@@ -188,17 +187,9 @@ final class RenderPublishedCommand extends Command
      *
      * @return list<string>
      */
-    private function pageLocales(CmsPage $page, array $wanted): array
+    private function pageLocales(int $pageId, array $wanted): array
     {
-        $query = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByPublishedDocument(null, Criteria::ISNOTNULL);
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
-        return array_values(array_map('strval', $query->select(['Locale'])->find()->toArray()));
+        return $this->contents->localesWithPublishedDocument($pageId, $wanted);
     }
 
     /**
@@ -208,22 +199,13 @@ final class RenderPublishedCommand extends Command
      */
     private function itemLocales(array $wanted): array
     {
-        $query = CmsItemContentQuery::create()
-            ->filterByPublishedDocument(null, Criteria::ISNOTNULL)
-            ->orderByItemType()
-            ->orderByItemId();
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
         $rows = [];
 
-        foreach ($query->find() as $content) {
-            $type = CatalogueItemType::tryFrom((string) $content->getItemType());
+        foreach ($this->itemContents->withPublishedDocument($wanted) as $key) {
+            $type = CatalogueItemType::tryFrom($key->kind);
 
             if (null !== $type) {
-                $rows[] = [$type, (int) $content->getItemId(), (string) $content->getLocale()];
+                $rows[] = [$type, $key->id, $key->locale];
             }
         }
 

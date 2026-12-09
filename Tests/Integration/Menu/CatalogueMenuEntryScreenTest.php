@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
@@ -24,7 +25,6 @@ use Thelia\Model\Map\FolderTableMap;
 use Thelia\Model\Map\ProductTableMap;
 use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;

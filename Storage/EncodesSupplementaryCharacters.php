@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Storage;
 
+use OpenStudio\CmsBundle\Storage\SupplementaryCharacters;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\ColumnMap;
 use Propel\Runtime\Map\TableMap;

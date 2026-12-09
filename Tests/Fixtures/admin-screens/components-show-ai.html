@@ -1,0 +1,191 @@
+<title>Free text - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-component" data-controller="bootstrap-bridge bo-post-link">
+                            <div class="cms-content" data-cms-component-screen>
+        <header class="cms-content__bar">
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/components" data-testid="cms-component-back">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to components
+            </a>
+
+            <h1 class="cms-content__title">Free text</h1>
+            <code class="small">cms:richtext</code>
+                        <span class="badge text-bg-light border">USAGE</span>
+                            <span class="badge text-bg-success">Offered to the generator</span>
+            
+            <div class="cms-content__actions">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="What the preview shows" data-cms-preview-modes data-testid="cms-site-component-preview-modes">
+        <input type="radio" class="btn-check" name="cms-component-preview-mode" id="cms-component-preview-mode-page" value="page" data-url="/cms-component-preview/section-cms:richtext/en_US/EXPIRY/SIGNATURE">
+        <label class="btn btn-outline-secondary" for="cms-component-preview-mode-page">Whole page</label>
+        <input type="radio" class="btn-check" name="cms-component-preview-mode" id="cms-component-preview-mode-content" value="content" data-url="/cms-component-preview/section-cms:richtext/en_US/EXPIRY/SIGNATURE?content=1" checked>
+        <label class="btn btn-outline-secondary" for="cms-component-preview-mode-content">Content only</label>
+    </div>
+        <select class="form-select form-select-sm w-auto cms-content__width" data-cms-preview-width
+            aria-label="Width of the preview" data-testid="cms-site-component-preview-width">
+        <option value="">Responsive</option>
+                    <option value="320">Mobile S (320px)</option>
+                    <option value="390">Mobile M (390px)</option>
+                    <option value="640">Mobile L (640px)</option>
+                    <option value="768">Tablet (768px)</option>
+                    <option value="1024">Small Desktop (1024px)</option>
+                    <option value="1366">Desktop (1366px)</option>
+                    <option value="1680">Large Desktop (1680px)</option>
+            </select>
+
+                                                            </div>
+        </header>
+
+                
+
+
+
+        <div class="cms-content__stage">
+                        <aside class="cms-content__panel cms-content__panel--split" data-cms-props-view="edit" aria-label="The component">
+                <div class="cms-content__panel-head">
+                    <div class="d-flex align-items-start gap-2 mb-3">
+                        <div class="me-auto">
+                            <p class="text-muted small mb-0">Paragraphs, headings and lists written as markup, for text that fits no other section: a legal page, a long article.</p>
+                                                    </div>
+                                            </div>
+                                        <div class="d-flex align-items-center gap-2 mb-2">
+                        <h2 class="h6 text-uppercase text-muted mb-0 me-auto">Props</h2>
+                                                    <div class="btn-group btn-group-sm" role="group" aria-label="View of the props" data-cms-props-views data-testid="cms-component-props-views">
+                                <input type="radio" class="btn-check" name="cms-component-props-view" id="cms-component-props-view-edit" value="edit" checked>
+                                <label class="btn btn-outline-secondary" for="cms-component-props-view-edit">Edit</label>
+                                <input type="radio" class="btn-check" name="cms-component-props-view" id="cms-component-props-view-doc" value="doc">
+                                <label class="btn btn-outline-secondary" for="cms-component-props-view-doc">Documentation</label>
+                            </div>
+                                                        <script>
+                                (function (panel) {
+                                    try {
+                                        if (window.localStorage.getItem('theliacms:component-props-view') === 'doc') {
+                                            panel.setAttribute('data-cms-props-view', 'doc');
+                                            document.getElementById('cms-component-props-view-doc').checked = true;
+                                        }
+                                    } catch (e) {}
+                                })(document.currentScript.closest('[data-cms-props-view]'));
+                            </script>
+                            <noscript><style>[data-cms-props-pane="doc"] { display: block !important; }</style></noscript>
+                                            </div>
+                                                                    <div data-cms-props-pane="edit">
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <p class="text-muted small mb-0 me-auto">Change a value to see the component drawn with it. Nothing is saved.</p>
+                                                                <button type="button" class="btn btn-link text-secondary fs-5 lh-1 px-1 py-0" data-cms-preview-reset hidden
+                                        title="Back to the sample" data-testid="cms-component-preview-reset">
+                                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                    <span class="visually-hidden">Back to the sample</span>
+                                </button>
+                            </div>
+                        </div>
+                                    </div>
+
+                <div class="cms-content__panel-body">
+                                                                                                                    <div data-cms-props-pane="edit" data-cms-picker-locale="en_US"
+                             data-cms-preview-labels="&#x7B;&quot;ratios&quot;&#x3A;&quot;Proportions&quot;,&quot;imageRatio&quot;&#x3A;&quot;Ratio&#x20;of&#x20;the&#x20;image&quot;,&quot;kept&quot;&#x3A;&quot;Centre&#x20;&#x25;x&#x25;&#x20;&#x25;&#x20;&#x5C;&#x2F;&#x20;&#x25;y&#x25;&#x20;&#x25;,&#x20;zoom&#x20;&#x25;zoom&#x25;&#x20;&#x25;&quot;,&quot;keptCentre&quot;&#x3A;&quot;Centre&#x20;&#x25;x&#x25;&#x20;&#x25;&#x20;&#x5C;&#x2F;&#x20;&#x25;y&#x25;&#x20;&#x25;&quot;,&quot;framing&quot;&#x3A;&quot;Kept&#x20;part&#x20;of&#x20;the&#x20;picture&quot;,&quot;iconChoose&quot;&#x3A;&quot;Choose&#x20;an&#x20;icon&quot;,&quot;iconSearch&quot;&#x3A;&quot;Search&#x20;an&#x20;icon&quot;,&quot;iconTheme&quot;&#x3A;&quot;Theme&quot;,&quot;iconCms&quot;&#x3A;&quot;CMS&quot;,&quot;iconNone&quot;&#x3A;&quot;No&#x20;icon&quot;,&quot;iconEmpty&quot;&#x3A;&quot;No&#x20;icon&#x20;matches.&quot;&#x7D;"
+                             data-cms-component-preview data-testid="cms-component-controls">
+                            <form name="cms_component_props" method="post" action="/cms-component-preview/section-cms:richtext/en_US/EXPIRY/SIGNATURE" id="cms-component-controls" data-cms-section-form="" data-cms-component="cms:richtext" data-cms-preview-form="" novalidate="novalidate" target="cms-component-preview-frame">
+                                <input type="hidden" name="_token" value="TOKEN">
+                                                        <div class="mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_component_props_html" class="form-label">
+            <span class="bo-form-label__text">Markup</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_component_props_html_help"
+                        aria-label="About this field">?</button>
+                <span class="cms-content__help" role="tooltip" id="cms_component_props_html_help">Headings from h2, paragraphs, lists, links and emphasis. No style attribute, no script.</span></div><textarea id="cms_component_props_html" name="cms_component_props[html]" rows="8" class="wysiwyg form-control" data-cms-html="" data-tiptap-toolbar="undo,redo,|,bold,italic,underline,|,heading,paragraph,|,bulletlist,orderedlist,|,link,unlink" data-tiptap-headings="2,3,4">&lt;h2&gt;A heading&lt;/h2&gt;&lt;p&gt;A paragraph of text, with &lt;a href=&quot;/&quot;&gt;a link&lt;/a&gt; and &lt;strong&gt;emphasis&lt;/strong&gt;.&lt;/p&gt;</textarea><div class="cms-content__field-foot"></div>
+    </div>
+            
+                                                                <button type="submit" class="btn btn-sm btn-primary" data-cms-preview-show data-testid="cms-component-preview-show">
+                                    Show
+                                </button>
+                            </form>
+                        </div>
+                                                <div data-cms-props-pane="doc" hidden>
+                                <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" data-testid="cms-site-component-props">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Label</th>
+                </tr>
+            </thead>
+            <tbody>
+                                    <tr>
+                        <td><code>html</code></td>
+                        <td>html</td>
+                        <td class="text-wrap">Markup<div class="text-muted small">Headings from h2, paragraphs, lists, links and emphasis. No style attribute, no script.</div></td>
+                    </tr>
+                            </tbody>
+        </table>
+    </div>
+
+                        </div>
+                                    </div>
+
+                                                    <div class="cms-content__panel-foot" data-testid="cms-component-keep">
+                                                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#cms-component-add-dialog" data-testid="cms-component-add-to-page-open">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add to a page…
+                            </button>
+                                            </div>
+                            </aside>
+
+                        <div class="cms-content__preview">
+                <iframe class="cms-content__frame" src="/cms-component-preview/section-cms:richtext/en_US/EXPIRY/SIGNATURE?content=1" name="cms-component-preview-frame" title="Preview of the component"
+                        data-cms-frame data-testid="cms-site-component-frame"
+                        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+            </div>
+        </div>
+    </div>
+
+        
+                <div class="modal fade" id="cms-component-add-dialog" tabindex="-1" aria-labelledby="cms-component-add-title" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content" data-cms-picker-locale="en_US" data-testid="cms-component-add-to-page">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-6" id="cms-component-add-title">Add to a page</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="cms-component-page">Page</label>
+                            <input type="number" min="1" class="form-control" id="cms-component-page" name="page" form="cms-component-controls" aria-describedby="cms-component-page-help"
+                                   data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US" data-cms-picker-searchable="1" data-testid="cms-component-page">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="cms-component-language">Language</label>
+                            <select class="form-select" id="cms-component-language" name="language" form="cms-component-controls" data-testid="cms-component-language">
+                                                                    <option value="1">Français</option>
+                                                                    <option value="2" selected>English</option>
+                                                                    <option value="3">Castellano</option>
+                                                                    <option value="4">Italiano</option>
+                                                            </select>
+                        </div>
+                        <div class="form-text" id="cms-component-page-help">The section goes at the end of the draft of the page, in the language chosen, with the values typed here. Nothing is published.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary" form="cms-component-controls" formaction="/admin/cms/components/cms:richtext/add-to-page" formtarget="_self" formnovalidate data-testid="cms-component-add-to-page-submit">
+                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add to the page
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+                    <script type="module" src="/assets/frontOffice/flexy/backoffice/app-DIGEST.js"></script>
+        
+                                <link rel="stylesheet" href="/tiptap/tiptap-editor.css?v=VERSION">
+<script id="tiptap-editor-config" type="application/json">{"targetSelectors":"textarea[name=\"thelia_product_modification[description]\"],textarea[name=\"thelia_product_modification[chapo]\"],textarea[name=\"thelia_product_modification[postscriptum]\"],textarea[name=\"thelia_content_modification[description]\"],textarea[name=\"thelia_content_modification[chapo]\"],textarea[name=\"thelia_content_modification[postscriptum]\"],textarea[name=\"thelia_folder_modification[description]\"],textarea[name=\"thelia_folder_modification[chapo]\"],textarea[name=\"thelia_folder_modification[postscriptum]\"],textarea[name=\"thelia_brand_modification[description]\"],textarea[name=\"thelia_brand_modification[chapo]\"],textarea[name=\"thelia_brand_modification[postscriptum]\"],textarea[name=\"thelia_category_modification[description]\"],textarea[name=\"thelia_category_modification[chapo]\"],textarea[name=\"thelia_category_modification[postscriptum]\"],.wysiwyg,textarea[data-controller~=\"tiptap-editor\"]","editorHeight":320,"toolbarItems":"undo,redo,|,bold,italic,underline,strike,|,heading,paragraph,|,align-left,align-center,align-right,align-justify,|,bulletlist,orderedlist,outdent,indent,|,link,unlink,image,|,forecolor,backcolor,|,hr,blockquote,table,|,code,source,|,charmap,fullscreen,print,preview","showToolbar":true,"forcePastingAsText":false,"locale":"en_US","assetBaseUrl":"/tiptap"}</script>
+<script src="/tiptap/tiptap-editor.js?v=VERSION" defer></script>
+        <script type="application/json" data-cms-media-picker-messages>{"title":"Choose an image","choose":"Choose in the library","remove":"Remove","noImage":"No image","gone":"This image is no longer in the library.","external":"Kept elsewhere","newFile":"New file, sent on saving","described":"Described","toDescribe":"To describe","decorative":"Decorative","search":"Name, description, caption or tag","show":"Show","every":"Every image","tag":"Tag","everyTag":"Every tag","count":"%count% image(s)","page":"page %page% of %pages%","previous":"Previous","next":"Next","upload":"Send an image","sending":"Sending\u2026","prepare":"Prepare the SVG","notAdded":"The SVG file was not added.","refused":"\u201c%name%\u201d was not added: %reason%","sendFailed":"The file did not arrive whole. Send it again.","cancel":"Cancel","loading":"Loading\u2026","none":"No image matches.","failed":"The library could not be read. Try again.","describeIt":"Describe it in the library","altShown":"Its text in the library: \u201c%alt%\u201d","videoTitle":"Choose a video","noVideo":"No video","goneVideo":"This video is no longer in the library.","videoCount":"%count% video(s)","videoUpload":"Send a video","videoNone":"No video matches.","type":"Type","kindAll":"Images and videos","kindImage":"Images only","kindVideo":"Videos only","fileCount":"%count% file(s)","noFile":"No file matches.","noTags":"No tag yet. Tags are added from a media sheet of the library.","takesImage":"This field takes an image.","takesVideo":"This field takes a video.","meanwhile":"meanwhile the text of the section: \u201c%alt%\u201d"}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-picker.js?v=VERSION" defer></script>
+
+        <script type="application/json" data-cms-image-crop-messages>{"title":"Crop the image","open":"Crop the image\u2026","original":"Whole image","frame":"Zone kept. Arrow keys move it, plus and minus zoom it.","legend":"Dark: outside the zone. Cross: the centre set.","result":"Result in a box of %w% \u00d7 %h% px","resultRatio":"Result in proportions %ratio%","resultOriginal":"Result in the proportions of the image","zone":"Zone kept: %w% \u00d7 %h% px of the original","sharp":"Sharp: %w% px of the original for %box% px shown, enough for a high-density screen.","fair":"Sharp on a standard screen, soft on a high-density one: %w% px of the original for %box% px shown.","soft":"Soft: %w% px of the original for %box% px shown. Zoom out or choose a larger image.","horizontal":"Horizontal centre","vertical":"Vertical centre","zoom":"Zoom","centre":"Centre","reset":"Reset","apply":"Confirm","cancel":"Cancel","live":"Zone %w% by %h% pixels, centre at %x% percent and %y% percent, zoom %zoom% percent.","external":"This image is kept elsewhere: only its centre can be set, the zoom stays at 100 %.","centreOnly":"The picture covers the shape of the block: only its centre can be set, the zoom stays at 100 %.","noImage":"Choose an image to crop it.","gone":"This image is not in the media library of the CMS: choose one there to crop it.","looking":"Looking for this image\u2026","measuring":"Reading the size of this image\u2026","originalElsewhere":"The part kept of a picture kept elsewhere can only be set when the proportions are a ratio.","libraryOnly":"The part kept can only be set for a picture of the media library: this component draws a picture kept elsewhere as it is.","unknownSize":"The size of this image could not be read."}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/image-crop.js?v=VERSION" defer></script>
+
+        <link rel="stylesheet" href="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/record-picker.css?v=VERSION">
+<script type="application/json" data-cms-record-picker-messages>{"search":"Search…","loading":"Searching…","none":"No result.","partial":"%shown% of %total% results: refine the search.","failed":"The list could not be read. Type the number instead."}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/record-picker.js?v=VERSION" defer></script>
+
+        <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/section-form.js?v=VERSION" defer></script>
+        <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/toasts.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/preview-DIGEST.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/component-DIGEST.js?v=VERSION" defer></script>
+        
+    </body>

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Seo;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use SEOne\Event\SEOneUrlEvent;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Tools\URL;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
@@ -74,7 +74,9 @@ final class PageSocialMetaTest extends AdminScreenTestCase
         $head = $this->headOf($page);
 
         // A network fetches the image from elsewhere: a path would lead nowhere.
-        $expected = 'http://localhost'.$library->publicUrl($socialImage);
+        $socialRecord = $library->find((int) $socialImage->getId());
+        self::assertNotNull($socialRecord);
+        $expected = 'http://localhost'.$library->publicUrl($socialRecord);
         self::assertSame($expected, $head->filter('meta[property="og:image"]')->attr('content'));
         self::assertSame($expected, $head->filter('meta[name="twitter:image"]')->attr('content'));
     }
@@ -129,7 +131,7 @@ final class PageSocialMetaTest extends AdminScreenTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName($fileName)->setTitle($fileName);
         $image->save();
-        $library->tag($image);
+        $library->tag((int) $image->getId());
 
         return $image;
     }

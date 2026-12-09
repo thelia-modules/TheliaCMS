@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Propel\Runtime\Connection\ConnectionInterface;
-use Thelia\Model\Lang;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\InvalidFieldsException;
-use TheliaCMS\Page\PageTypeCode;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\PageTypeWriter;
 
 /**
  * The page types a site file describes.
@@ -31,6 +31,7 @@ use TheliaCMS\Page\PageTypeWriter;
 final readonly class PageTypesStep
 {
     public function __construct(
+        private Languages $languages,
         private PageTypeRepository $pageTypes,
         private PageTypeWriter $pageTypeWriter,
     ) {
@@ -60,7 +61,7 @@ final readonly class PageTypesStep
                 $fields = FieldDefinitions::none();
             }
 
-            $current = $this->pageTypes->details($code, $connection);
+            $current = $this->pageTypes->details($code);
 
             if ($current->isTemplate()) {
                 if ($current->fields()->toArray() !== $fields->toArray()) {
@@ -75,7 +76,7 @@ final readonly class PageTypesStep
             $translations = \is_array($row['translations'] ?? null) ? $row['translations'] : [];
 
             if ([] === $translations) {
-                $translations = [Lang::getDefaultLanguage()->getLocale() => []];
+                $translations = [$this->languages->default()->locale => []];
             }
 
             foreach ($translations as $locale => $translation) {
@@ -86,8 +87,7 @@ final readonly class PageTypesStep
                     self::stringOrNull($translation['description'] ?? null),
                     $brief,
                     $fields,
-                    $connection,
-                    self::stringOrNull($row['instructions'] ?? null),
+                    instructions: self::stringOrNull($row['instructions'] ?? null),
                 );
             }
         }

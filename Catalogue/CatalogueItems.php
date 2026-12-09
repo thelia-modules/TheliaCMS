@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use Thelia\Model\Category;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\Content;

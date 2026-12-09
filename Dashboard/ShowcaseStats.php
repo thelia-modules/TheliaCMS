@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Dashboard;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
+use OpenStudio\CmsBundle\Page\StalePages;
+use OpenStudio\CmsBundle\Page\Storage\ChangedPage;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Model\CmsFormSubmissionQuery;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\StalePages;
 
 /**
  * What somebody running a showcase site opens the back office to find out.
@@ -37,6 +36,9 @@ final readonly class ShowcaseStats
 
     public function __construct(
         private StalePages $stalePages,
+        private SubmissionRows $submissions,
+        private PageListRows $listing,
+        private PageReportRows $reports,
     ) {
     }
 
@@ -54,15 +56,14 @@ final readonly class ShowcaseStats
     public function collect(string $locale): array
     {
         $since = (new \DateTimeImmutable())->modify('-'.self::RECENT_DAYS.' days');
+        $published = $this->reports->publishedPageCount();
 
         return [
-            'submissions_recent' => CmsFormSubmissionQuery::create()
-                ->filterByCreatedAt($since, Criteria::GREATER_EQUAL)
-                ->count(),
-            'submissions_total' => CmsFormSubmissionQuery::create()->count(),
+            'submissions_recent' => $this->submissions->countSince($since),
+            'submissions_total' => $this->submissions->countAll(),
             'recent_days' => self::RECENT_DAYS,
-            'pages_published' => $this->publishedPageCount(),
-            'pages_draft' => $this->livePages()->count() - $this->publishedPageCount(),
+            'pages_published' => $published,
+            'pages_draft' => $this->listing->countLive() - $published,
             'recent_pages' => $this->recentPages($locale),
             'completeness' => $this->completeness(),
         ];
@@ -73,25 +74,14 @@ final readonly class ShowcaseStats
      */
     private function recentPages(string $locale): array
     {
-        $pages = $this->livePages()
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->orderByUpdatedAt(Criteria::DESC)
-            ->limit(self::RECENT_PAGES)
-            ->find();
-
-        $recent = [];
-
-        foreach ($pages as $page) {
-            $page->setLocale($locale);
-
-            $recent[] = [
-                'id' => (int) $page->getId(),
-                'title' => (string) ($page->getTitle() ?: '#'.$page->getId()),
-                'updated_at' => $page->getUpdatedAt(),
-            ];
-        }
-
-        return $recent;
+        return array_map(
+            static fn (ChangedPage $page): array => [
+                'id' => $page->id,
+                'title' => (string) ($page->title ?: '#'.$page->id),
+                'updated_at' => $page->updatedAt,
+            ],
+            $this->reports->lastChanged($locale, self::RECENT_PAGES),
+        );
     }
 
     /**
@@ -104,8 +94,9 @@ final readonly class ShowcaseStats
      */
     private function completeness(): array
     {
-        $total = $this->livePages()->count();
+        $total = $this->listing->countLive();
         $stale = $this->stalePages->counts();
+        $published = $this->reports->publishedCountsByLocale();
         $rows = [];
 
         foreach (LangQuery::create()->filterByActive(1)->orderByPosition()->find() as $lang) {
@@ -115,14 +106,7 @@ final readonly class ShowcaseStats
                 'locale' => $locale,
                 'language_id' => (int) $lang->getId(),
                 'title' => (string) $lang->getTitle(),
-                'published' => CmsPageContentQuery::create()
-                    ->filterByLocale($locale)
-                    ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-                    ->useCmsPageQuery()
-                        ->filterByDeletedAt(null, Criteria::ISNULL)
-                        ->filterByModel(0)
-                    ->endUse()
-                    ->count(),
+                'published' => $published[$locale] ?? 0,
                 'total' => $total,
                 // Written from another language whose draft changed since.
                 'stale' => $stale[$locale] ?? 0,
@@ -130,26 +114,5 @@ final readonly class ShowcaseStats
         }
 
         return $rows;
-    }
-
-    private function publishedPageCount(): int
-    {
-        return CmsPageContentQuery::create()
-            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-            ->useCmsPageQuery()
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-                ->filterByModel(0)
-            ->endUse()
-            ->groupByPageId()
-            ->count();
-    }
-
-    /**
-     * @return \Propel\Runtime\ActiveQuery\ModelCriteria<CmsPage>
-     */
-    private function livePages(): \Propel\Runtime\ActiveQuery\ModelCriteria
-    {
-        // The models of the page types are demos, not pages of the site.
-        return CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->filterByModel(0);
     }
 }

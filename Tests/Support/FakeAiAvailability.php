@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
+use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Ai\AiUnavailability;
 
 /**
  * The AI of the shop as the screens see it in the tests: every usage of the

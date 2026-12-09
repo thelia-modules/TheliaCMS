@@ -4,7 +4,7 @@
      because it needs a database and a booted kernel — the search index, the
      sitemap, the dashboard, and the export/import round trip.
 
-         vendor/bin/phpunit -c local/modules/TheliaCMS/phpunit.integration.xml.dist
+         vendor/bin/phpunit -c packages/cms-bundle/thelia-module/phpunit.integration.xml.dist
 
      Prerequisite, once per shop: `php bin/test-prepare`. It creates the `test`
      database, applies the schema and activates the modules, so the cms_* tables

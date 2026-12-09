@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Search\PageSearch;
+use OpenStudio\CmsBundle\Search\SearchTerms;
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use Symfony\Component\Console\Tester\CommandTester;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Page\PublishPagesCommand;
-use TheliaCMS\Search\PageSearch;
-use TheliaCMS\Search\SearchTerms;
-use TheliaCMS\Sitemap\SitemapCache;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -51,7 +51,7 @@ final class ZonePageOfflineTest extends CmsIntegrationTestCase
     {
         $tag = $this->getService(PageTagWriter::class)->add('Étiquette de la zone');
         $page = $this->createPage('Bandeau cyanotype', html: '<h1>Bandeau cyanotype</h1><p>Un tirage cyanotype de démonstration.</p>');
-        $page->setTagId($tag->getId())->save();
+        $page->setTagId($tag->id)->save();
 
         $repository = $this->getService(PublishedPageRepository::class);
 

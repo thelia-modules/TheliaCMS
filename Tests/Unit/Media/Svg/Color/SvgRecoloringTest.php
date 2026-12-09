@@ -14,13 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Color;
 
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColorPreset;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaints;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaletteReader;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgRecoloring;
+use OpenStudio\CmsBundle\Tests\Support\Svg\PaletteIcon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Color\SvgColoring;
-use TheliaCMS\Media\Svg\Color\SvgColorPreset;
-use TheliaCMS\Media\Svg\Color\SvgPaints;
-use TheliaCMS\Media\Svg\Color\SvgPaletteReader;
-use TheliaCMS\Media\Svg\Color\SvgRecoloring;
 use TheliaLibrary\Service\Svg\SvgChangeDetector;
 use TheliaLibrary\Service\Svg\SvgSanitizer;
 
@@ -28,12 +29,12 @@ final class SvgRecoloringTest extends TestCase
 {
     public function testKeepingTheColorsLeavesTheFileAsItIs(): void
     {
-        self::assertSame(SvgPaletteReaderTest::ICON, $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring()));
+        self::assertSame(PaletteIcon::ICON, $this->recolored(PaletteIcon::ICON, new SvgColoring()));
     }
 
     public function testMonochromeMakesEveryColorFollowTheTextTheWhiteIncluded(): void
     {
-        $result = $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring(SvgColorPreset::Monochrome));
+        $result = $this->recolored(PaletteIcon::ICON, new SvgColoring(SvgColorPreset::Monochrome));
 
         self::assertSame(['currentColor'], $this->paints($result));
         self::assertStringNotContainsString('opacity', $result);
@@ -41,14 +42,14 @@ final class SvgRecoloringTest extends TestCase
 
     public function testMonochromeCanKeepTheWhiteWhite(): void
     {
-        $result = $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring(SvgColorPreset::Monochrome, keepWhite: true));
+        $result = $this->recolored(PaletteIcon::ICON, new SvgColoring(SvgColorPreset::Monochrome, keepWhite: true));
 
         self::assertSame(['#fff', 'currentColor'], $this->paints($result));
     }
 
     public function testTheMainColorFollowsTheTextAndTheOthersStay(): void
     {
-        $result = $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring(SvgColorPreset::Main));
+        $result = $this->recolored(PaletteIcon::ICON, new SvgColoring(SvgColorPreset::Main));
 
         self::assertSame(['#22A06B', '#fff', 'currentColor'], $this->paints($result));
         self::assertSame(4, substr_count($result, 'fill="currentColor"'), 'The four dark shapes, whatever their spelling.');
@@ -56,9 +57,9 @@ final class SvgRecoloringTest extends TestCase
 
     public function testTheMainColorIsTheOneTheEditorChoseWhenTheDrawingPaintsWithIt(): void
     {
-        $chosen = $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring(SvgColorPreset::Main, main: '#22a06b'));
-        $whiteKept = $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring(SvgColorPreset::Main, keepWhite: true, softenOthers: true));
-        $unknown = $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring(SvgColorPreset::Main, main: '#123456'));
+        $chosen = $this->recolored(PaletteIcon::ICON, new SvgColoring(SvgColorPreset::Main, main: '#22a06b'));
+        $whiteKept = $this->recolored(PaletteIcon::ICON, new SvgColoring(SvgColorPreset::Main, keepWhite: true, softenOthers: true));
+        $unknown = $this->recolored(PaletteIcon::ICON, new SvgColoring(SvgColorPreset::Main, main: '#123456'));
 
         self::assertSame(1, substr_count($chosen, 'fill="currentColor"'));
         self::assertStringContainsString('<circle cx="17" cy="17" r="5" fill="currentColor"/>', $chosen);
@@ -68,7 +69,7 @@ final class SvgRecoloringTest extends TestCase
 
     public function testTheOthersCanFollowTheTextLighterTheMainOneInFull(): void
     {
-        $result = $this->recolored(SvgPaletteReaderTest::ICON, new SvgColoring(SvgColorPreset::Main, softenOthers: true));
+        $result = $this->recolored(PaletteIcon::ICON, new SvgColoring(SvgColorPreset::Main, softenOthers: true));
 
         self::assertSame(['currentColor'], $this->paints($result));
         self::assertStringContainsString('<circle cx="17" cy="17" r="5" fill="currentColor" fill-opacity="0.4"/>', $result);
@@ -215,7 +216,7 @@ final class SvgRecoloringTest extends TestCase
     public function testWhatAPresetWritesGoesThroughTheCleaningUnchanged(SvgColoring $coloring): void
     {
         $sanitizer = new SvgSanitizer(new SvgChangeDetector());
-        $result = $this->recolored($sanitizer->sanitize(SvgPaletteReaderTest::ICON)->content, $coloring);
+        $result = $this->recolored($sanitizer->sanitize(PaletteIcon::ICON)->content, $coloring);
 
         $cleaned = $sanitizer->sanitize($result);
 

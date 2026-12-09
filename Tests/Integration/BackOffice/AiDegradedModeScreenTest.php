@@ -14,27 +14,27 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\BackOffice;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Generation\Ai\AiUnavailability;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The back office when the AI of the shop cannot serve the module: every button, link,
@@ -153,7 +153,7 @@ final class AiDegradedModeScreenTest extends AdminScreenTestCase
         ]], \JSON_THROW_ON_ERROR)));
         $form = $this->screen($this->contentUrl($page, $other))->filter('[data-testid="cms-content-translate"] form')->form();
         self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Nos tarifs, revus</h2><p>Du conseil.</p>'])]));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Nos tarifs, revus</h2><p>Du conseil.</p>'])]));
 
         $screen = $this->screen($this->contentUrl($page, $other));
         self::assertSame(1, $screen->filter('[data-testid="cms-content-translation-stale"]')->count(), 'The source changed since.');
@@ -399,7 +399,7 @@ final class AiDegradedModeScreenTest extends AdminScreenTestCase
     private function pageWithASource(string $title): CmsPage
     {
         $page = $this->createPage($title, published: false);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', 'cms:richtext', ['html' => \sprintf('<h2>%s</h2><p>Du conseil.</p>', $title)]),
         ]));
 

@@ -1,0 +1,274 @@
+<title>Answers - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-form-submissions" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#forms" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                    
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Answers
+            <span class="text-muted fs-6 ms-2">Contact us</span>
+            </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                                <a class="btn btn-sm btn-outline-secondary" data-testid="cms-submissions-summary-link"
+               href="/admin/cms/forms/FORM/submissions/summary?from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2">
+                <i class="bi bi-bar-chart me-1" aria-hidden="true"></i> Answer summary
+            </a>
+                            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms/FORM/submissions/export.csv?from=2026-03-01&amp;to=2026-03-03">
+                    <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i> Export as CSV
+                </a>
+                <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms/FORM/submissions/export.json?from=2026-03-01&amp;to=2026-03-03">
+                    <i class="bi bi-filetype-json me-1" aria-hidden="true"></i> Export as JSON
+                </a>
+                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/forms/FORM?edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the form
+            </a>
+            </div>
+</div>
+
+        <form method="get" action="/admin/cms/forms/FORM/submissions" class="card mb-3 cms-filter-card" data-testid="cms-submissions-filters">
+    <input type="hidden" name="edit_language_id" value="2">
+        <div class="card-body py-2">
+        <div class="cms-filter-bar">
+            <div class="input-group cms-filter-bar__search">
+                <label class="visually-hidden" for="cms-submissions-email">Search by email address</label>
+                <input class="form-control" type="search" id="cms-submissions-email" name="email" value=""
+                       placeholder="Search by email address" title="Part of an address is enough">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span class="visually-hidden">Search</span>
+                </button>
+            </div>
+
+            <details class="cms-filter-menu" data-cms-filter-menu data-testid="cms-submissions-period-menu">
+                <summary class="btn btn-primary">
+                    Received
+                    <span class="badge text-bg-light ms-1">2</span>                </summary>
+                <div class="cms-filter-menu__panel cms-filter-menu__panel--end">
+                                        <div class="row g-2 mb-1">
+                        <div class="col-6">
+                            <label class="form-label" for="cms-submissions-from">From</label>
+                            <input type="date" class="form-control" id="cms-submissions-from" name="from"
+                                   value="2026-03-01" placeholder="2026-01-31" pattern="\d{4}-\d{2}-\d{2}"
+                                   aria-describedby="cms-submissions-period-help" data-testid="cms-submissions-from">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="cms-submissions-to">To</label>
+                            <input type="date" class="form-control" id="cms-submissions-to" name="to"
+                                   value="2026-03-03" placeholder="2026-01-31" pattern="\d{4}-\d{2}-\d{2}"
+                                   aria-describedby="cms-submissions-period-help" data-testid="cms-submissions-to">
+                        </div>
+                    </div>
+                    <div class="form-text mb-3" id="cms-submissions-period-help">Both days included, as 2026-01-31.</div>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </div>
+            </details>
+
+            
+            <div class="cms-filter-bar__sort align-self-center text-muted text-nowrap" data-testid="cms-submissions-total">
+                2 answer(s)
+            </div>
+        </div>
+    </div>
+
+                    <div class="card-footer d-flex flex-wrap align-items-center gap-2 py-2" data-testid="cms-submissions-active-filters">
+            <span class="text-muted small">Showing only</span>
+                                                                                                                        <a class="badge rounded-pill text-bg-light border text-decoration-none d-inline-flex align-items-center gap-1" href="/admin/cms/forms/FORM/submissions?edit_language_id=2">
+                    from 01/03/2026 to 03/03/2026
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    <span class="visually-hidden">Remove this filter</span>
+                </a>
+                        <a class="btn btn-sm btn-link ms-auto" href="/admin/cms/forms/FORM/submissions?edit_language_id=2" data-testid="cms-submissions-reset">
+                Clear
+            </a>
+        </div>
+    </form>
+
+    <ul class="nav nav-pills flex-wrap gap-1 mb-3" data-testid="cms-submissions-statuses">
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3 active" data-testid="cms-submissions-status-current"
+               href="/admin/cms/forms/FORM/submissions?from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               aria-current="page">
+                Current <span class="badge text-bg-light ms-1">2</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-new"
+               href="/admin/cms/forms/FORM/submissions?status=new&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                New <span class="badge text-bg-secondary ms-1">1</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-handled"
+               href="/admin/cms/forms/FORM/submissions?status=handled&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                Handled <span class="badge text-bg-secondary ms-1">1</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-archived"
+               href="/admin/cms/forms/FORM/submissions?status=archived&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                Archived <span class="badge text-bg-secondary ms-1">0</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+            <a class="nav-link py-1 px-3" data-testid="cms-submissions-status-all"
+               href="/admin/cms/forms/FORM/submissions?status=all&amp;from=2026-03-01&amp;to=2026-03-03&amp;edit_language_id=2"
+               >
+                All <span class="badge text-bg-secondary ms-1">2</span>
+            </a>
+        </li>
+    </ul>
+
+                                    <form method="post" id="cms-submissions-bulk" data-cms-submissions-bulk data-testid="cms-submissions-bulk"
+                  class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 border rounded bg-body-tertiary sticky-top"
+                  action="/admin/cms/forms/FORM/submissions/bulk"
+                  data-confirm-delete="Delete the selected answers for good? This is what answering a request to be forgotten does.">
+                <input type="hidden" name="_token" value="TOKEN">
+                                    <input type="hidden" name="from" value="2026-03-01">
+                                    <input type="hidden" name="to" value="2026-03-03">
+                                    <input type="hidden" name="edit_language_id" value="2">
+                                <input type="hidden" name="page" value="1">
+                <div class="form-check mb-0 me-2">
+                    <input class="form-check-input" type="checkbox" id="cms-submissions-select-all" data-cms-submissions-select-all hidden>
+                    <label class="form-check-label small" for="cms-submissions-select-all" data-cms-submissions-selected hidden>Select the page</label>
+                </div>
+                <label class="visually-hidden" for="cms-submissions-bulk-action">With the selected answers</label>
+                <select class="form-select form-select-sm w-auto" id="cms-submissions-bulk-action" name="action" data-testid="cms-submissions-bulk-action">
+                    <option value="">With the selected answers…</option>
+                                            <option value="handled">Mark as handled</option>
+                        <option value="new">Mark as new</option>
+                        <option value="archived">Archive</option>
+                                                                <option value="delete">Delete</option>
+                                    </select>
+                <button type="submit" class="btn btn-sm btn-primary" data-cms-submissions-bulk-apply>Apply</button>
+            </form>
+        
+        <div class="d-flex flex-column gap-3">
+                            <div class="card" id="cms-submission-ANSWER2" data-testid="cms-submission-ANSWER2">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span class="d-flex flex-wrap align-items-center gap-2">
+                                                            <input class="form-check-input mt-0" type="checkbox" form="cms-submissions-bulk" name="submissions[]" value="ANSWER2"
+                                       data-cms-submissions-select aria-label="Select the answer of 2026-03-02 11:30:00">
+                                                        <strong>2026-03-02 11:30:00</strong>
+                                                            <span class="text-muted">ann@example.test</span>
+                                                        <span class="badge bg-light text-dark border">en_US</span>
+                            <span class="badge text-bg-success" data-testid="cms-submission-status-ANSWER2">Handled</span>
+                        </span>
+                        <span class="d-flex flex-wrap gap-1">
+                                                                                                <form method="post" action="/admin/cms/forms/FORM/submissions/ANSWER2/status">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="to" value="new">
+                                                                                    <input type="hidden" name="from" value="2026-03-01">
+                                                                                    <input type="hidden" name="to" value="2026-03-03">
+                                                                                    <input type="hidden" name="edit_language_id" value="2">
+                                                                                <input type="hidden" name="page" value="1">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-submission-ANSWER2-to-new">
+                                                                                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Mark as new
+                                                                                    </button>
+                                    </form>
+                                                                    <form method="post" action="/admin/cms/forms/FORM/submissions/ANSWER2/status">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="to" value="archived">
+                                                                                    <input type="hidden" name="from" value="2026-03-01">
+                                                                                    <input type="hidden" name="to" value="2026-03-03">
+                                                                                    <input type="hidden" name="edit_language_id" value="2">
+                                                                                <input type="hidden" name="page" value="1">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-submission-ANSWER2-to-archived">
+                                                                                            <i class="bi bi-archive me-1" aria-hidden="true"></i>Archive
+                                                                                    </button>
+                                    </form>
+                                                                                                                        <form method="post" action="/admin/cms/forms/FORM/submissions/ANSWER2/delete"
+                                      onsubmit="return confirm('Delete\u0020this\u0020answer\u0020for\u0020good\u003F\u0020This\u0020is\u0020what\u0020answering\u0020a\u0020request\u0020to\u0020be\u0020forgotten\u0020does.')">
+                                    <input type="hidden" name="_token" value="TOKEN">
+                                                                            <input type="hidden" name="from" value="2026-03-01">
+                                                                            <input type="hidden" name="to" value="2026-03-03">
+                                                                            <input type="hidden" name="edit_language_id" value="2">
+                                                                        <input type="hidden" name="page" value="1">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">
+                                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i> Delete
+                                    </button>
+                                </form>
+                                                    </span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                                                            <dt class="col-sm-4 text-muted fw-normal">Your name</dt>
+                                <dd class="col-sm-8">
+                                                                            Ann
+                                                                    </dd>
+                                                    </dl>
+                    </div>
+                </div>
+                            <div class="card" id="cms-submission-ANSWER1" data-testid="cms-submission-ANSWER1">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span class="d-flex flex-wrap align-items-center gap-2">
+                                                            <input class="form-check-input mt-0" type="checkbox" form="cms-submissions-bulk" name="submissions[]" value="ANSWER1"
+                                       data-cms-submissions-select aria-label="Select the answer of 2026-03-01 10:00:00">
+                                                        <strong>2026-03-01 10:00:00</strong>
+                                                            <span class="text-muted">ann@example.test</span>
+                                                        <span class="badge bg-light text-dark border">en_US</span>
+                            <span class="badge text-bg-primary" data-testid="cms-submission-status-ANSWER1">New</span>
+                        </span>
+                        <span class="d-flex flex-wrap gap-1">
+                                                                                                <form method="post" action="/admin/cms/forms/FORM/submissions/ANSWER1/status">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="to" value="handled">
+                                                                                    <input type="hidden" name="from" value="2026-03-01">
+                                                                                    <input type="hidden" name="to" value="2026-03-03">
+                                                                                    <input type="hidden" name="edit_language_id" value="2">
+                                                                                <input type="hidden" name="page" value="1">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-submission-ANSWER1-to-handled">
+                                                                                            <i class="bi bi-check2 me-1" aria-hidden="true"></i>Mark as handled
+                                                                                    </button>
+                                    </form>
+                                                                    <form method="post" action="/admin/cms/forms/FORM/submissions/ANSWER1/status">
+                                        <input type="hidden" name="_token" value="TOKEN">
+                                        <input type="hidden" name="to" value="archived">
+                                                                                    <input type="hidden" name="from" value="2026-03-01">
+                                                                                    <input type="hidden" name="to" value="2026-03-03">
+                                                                                    <input type="hidden" name="edit_language_id" value="2">
+                                                                                <input type="hidden" name="page" value="1">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-submission-ANSWER1-to-archived">
+                                                                                            <i class="bi bi-archive me-1" aria-hidden="true"></i>Archive
+                                                                                    </button>
+                                    </form>
+                                                                                                                        <form method="post" action="/admin/cms/forms/FORM/submissions/ANSWER1/delete"
+                                      onsubmit="return confirm('Delete\u0020this\u0020answer\u0020for\u0020good\u003F\u0020This\u0020is\u0020what\u0020answering\u0020a\u0020request\u0020to\u0020be\u0020forgotten\u0020does.')">
+                                    <input type="hidden" name="_token" value="TOKEN">
+                                                                            <input type="hidden" name="from" value="2026-03-01">
+                                                                            <input type="hidden" name="to" value="2026-03-03">
+                                                                            <input type="hidden" name="edit_language_id" value="2">
+                                                                        <input type="hidden" name="page" value="1">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">
+                                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i> Delete
+                                    </button>
+                                </form>
+                                                    </span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                                                            <dt class="col-sm-4 text-muted fw-normal">Your name</dt>
+                                <dd class="col-sm-8">
+                                                                            Ann
+                                                                    </dd>
+                                                    </dl>
+                    </div>
+                </div>
+                    </div>
+
+            
+    <p class="text-muted small mt-3 mb-0">
+                    Answers are deleted on their own 30 days after they arrive, as this form says.
+            </p>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/page-filters.js?v=" defer></script>
+            <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/submissions.js?v=" defer></script>
+                            
+                    </main>

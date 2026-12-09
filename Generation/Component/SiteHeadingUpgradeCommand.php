@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Thelia\Model\Lang;
 
 #[AsCommand(
     name: 'thelia_cms:components:site-heading',
@@ -29,6 +29,7 @@ use Thelia\Model\Lang;
 final class SiteHeadingUpgradeCommand extends Command
 {
     public function __construct(
+        private readonly Languages $languages,
         private readonly SiteHeadingUpgrade $upgrade,
     ) {
         parent::__construct();
@@ -45,7 +46,7 @@ final class SiteHeadingUpgradeCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $write = !$input->getOption('dry-run');
-        $locale = (string) ($input->getOption('locale') ?? Lang::getDefaultLanguage()->getLocale());
+        $locale = (string) ($input->getOption('locale') ?? $this->languages->default()->locale);
         $proposed = $this->upgrade->propose($locale, $write);
 
         if ([] === $proposed) {

@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Module;
 
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\RewritingUrlQuery;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -74,7 +75,7 @@ final class ModuleLifecycleTest extends CmsIntegrationTestCase
     public function testAnAddressEditedByHandSurvivesTheCycle(): void
     {
         $page = $this->createPage('Le groupe et son histoire');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: 'Le groupe et son histoire', slug: 'groupe'));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: 'Le groupe et son histoire', slug: 'groupe'));
 
         $child = $this->createPage('Nos engagements', parent: (int) $page->getId());
         $ids = [(int) $page->getId(), (int) $child->getId()];
@@ -107,10 +108,10 @@ final class ModuleLifecycleTest extends CmsIntegrationTestCase
 
         self::assertLessThan((int) $parent->getId(), (int) $child->getId(), 'The child has to be reached first for this to measure anything.');
 
-        $this->writer()->saveDraft($parent, $this->locale(), new PageDraft(title: 'Le groupe et son histoire', slug: 'groupe'));
+        SavedDraft::of($this->writer(), $parent, $this->locale(), new PageDraft(title: 'Le groupe et son histoire', slug: 'groupe'));
 
         $child->setParent((int) $parent->getId());
-        $this->writer()->saveDraft($child, $this->locale(), new PageDraft(title: 'Nos engagements', slug: 'nos-engagements'));
+        SavedDraft::of($this->writer(), $child, $this->locale(), new PageDraft(title: 'Nos engagements', slug: 'nos-engagements'));
 
         $ids = [(int) $child->getId(), (int) $parent->getId()];
         $before = $this->cmsAddresses($ids);

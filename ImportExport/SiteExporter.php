@@ -14,30 +14,35 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport;
 
-use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Model\LangQuery;
+use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\ImportExport\MediaReferences;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Model\CmsFormFieldQuery;
-use TheliaCMS\Model\CmsFormQuery;
-use TheliaCMS\Model\CmsItemContentQuery;
-use TheliaCMS\Model\CmsMenu;
-use TheliaCMS\Model\CmsMenuItemQuery;
-use TheliaCMS\Model\CmsMenuQuery;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsPageTypeDefinitionQuery;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\TheliaCMS;
-use TheliaCMS\Zone\HeaderZone;
-use TheliaLibrary\Model\LibraryImageQuery;
 
 /**
  * Writes the content of the site as one JSON document.
@@ -58,8 +63,19 @@ use TheliaLibrary\Model\LibraryImageQuery;
 final readonly class SiteExporter
 {
     public function __construct(
+        private Languages $languages,
         private CmsSettings $settings,
         private MediaReferences $media,
+        private PageAddresses $addresses,
+        private MediaLibrary $mediaLibrary,
+        private PageRows $pages,
+        private PageContentRows $pageContentRows,
+        private PageReportRows $pageReports,
+        private ItemContentRows $itemContents,
+        private PageTypeRows $pageTypes,
+        private PageTagRows $tags,
+        private MenuRows $menus,
+        private FormRows $forms,
         private ?SiteComponentRepository $components = null,
         private CatalogueItemKeys $itemKeys = new CatalogueItemKeys(),
     ) {
@@ -74,8 +90,23 @@ final readonly class SiteExporter
         $pages = [];
         $mediaIds = [];
 
-        foreach ($this->pagesInTreeOrder() as $page) {
-            $document = $this->pageDocument($page, $locales);
+        $pagesInTreeOrder = $this->pages->inTreeOrder();
+        $texts = $this->pages->textsOfPages(array_map(static fn (StoredPage $page): int => $page->id, $pagesInTreeOrder));
+        $contents = [];
+
+        // By page then language: the order of the rows read is the one the file is written in.
+        foreach ($this->pageReports->contentsOutOfTheBin() as $content) {
+            $contents[$content->pageId][] = $content;
+        }
+
+        $tags = [];
+
+        foreach ($this->tags->all() as $tag) {
+            $tags[$tag->id] = $tag;
+        }
+
+        foreach ($pagesInTreeOrder as $page) {
+            $document = $this->documentOf($page, $locales, $texts[$page->id] ?? [], $contents[$page->id] ?? [], null === $page->tagId ? null : ($tags[$page->tagId] ?? null));
             $pages[] = $document;
             $mediaIds = [...$mediaIds, ...$this->mediaOf($document)];
         }
@@ -107,36 +138,64 @@ final readonly class SiteExporter
      *
      * @return array<string, mixed>
      */
-    public function pageDocument(CmsPage $page, array $locales): array
+    public function pageDocument(StoredPage $page, array $locales): array
     {
-        $parent = (int) $page->getParent();
+        $contents = [];
 
+        foreach ($this->pageContentRows->locales($page->id) as $locale) {
+            $content = $this->pageContentRows->find($page->id, $locale);
+
+            if (null !== $content) {
+                $contents[] = $content;
+            }
+        }
+
+        usort($contents, static fn (StoredPageContent $one, StoredPageContent $other): int => strcmp($one->locale, $other->locale));
+
+        return $this->documentOf(
+            $page,
+            $locales,
+            $this->pages->textsOfPages([$page->id])[$page->id] ?? [],
+            $contents,
+            null === $page->tagId ? null : $this->tags->find($page->tagId),
+        );
+    }
+
+    /**
+     * @param list<string>                   $locales
+     * @param array<string, StoredPageTexts> $texts    by language
+     * @param list<StoredPageContent>        $contents by language
+     *
+     * @return array<string, mixed>
+     */
+    private function documentOf(StoredPage $page, array $locales, array $texts, array $contents, ?StoredTag $tag): array
+    {
         $document = [
-            'uid' => self::pageUid((int) $page->getId()),
-            'parent' => $parent > 0 ? self::pageUid($parent) : null,
-            'position' => (int) $page->getPosition(),
-            'visible' => 1 === $page->getVisible(),
-            'page_type' => (string) $page->getPageType(),
-            'model' => 1 === $page->getModel(),
+            'uid' => self::pageUid($page->id),
+            'parent' => $page->parent > 0 ? self::pageUid($page->parent) : null,
+            'position' => $page->position,
+            'visible' => 1 === $page->visible,
+            'page_type' => $page->pageType,
+            'model' => 1 === $page->model,
             // The header zone: hidden, matched on its kind and not on an address it has not.
-            'zone' => ContentKinds::MODEL === $page->getModel() && HeaderZone::KIND === $page->getContentKind(),
+            'zone' => ContentKinds::MODEL === $page->model && HeaderZone::KIND === $page->contentKind,
             // The kind of a hidden content, `header` for the zone; null for a page.
-            'kind' => ContentKinds::MODEL === $page->getModel() ? $page->getContentKind() : null,
-            'title_band' => 0 !== $page->getTitleBand(),
-            'fields' => PageFields::decode($page->getFields()),
-            'tag' => $page->getCmsTag()?->getName(),
-            'tag_color' => $page->getCmsTag()?->getColor(),
-            'tag_text_color' => $page->getCmsTag()?->getTextColor(),
-            'image_id' => $page->getImageId(),
-            'publish_at' => $this->date($page->getPublishAt()),
-            'unpublish_at' => $this->date($page->getUnpublishAt()),
+            'kind' => ContentKinds::MODEL === $page->model ? $page->contentKind : null,
+            'title_band' => 0 !== $page->titleBand,
+            'fields' => PageFields::decode($page->fields),
+            'tag' => $tag?->name,
+            'tag_color' => $tag?->color,
+            'tag_text_color' => $tag?->textColor,
+            'image_id' => $page->imageId,
+            'publish_at' => $this->date($page->publishAt),
+            'unpublish_at' => $this->date($page->unpublishAt),
             'translations' => [],
             'contents' => [],
         ];
 
         foreach ($locales as $locale) {
-            $page->setLocale($locale);
-            $title = (string) $page->getTitle();
+            $text = $texts[$locale] ?? new StoredPageTexts($locale);
+            $title = (string) $text->title;
 
             if ('' === trim($title)) {
                 continue;
@@ -144,37 +203,37 @@ final readonly class SiteExporter
 
             $document['translations'][$locale] = [
                 'title' => $title,
-                'slug' => $this->slugOf($page, $locale),
-                'fixed_url' => $page->getFixedUrl(),
-                'chapo' => $page->getChapo(),
-                'description' => $page->getDescription(),
-                'meta_title' => $page->getMetaTitle(),
-                'meta_description' => $page->getMetaDescription(),
-                'og_title' => $page->getOgTitle(),
-                'og_description' => $page->getOgDescription(),
-                'og_image_id' => $page->getOgImageId(),
-                'twitter_card' => $page->getTwitterCard(),
-                'canonical' => $page->getCanonical(),
-                'noindex' => 1 === $page->getNoindex(),
-                'nofollow' => 1 === $page->getNofollow(),
-                'fields' => PageFields::decode($page->getTranslatedFields()),
+                'slug' => $this->slugOf($page->id, $locale),
+                'fixed_url' => $text->fixedUrl,
+                'chapo' => $text->chapo,
+                'description' => $text->description,
+                'meta_title' => $text->metaTitle,
+                'meta_description' => $text->metaDescription,
+                'og_title' => $text->ogTitle,
+                'og_description' => $text->ogDescription,
+                'og_image_id' => $text->ogImageId,
+                'twitter_card' => $text->twitterCard,
+                'canonical' => $text->canonical,
+                'noindex' => 1 === $text->noindex,
+                'nofollow' => 1 === $text->nofollow,
+                'fields' => PageFields::decode($text->translatedFields),
             ];
         }
 
-        foreach (CmsPageContentQuery::create()->filterByPageId($page->getId())->find() as $content) {
-            $document['contents'][(string) $content->getLocale()] = [
-                'draft_document' => $content->getDraftDocument(),
-                'draft_html' => $content->getDraftHtml(),
-                'draft_provenance' => $content->getDraftProvenance(),
-                'published_document' => $content->getPublishedDocument(),
-                'published_html' => $content->getPublishedHtml(),
-                'published_provenance' => $content->getPublishedProvenance(),
-                'published_at' => $this->date($content->getPublishedAt()),
+        foreach ($contents as $content) {
+            $document['contents'][$content->locale] = [
+                'draft_document' => $content->draftDocument,
+                'draft_html' => $content->draftHtml,
+                'draft_provenance' => $content->draftProvenance,
+                'published_document' => $content->publishedDocument,
+                'published_html' => $content->publishedHtml,
+                'published_provenance' => $content->publishedProvenance,
+                'published_at' => $this->date($content->publishedAt),
                 // Carried because the back office compares it with the
                 // publication date to tell whether a page holds unpublished
                 // work. Left out, every imported page would claim to have been
                 // edited since it went live.
-                'updated_at' => $this->date($content->getUpdatedAt()),
+                'updated_at' => $this->date($content->updatedAt),
             ];
         }
 
@@ -192,29 +251,29 @@ final readonly class SiteExporter
     {
         $items = [];
 
-        foreach (CmsItemContentQuery::create()->orderByItemType()->orderByItemId()->orderByLocale()->find() as $content) {
-            $type = CatalogueItemType::tryFrom((string) $content->getItemType());
+        foreach ($this->itemContents->all() as $content) {
+            $type = CatalogueItemType::tryFrom($content->itemType);
 
             if (null === $type) {
                 continue;
             }
 
-            $index = $type->value.'-'.$content->getItemId();
+            $index = $type->value.'-'.$content->itemId;
             $items[$index] ??= [
                 'type' => $type->value,
-                'key' => $this->itemKeys->keyOf($type, (int) $content->getItemId()),
+                'key' => $this->itemKeys->keyOf($type, $content->itemId),
                 'contents' => [],
             ];
 
-            $items[$index]['contents'][(string) $content->getLocale()] = [
-                'draft_document' => $content->getDraftDocument(),
-                'draft_html' => $content->getDraftHtml(),
-                'draft_provenance' => $content->getDraftProvenance(),
-                'published_document' => $content->getPublishedDocument(),
-                'published_html' => $content->getPublishedHtml(),
-                'published_provenance' => $content->getPublishedProvenance(),
-                'published_at' => $this->date($content->getPublishedAt()),
-                'updated_at' => $this->date($content->getUpdatedAt()),
+            $items[$index]['contents'][$content->locale] = [
+                'draft_document' => $content->draftDocument,
+                'draft_html' => $content->draftHtml,
+                'draft_provenance' => $content->draftProvenance,
+                'published_document' => $content->publishedDocument,
+                'published_html' => $content->publishedHtml,
+                'published_provenance' => $content->publishedProvenance,
+                'published_at' => $this->date($content->publishedAt),
+                'updated_at' => $this->date($content->updatedAt),
             ];
         }
 
@@ -233,20 +292,20 @@ final readonly class SiteExporter
     {
         $types = [];
 
-        foreach (CmsPageTypeDefinitionQuery::create()->orderByCode()->find() as $type) {
-            $fields = FieldDefinitions::fromJson($type->getFields());
-            $translations = $this->translationsOf($type, $locales, ['title' => 'getTitle', 'description' => 'getDescription']);
+        foreach ($this->pageTypes->types() as $type) {
+            $fields = FieldDefinitions::fromJson($type->fields);
+            $translations = $this->translationsOf($locales, static fn (string $locale): array => ['title' => $type->titleIn($locale), 'description' => $type->descriptionIn($locale)]);
 
-            if ($fields->isEmpty() && null === $type->getBrief() && null === $type->getInstructions() && [] === $translations) {
+            if ($fields->isEmpty() && null === $type->brief && null === $type->instructions && [] === $translations) {
                 continue;
             }
 
             $types[] = [
-                'code' => (string) $type->getCode(),
-                'brief' => $type->getBrief(),
-                'brief_tone' => $type->getBriefTone(),
-                'brief_audience' => $type->getBriefAudience(),
-                'instructions' => $type->getInstructions(),
+                'code' => $type->code,
+                'brief' => $type->brief,
+                'brief_tone' => $type->briefTone,
+                'brief_audience' => $type->briefAudience,
+                'instructions' => $type->instructions,
                 'fields' => $fields->toArray(),
                 'translations' => $translations,
             ];
@@ -295,15 +354,15 @@ final readonly class SiteExporter
 
         // Shared menus first ('' sorts before any locale): an importer meets
         // the menu a language was detached from before the language.
-        foreach (CmsMenuQuery::create()->orderByMenuLocale()->orderById()->find() as $menu) {
+        foreach ($this->menus->allMenus() as $menu) {
             $menus[] = [
-                'code' => (string) $menu->getCode(),
+                'code' => $menu->code,
                 // '' for the shared menu of the code, the locale for a
                 // language that has a menu of its own.
-                'locale' => (string) $menu->getMenuLocale(),
-                'visible' => 1 === (int) $menu->getVisible(),
-                'translations' => $this->translationsOf($menu, $locales, ['title' => 'getTitle']),
-                'items' => $this->menuItems($menu, $locales),
+                'locale' => $menu->menuLocale,
+                'visible' => $menu->visible,
+                'translations' => $this->translationsOf($locales, static fn (string $locale): array => ['title' => $menu->titleIn($locale)]),
+                'items' => $this->menuItems($menu->id, $locales),
             ];
         }
 
@@ -315,37 +374,32 @@ final readonly class SiteExporter
      *
      * @return list<array<string, mixed>>
      */
-    private function menuItems(CmsMenu $menu, array $locales): array
+    private function menuItems(int $menuId, array $locales): array
     {
         $items = [];
+        $entries = $this->menus->entries($menuId);
 
-        $rows = CmsMenuItemQuery::create()
-            ->filterByMenuId($menu->getId())
-            ->orderByParent()
-            ->orderByPosition()
-            ->find();
+        // By parent, then position, then id: integers, the port gives position then id.
+        usort($entries, static fn (StoredMenuEntry $one, StoredMenuEntry $other): int => [$one->parent, $one->position, $one->id] <=> [$other->parent, $other->position, $other->id]);
 
-        foreach ($rows as $item) {
-            $parent = (int) $item->getParent();
-            $targetId = $item->getTargetId();
-
+        foreach ($entries as $item) {
             $items[] = [
-                'uid' => 'item-'.$item->getId(),
-                'parent' => $parent > 0 ? 'item-'.$parent : null,
-                'position' => (int) $item->getPosition(),
-                'target_type' => (string) $item->getTargetType(),
+                'uid' => 'item-'.$item->id,
+                'parent' => $item->parent > 0 ? 'item-'.$item->parent : null,
+                'position' => $item->position,
+                'target_type' => $item->targetType,
                 // A menu entry pointing at a CMS page travels as the page it
                 // points at; one pointing at a content, a folder, a category or
                 // a product of the core keeps the raw id, which only means
                 // something on a site holding the same catalogue.
-                'target' => 'page' === $item->getTargetType() && null !== $targetId
-                    ? self::pageUid((int) $targetId)
+                'target' => 'page' === $item->targetType && null !== $item->targetId
+                    ? self::pageUid($item->targetId)
                     : null,
-                'target_id' => 'page' === $item->getTargetType() ? null : $targetId,
-                'url' => $item->getUrl(),
-                'open_new_tab' => 1 === $item->getOpenNewTab(),
-                'visible' => 1 === (int) $item->getVisible(),
-                'translations' => $this->translationsOf($item, $locales, ['label' => 'getLabel']),
+                'target_id' => 'page' === $item->targetType ? null : $item->targetId,
+                'url' => $item->url,
+                'open_new_tab' => $item->openNewTab,
+                'visible' => $item->visible,
+                'translations' => $this->translationsOf($locales, static fn (string $locale): array => ['label' => $item->labelIn($locale)]),
             ];
         }
 
@@ -361,31 +415,39 @@ final readonly class SiteExporter
     {
         $forms = [];
 
-        foreach (CmsFormQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->orderById()->find() as $form) {
+        // By id, as the file always was: the port gives them by code.
+        $live = $this->forms->liveForms();
+        usort($live, static fn (StoredForm $one, StoredForm $other): int => $one->id <=> $other->id);
+
+        foreach ($live as $form) {
             $forms[] = [
-                'code' => (string) $form->getCode(),
-                'active' => 1 === $form->getActive(),
+                'code' => $form->code,
+                'active' => $form->active,
                 // Recipients travel: a contact form with nobody to write to is
                 // not a working form, and the address belongs to the site being
                 // set up rather than to the visitor.
-                'recipients' => $form->getRecipients(),
-                'store_submissions' => 1 === $form->getStoreSubmissions(),
-                'retention_days' => (int) $form->getRetentionDays(),
-                'send_receipt' => 1 === $form->getSendReceipt(),
-                'lead_event' => 1 === $form->getLeadEvent(),
-                'privacy_policy_page' => null !== $form->getPrivacyPolicyPageId()
-                    ? self::pageUid((int) $form->getPrivacyPolicyPageId())
+                'recipients' => $form->recipients,
+                'store_submissions' => $form->storeSubmissions,
+                'retention_days' => $form->retentionDays,
+                'send_receipt' => $form->sendReceipt,
+                'lead_event' => $form->leadEvent,
+                'privacy_policy_page' => null !== $form->privacyPolicyPageId
+                    ? self::pageUid($form->privacyPolicyPageId)
                     : null,
-                'translations' => $this->translationsOf($form, $locales, [
-                    'title' => 'getTitle',
-                    'description' => 'getDescription',
-                    'submit_label' => 'getSubmitLabel',
-                    'success_message' => 'getSuccessMessage',
-                    'legal_notice' => 'getLegalNotice',
-                    'receipt_subject' => 'getReceiptSubject',
-                    'receipt_body' => 'getReceiptBody',
-                ]),
-                'fields' => $this->formFields($form, $locales),
+                'translations' => $this->translationsOf($locales, static function (string $locale) use ($form): array {
+                    $text = $form->textIn($locale);
+
+                    return [
+                        'title' => $text->title,
+                        'description' => $text->description,
+                        'submit_label' => $text->submitLabel,
+                        'success_message' => $text->successMessage,
+                        'legal_notice' => $text->legalNotice,
+                        'receipt_subject' => $text->receiptSubject,
+                        'receipt_body' => $text->receiptBody,
+                    ];
+                }),
+                'fields' => $this->formFields($form->id, $locales),
             ];
         }
 
@@ -397,28 +459,28 @@ final readonly class SiteExporter
      *
      * @return list<array<string, mixed>>
      */
-    private function formFields(CmsForm $form, array $locales): array
+    private function formFields(int $formId, array $locales): array
     {
         $fields = [];
 
-        $rows = CmsFormFieldQuery::create()
-            ->filterByFormId($form->getId())
-            ->orderByPosition()
-            ->find();
-
-        foreach ($rows as $field) {
+        // By position, then id: the order of the port.
+        foreach ($this->forms->fields($formId) as $field) {
             $fields[] = [
-                'name' => (string) $field->getName(),
-                'type' => (string) $field->getType(),
-                'position' => (int) $field->getPosition(),
-                'required' => 1 === $field->getRequired(),
-                'options' => $field->getOptions(),
-                'translations' => $this->translationsOf($field, $locales, [
-                    'label' => 'getLabel',
-                    'placeholder' => 'getPlaceholder',
-                    'help' => 'getHelp',
-                    'choices' => 'getChoices',
-                ]),
+                'name' => $field->name,
+                'type' => $field->type,
+                'position' => $field->position,
+                'required' => $field->required,
+                'options' => $field->options,
+                'translations' => $this->translationsOf($locales, static function (string $locale) use ($field): array {
+                    $text = $field->textIn($locale);
+
+                    return [
+                        'label' => $text->label,
+                        'placeholder' => $text->placeholder,
+                        'help' => $text->help,
+                        'choices' => $text->choices,
+                    ];
+                }),
             ];
         }
 
@@ -430,7 +492,7 @@ final readonly class SiteExporter
      */
     private function settingsDocument(): array
     {
-        $homePageId = (int) TheliaCMS::getConfigValue('home_page_id', '0');
+        $homePageId = (int) $this->settings->homePageId();
         $notFoundPageId = $this->settings->notFoundPageId();
         $maintenancePageId = $this->settings->maintenancePageId();
 
@@ -462,16 +524,16 @@ final readonly class SiteExporter
 
         $media = [];
 
-        foreach (LibraryImageQuery::create()->filterById($ids, Criteria::IN)->orderById()->find() as $image) {
-            $fileName = $image->getFileName();
+        sort($ids);
 
-            if (null === $fileName) {
+        foreach ($this->mediaLibrary->findMany($ids) as $image) {
+            if (null === $image->fileName) {
                 continue;
             }
 
             $media[] = [
-                'id' => (int) $image->getId(),
-                'file_name' => $fileName,
+                'id' => $image->id,
+                'file_name' => $image->fileName,
             ];
         }
 
@@ -510,24 +572,20 @@ final readonly class SiteExporter
     }
 
     /**
-     * @param list<string>          $locales
-     * @param array<string, string> $columns property name in the file, getter on the model
+     * @param list<string>                                 $locales
+     * @param callable(string): array<string, string|null> $valuesIn the columns of the file by property, in one language
      *
      * @return array<string, array<string, mixed>>
      */
-    private function translationsOf(object $model, array $locales, array $columns): array
+    private function translationsOf(array $locales, callable $valuesIn): array
     {
         $translations = [];
 
         foreach ($locales as $locale) {
-            $model->setLocale($locale);
-            $values = [];
+            $values = $valuesIn($locale);
             $hasContent = false;
 
-            foreach ($columns as $property => $getter) {
-                $value = $model->{$getter}();
-                $values[$property] = $value;
-
+            foreach ($values as $value) {
                 if (null !== $value && '' !== trim((string) $value)) {
                     $hasContent = true;
                 }
@@ -542,28 +600,12 @@ final readonly class SiteExporter
     }
 
     /**
-     * @return list<CmsPage>
-     */
-    private function pagesInTreeOrder(): array
-    {
-        return iterator_to_array(
-            CmsPageQuery::create()
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-                ->orderByParent()
-                ->orderByPosition()
-                ->orderById()
-                ->find(),
-            false,
-        );
-    }
-
-    /**
      * The last segment of the rewritten URL: the ancestors are prepended again
      * by the URL service when the tree is rebuilt on the importing site.
      */
-    private function slugOf(CmsPage $page, string $locale): ?string
+    private function slugOf(int $pageId, string $locale): ?string
     {
-        $url = $page->getRewrittenUrl($locale);
+        $url = $this->addresses->current($pageId, $locale);
 
         if (null === $url || '' === $url) {
             return null;
@@ -579,10 +621,7 @@ final readonly class SiteExporter
      */
     private function locales(): array
     {
-        return array_values(array_map(
-            static fn ($lang): string => (string) $lang->getLocale(),
-            iterator_to_array(LangQuery::create()->filterByActive(1)->orderByPosition()->find(), false),
-        ));
+        return array_map(static fn (Language $language): string => $language->locale, $this->languages->active());
     }
 
     private function date(?\DateTimeInterface $date): ?string

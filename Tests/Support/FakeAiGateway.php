@@ -126,13 +126,16 @@ final class FakeAiGateway implements AiGatewayInterface
 
     /**
      * Queues a stream that gives a delta for every piece of text and then
-     * fails with the exception given, as a provider dropping half way does.
+     * fails with the exception given, as a provider dropping half way does. A
+     * stream of tool calls alone is cut with no delta and the calls given: one
+     * event for each, after the deltas.
      *
-     * @param list<string> $deltas
+     * @param list<string>     $deltas
+     * @param list<AiToolCall> $toolCalls
      */
-    public function cutAfter(array $deltas, AiProviderUnavailableException $failure): self
+    public function cutAfter(array $deltas, AiProviderUnavailableException $failure, array $toolCalls = []): self
     {
-        $this->queue[] = ['cut' => array_map(static fn (string $text): StreamEvent => new TextDelta($text), $deltas), 'failure' => $failure];
+        $this->queue[] = ['cut' => [...array_map(static fn (string $text): StreamEvent => new TextDelta($text), $deltas), ...array_map(static fn (AiToolCall $call): StreamEvent => new ToolCallReceived($call), $toolCalls)], 'failure' => $failure];
 
         return $this;
     }

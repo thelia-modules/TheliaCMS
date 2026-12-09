@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\BackOffice;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Template\BackOffice\BackOfficeNavigation;
 use Thelia\Test\Trait\LogsInAsAdmin;
 use TheliaCMS\Hook\CmsSideNavHook;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

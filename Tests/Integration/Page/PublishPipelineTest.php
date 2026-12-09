@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
+use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Model\RewritingUrlQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
-use TheliaCMS\Page\Admin\HeadingStructureException;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -90,7 +90,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Page retirée');
 
-        $this->writer()->unpublish($page, $this->locale());
+        $this->writer()->unpublish((int) $page->getId(), $this->locale());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
 
@@ -108,7 +108,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
         $this->expectException(InvalidDocumentException::class);
         $this->expectExceptionMessage('"Nope:Missing", which is not a component of the catalogue');
 
-        $this->writer()->saveContent($page, $this->locale(), new Document([new Section('a', 'Nope:Missing', [])]));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('a', 'Nope:Missing', [])]));
     }
 
     /**
@@ -122,10 +122,10 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
 
         try {
             $page = $this->pageWithoutContent('Titres cassés');
-            $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Un</h2><h4>Deux</h4><h6>Saut</h6>'));
+            $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Un</h2><h4>Deux</h4><h6>Saut</h6>'));
 
             try {
-                $this->writer()->publish($page, $this->locale());
+                $this->writer()->publish((int) $page->getId(), $this->locale());
                 self::fail('The page should have been refused.');
             } catch (HeadingStructureException $exception) {
                 self::assertCount(2, $exception->problems, 'Two jumps: from 2 to 4, and from 4 to 6.');
@@ -137,7 +137,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
             self::assertNull($content->getPublishedAt());
 
             TheliaCMS::setConfigValue(CmsSettings::HEADING_CHECK_MODE, 'warn');
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
             $content->reload();
 
             self::assertNotNull($content->getPublishedAt(), 'In warn mode the page goes online and its author is told.');
@@ -153,7 +153,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
         $this->expectException(EmptyPageContentException::class);
 
         try {
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
         } finally {
             $content = CmsPageContentQuery::create()
                 ->filterByPageId($page->getId())
@@ -173,7 +173,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
         $id = (int) $page->getId();
 
         try {
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
         } catch (EmptyPageContentException) {
             // The point of the test is what the rolled back transaction left.
         }
@@ -188,7 +188,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
 
         $this->expectException(EmptyPageContentException::class);
 
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
     }
 
     /**
@@ -203,7 +203,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
             ->setVisible(1)
             ->setPageType('default');
 
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title));
 
         return $page;
     }

@@ -1,0 +1,49 @@
+<title>New menu - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-menu-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#menus" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    New menu
+                        </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/menus?edit_language_id=1">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to menus
+            </a>
+            </div>
+</div>
+
+    
+    
+    <div class="row g-3">
+        <div class="col-lg-6">
+            
+            <div class="card">
+                <div class="card-header">Menu settings</div>
+                <div class="card-body">
+                    <form name="cms_menu" method="post" action="/admin/cms/menus/new?edit_language_id=1">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        
+                        <div class="mb-3"><label for="cms_menu_title" class="form-label required">
+            <span class="bo-form-label__text">Name</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Only shown here, to tell your menus apart.</small></label><input type="text" id="cms_menu_title" name="cms_menu[title]" required="required" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_menu_code" class="form-label required">
+            <span class="bo-form-label__text">Code</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">What the theme calls this menu by, for example main or footer. Letters, digits, dashes.</small></label><input type="text" id="cms_menu_code" name="cms_menu[code]" required="required" class="form-control" /></div>
+                        <div class="form-check mb-3"><input type="checkbox" id="cms_menu_visible" name="cms_menu[visible]" class="form-check-input" value="1" checked="checked"><label for="cms_menu_visible" class="form-check-label">Visible on the site</label></div>
+                        <button type="submit" class="btn btn-primary">
+                            Create this menu
+                        </button>
+                    <input type="hidden" id="cms_menu__token" name="cms_menu[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+                </div>
+            </div>
+        </div>
+
+            </div>
+                        
+                    </main>

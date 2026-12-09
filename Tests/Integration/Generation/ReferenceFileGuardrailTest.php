@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudge;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use Thelia\Domain\Ai\AiActor;
 use Thelia\Domain\Ai\AiActorType;
 use Thelia\Domain\Ai\AiFinishReason;
 use Thelia\Domain\Ai\AiJurisdiction;
@@ -23,6 +27,8 @@ use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
 use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use Thelia\Domain\Ai\Exception\AiJurisdictionRefusedException;
+use Thelia\Domain\Ai\Exception\AiKeyDecryptionException;
+use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 use Thelia\Domain\Ai\Guardrail\AiGuardrailRunner;
 use Thelia\Domain\Ai\Guardrail\GuardrailAvailability;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
@@ -32,9 +38,9 @@ use Thelia\Domain\Ai\Provider\AiTargetResolver;
 use Thelia\Domain\Ai\Service\AiSettings;
 use Thelia\Domain\Ai\UntrustedContent;
 use Thelia\Domain\Ai\UntrustedSource;
-use TheliaCMS\Generation\Component\ComponentGenerator;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -57,7 +63,7 @@ final class ReferenceFileGuardrailTest extends CmsIntegrationTestCase
 
         $this->api = new FakeAiGateway();
         $this->guardrail = new ReferenceFileGuardrail(
-            $this->api,
+            new ReferenceFileJudge(new TheliaGateway($this->api, new TheliaGatewayTranslation())),
             $this->getService(AiUsageRegistryInterface::class),
             $this->getService(AiTargetResolver::class),
             $this->getService(AiSettings::class),
@@ -89,6 +95,7 @@ final class ReferenceFileGuardrailTest extends CmsIntegrationTestCase
         self::assertSame(ReferenceFileGuardrail::USAGE, $judge->usageId);
         self::assertSame('theliacms.page.7', $judge->correlationId, 'The judge is logged under the correlation of the call it judges.');
         self::assertSame(AiActorType::System, $judge->actor?->type);
+        self::assertEquals(AiActor::system('guardrail_reference'), $judge->actor, 'The judge calls as the system actor it was logged under.');
         self::assertSame(1024, $judge->maxOutputTokens);
         self::assertStringNotContainsString('fiche.md', (string) $judge->system, 'The name of the file is the sender\'s: it never enters the instructions.');
         self::assertStringNotContainsString('Tourné à Lyon', (string) $judge->system, 'Nothing of the file is in the instructions.');
@@ -107,7 +114,21 @@ final class ReferenceFileGuardrailTest extends CmsIntegrationTestCase
 
         self::assertFalse($verdict->passed);
         self::assertSame(ReferenceFileGuardrail::REJECTED, $verdict->reason);
+        self::assertSame('reference_rejected', $verdict->reason, 'The reason the AI layer logs for a file that instructs.');
         self::assertTrue($verdict->blocks(), 'Block is the mode of a verdict until the usage sets one.');
+    }
+
+    public function testARefusalOfTheJudgeThatIsNoUnavailabilityGoesUpAsTheAiLayerGaveIt(): void
+    {
+        $refused = new AiKeyDecryptionException('anthropic-main');
+        $this->api->answer($refused);
+
+        try {
+            $this->guardrail->inspect(GuardrailStage::Input, $this->request(self::FILE), null);
+            self::fail('A key that cannot be read was read as a verdict.');
+        } catch (\Throwable $exception) {
+            self::assertSame($refused, $exception, 'The exception of the AI layer, not the refusal of the port that wraps it.');
+        }
     }
 
     public function testAnyOtherAnswerOrAJudgeThatCannotRunIsUnavailable(): void
@@ -116,15 +137,16 @@ final class ReferenceFileGuardrailTest extends CmsIntegrationTestCase
             ->answer(FakeAiGateway::response('I would say it is a reference, probably.'))
             ->answer(FakeAiGateway::response('', finishReason: AiFinishReason::MaxTokens))
             ->answer(new AiBudgetExceededException(ReferenceFileGuardrail::USAGE))
-            ->answer(new AiJurisdictionRefusedException('anthropic-main', AiJurisdiction::OutsideEuropeanUnion));
+            ->answer(new AiJurisdictionRefusedException('anthropic-main', AiJurisdiction::OutsideEuropeanUnion))
+            ->answer(new AiProviderUnavailableException('anthropic-main', true, 'overloaded_error', null, 7));
 
         $reasons = [];
 
-        foreach (range(1, 4) as $_) {
+        foreach (range(1, 5) as $_) {
             $reasons[] = $this->guardrail->inspect(GuardrailStage::Input, $this->request(self::FILE), null)->reason;
         }
 
-        self::assertSame([GuardrailAvailability::UNAVAILABLE, 'truncated', GuardrailAvailability::UNAVAILABLE, GuardrailAvailability::JURISDICTION], $reasons);
+        self::assertSame([GuardrailAvailability::UNAVAILABLE, 'truncated', GuardrailAvailability::UNAVAILABLE, GuardrailAvailability::JURISDICTION, GuardrailAvailability::UNAVAILABLE], $reasons);
     }
 
     public function testALongFileIsReadWholeBySlicesThatOverlap(): void

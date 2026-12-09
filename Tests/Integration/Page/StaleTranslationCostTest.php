@@ -14,19 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Dashboard\ShowcaseStats;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Admin\PageFilters;
-use TheliaCMS\Page\Admin\PageListPresenter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
@@ -67,7 +68,7 @@ final class StaleTranslationCostTest extends CmsIntegrationTestCase
     public function testTheListCostsTheSameWithFivePagesAndWithFifty(): void
     {
         $presenter = $this->getService(PageListPresenter::class);
-        $lang = $this->otherLanguage();
+        $lang = TheliaLanguages::from($this->otherLanguage());
 
         $this->translatedPages(5);
         $presenter->present(new PageFilters(foldChosen: true), $lang);
@@ -101,14 +102,14 @@ final class StaleTranslationCostTest extends CmsIntegrationTestCase
 
         for ($index = 1; $index <= $count; ++$index) {
             $page = $this->createPage(\sprintf('Translated %d-%d', $run, $index), published: false);
-            $source = $targets->forPage($page, $this->locale());
+            $source = $targets->forPage((int) $page->getId(), $this->locale());
             $read = $freshness->read($source);
             // Named in the other language too: a page that is not costs the list a query of its own to
             // find its name, which has nothing to do with what is measured here.
-            $writer->saveDraft($page, $other, new PageDraft(title: \sprintf('Traduite %d-%d', $run, $index)));
-            $writer->saveContent($page, $other, Document::richText('<h2>Written for the test</h2>'));
-            $freshness->record($targets->forPage($page, $other), $this->locale(), $read ?? throw new \LogicException('The page holds a source.'));
-            $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>Changed %d-%d</h2>', $run, $index)));
+            SavedDraft::of($writer, $page, $other, new PageDraft(title: \sprintf('Traduite %d-%d', $run, $index)));
+            $writer->saveContent((int) $page->getId(), $other, Document::richText('<h2>Written for the test</h2>'));
+            $freshness->record($targets->forPage((int) $page->getId(), $other), $this->locale(), $read ?? throw new \LogicException('The page holds a source.'));
+            $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>Changed %d-%d</h2>', $run, $index)));
         }
     }
 

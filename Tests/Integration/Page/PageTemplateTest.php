@@ -14,34 +14,34 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
+use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageListQuery;
+use OpenStudio\CmsBundle\Page\PageTemplateResolver;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
+use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\MissingPageFieldsException;
-use TheliaCMS\Page\Admin\ModelPagePublicationException;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Admin\PageFilters;
-use TheliaCMS\Page\Admin\PageParentCheck;
-use TheliaCMS\Page\CmsPageRenderer;
-use TheliaCMS\Page\Field\InvalidFieldsException;
-use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Page\PageListQuery;
-use TheliaCMS\Page\PageTemplateResolver;
-use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Partial\Catalogue\PickablePages;
-use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Partial\PartialRenderer;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Twig\CmsExtension;
 
 /**
  * A page type as a template of pages (docs/adr/0009): its brief and fields,
@@ -94,7 +94,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $this->expectException(ModelPagePublicationException::class);
 
-        $this->writer()->publish($model, $this->locale());
+        $this->writer()->publish((int) $model->getId(), $this->locale());
     }
 
     public function testATypeHasOneModel(): void
@@ -104,7 +104,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $this->expectException(\LogicException::class);
 
-        $this->writer()->createModel('recipe-test', $this->locale(), 'Second modèle');
+        SavedDraft::model($this->writer(), 'recipe-test', $this->locale(), 'Second modèle');
     }
 
     public function testANewPageStartsAsACopyOfTheModel(): void
@@ -112,16 +112,14 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $this->givenTheRecipeType();
         $model = $this->givenTheModel();
 
-        $page = $this->writer()->startFromModel($model, $this->locale(), 'Tarte aux pommes');
-
-        $page = $this->reloaded($page);
+        $page = $this->reloaded(CmsPageQuery::create()->findPk($this->writer()->startFromModel((int) $model->getId(), $this->locale(), 'Tarte aux pommes')));
         $page->setLocale($this->locale());
 
         self::assertSame('Tarte aux pommes', $page->getTitle());
         self::assertSame('recipe-test', $page->getPageType());
         self::assertSame(0, $page->getModel(), 'The copy is a page of the site, not a second model.');
         self::assertSame(1, $page->getVisible());
-        self::assertSame(['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.'], $this->fields()->valuesOf($page, $this->locale()));
+        self::assertSame(['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.'], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()));
 
         $draft = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
 
@@ -135,16 +133,27 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Gratin', ['cooking_time' => 30], publish: false);
 
         try {
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
             self::fail('The page is refused.');
         } catch (MissingPageFieldsException $exception) {
             self::assertSame(['Personnes'], $exception->labels);
         }
 
-        $this->writer()->saveFields($page, $this->locale(), ['servings' => 2]);
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['servings' => 2]);
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertNotNull($this->published()->find((int) $page->getId(), $this->locale()));
+    }
+
+    public function testARequiredTranslatedFieldIsReadInTheLanguageThePageIsPublishedIn(): void
+    {
+        $this->givenTheRecipeType();
+        $this->typeWriter()->saveField('recipe-test', null, $this->locale(), ['code' => 'note', 'kind' => 'text', 'label' => 'Note', 'translated' => true, 'required' => true]);
+        $page = $this->givenARecipe('Gratin', ['servings' => 2, 'note' => 'À servir chaud.'], publish: false);
+
+        $this->writer()->publish((int) $page->getId(), $this->locale());
+
+        self::assertNotNull($this->published()->find((int) $page->getId(), $this->locale()), 'The value is held in the language of the publication.');
     }
 
     public function testTheValuesOfAPageAreCheckedAgainstItsType(): void
@@ -153,14 +162,14 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Gratin', ['servings' => 4], publish: false);
 
         try {
-            $this->writer()->saveFields($page, $this->locale(), ['servings' => 'beaucoup']);
+            $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['servings' => 'beaucoup']);
             self::fail('A value the field does not take is refused.');
         } catch (InvalidFieldsException) {
         }
 
-        $this->writer()->saveFields($page, $this->locale(), ['cooking_time' => 20, 'colour' => 'rouge']);
+        $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['cooking_time' => 20, 'colour' => 'rouge']);
 
-        self::assertSame(['servings' => 4, 'cooking_time' => 20, 'tip' => null], $this->fields()->valuesOf($this->reloaded($page), $this->locale()), 'A value left out is kept, a code the type lacks is dropped.');
+        self::assertSame(['servings' => 4, 'cooking_time' => 20, 'tip' => null], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()), 'A value left out is kept, a code the type lacks is dropped.');
         self::assertStringNotContainsString('colour', (string) $this->reloaded($page)->getFields());
     }
 
@@ -174,12 +183,12 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $this->givenTheRecipeType();
         $page = $this->givenARecipe('Gratin', ['servings' => 4, 'tip' => 'Servir chaud.'], publish: false);
-        $this->writer()->saveFields($page, $other, ['tip' => 'Serve hot.', 'servings' => 6]);
+        $this->writer()->saveFields((int) $page->getId(), $other, ['tip' => 'Serve hot.', 'servings' => 6]);
 
         $page = $this->reloaded($page);
 
-        self::assertSame(['servings' => 6, 'cooking_time' => null, 'tip' => 'Servir chaud.'], $this->fields()->valuesOf($page, $this->locale()), 'A value the same in every language changes in every language.');
-        self::assertSame('Serve hot.', $this->fields()->valuesOf($page, $other)['tip']);
+        self::assertSame(['servings' => 6, 'cooking_time' => null, 'tip' => 'Servir chaud.'], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()), 'A value the same in every language changes in every language.');
+        self::assertSame('Serve hot.', SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $other)['tip']);
     }
 
     public function testAPageThatChangesTypeDropsTheValuesOfTheFormer(): void
@@ -188,7 +197,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Gratin', ['servings' => 4], publish: false);
 
         $page->setPageType('default');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: 'Gratin'));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: 'Gratin'));
 
         self::assertNull($this->reloaded($page)->getFields());
     }
@@ -214,7 +223,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $repository = $this->getService(CmsPageAdminRepository::class);
         $filters = PageFilters::fromRequest(new \Symfony\Component\HttpFoundation\Request());
 
-        $ids = array_map(static fn ($row): int => (int) $row->page->getId(), $repository->branch($this->locale(), $filters));
+        $ids = array_map(static fn ($row): int => $row->page->id, $repository->branch($this->locale(), $filters));
 
         self::assertNotContains((int) $model->getId(), $ids);
         self::assertSame([], $this->getService(PickablePages::class)->search($this->titleOf($model), $this->locale()), 'A model is never offered as a parent,');
@@ -336,9 +345,9 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
     private function givenTheModel(): CmsPage
     {
-        $model = $this->writer()->createModel('recipe-test', $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveContent($model, $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
-        $this->writer()->saveFields($model, $this->locale(), ['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.']);
+        $model = SavedDraft::model($this->writer(), 'recipe-test', $this->locale(), 'Recette (modèle)');
+        $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
+        $this->writer()->saveFields((int) $model->getId(), $this->locale(), ['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.']);
 
         return $model;
     }
@@ -350,10 +359,10 @@ final class PageTemplateTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage($title, published: false);
         $page->setPageType('recipe-test');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title, fields: $fields));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title, fields: $fields));
 
         if ($publish) {
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
         }
 
         return $page;

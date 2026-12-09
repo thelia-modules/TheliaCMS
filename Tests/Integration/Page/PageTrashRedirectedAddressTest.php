@@ -38,7 +38,7 @@ final class PageTrashRedirectedAddressTest extends CmsIntegrationTestCase
         $other = $this->createPage('Autre page');
         $this->redirectFromAnotherView($other, 'ancien-autre-contenu.html', viewId: '987655');
 
-        $binned = $this->writer()->moveToTrash($parent);
+        $binned = $this->writer()->moveToTrash((int) $parent->getId());
 
         self::assertSame([(int) $parent->getId(), (int) $child->getId()], $binned);
         self::assertNotNull(CmsPageQuery::create()->findPk($child->getId())?->getDeletedAt());
@@ -57,7 +57,7 @@ final class PageTrashRedirectedAddressTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page revenue');
         $this->newerAddressRedirectingToTheFirst($page, 'retour-adresse.html');
 
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
 
         self::assertNotNull(CmsPageQuery::create()->findPk($page->getId())?->getDeletedAt());
         self::assertFalse($this->pageHasAddresses($page));

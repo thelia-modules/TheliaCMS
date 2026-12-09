@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
-use TheliaCMS\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 
 /**
  * The document of an item holds an image nobody described, or a link that says

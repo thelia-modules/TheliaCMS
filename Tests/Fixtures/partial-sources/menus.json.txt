@@ -1,0 +1,2 @@
+status=200 type=application/json
+[{"id":@ELSEWHERE@,"name":"bytes-elsewhere"},{"id":@MENU@,"name":"Bytes titled"}]

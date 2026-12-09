@@ -14,24 +14,30 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Form\FieldChoices;
+use OpenStudio\CmsBundle\Form\FormCode;
+use OpenStudio\CmsBundle\Form\Recipients;
+use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\Form\Storage\FieldTexts;
+use OpenStudio\CmsBundle\Form\Storage\FieldValues;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\FormTexts;
+use OpenStudio\CmsBundle\Form\Storage\FormValues;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Form\FieldChoices;
-use TheliaCMS\Form\FormCode;
-use TheliaCMS\Form\Recipients;
-use TheliaCMS\Form\RetentionPolicy;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Model\CmsFormField;
-use TheliaCMS\Model\CmsFormFieldQuery;
-use TheliaCMS\Model\CmsFormQuery;
 
 /**
  * The forms of a file, with their fields.
  */
 final readonly class FormsStep
 {
+    public function __construct(
+        private FormRows $rows,
+    ) {
+    }
+
     /**
      * @param array<string, int> $pageIds
      */
@@ -59,7 +65,7 @@ final readonly class FormsStep
                 continue;
             }
 
-            $existing = CmsFormQuery::create()->findOneByCode($code);
+            $existing = $this->rows->formByCode($code);
 
             if (null !== $existing && !$options->replace) {
                 $report->skipped('forms');
@@ -67,55 +73,71 @@ final readonly class FormsStep
                 continue;
             }
 
-            $model = $existing ?? (new CmsForm())->setCode($code);
             $privacyUid = $form['privacy_policy_page'] ?? null;
+            $values = new FormValues(
+                code: $code,
+                active: (bool) ($form['active'] ?? true),
+                recipients: self::recipients($code, $form['recipients'] ?? null, $report),
+                storeSubmissions: (bool) ($form['store_submissions'] ?? true),
+                retentionDays: self::retentionDays($code, $form['retention_days'] ?? null, $report),
+                sendReceipt: (bool) ($form['send_receipt'] ?? false),
+                privacyPolicyPageId: null !== $privacyUid ? ($pageIds[(string) $privacyUid] ?? null) : null,
+                leadEvent: (bool) ($form['lead_event'] ?? true),
+            );
 
-            $model
-                ->setActive(($form['active'] ?? true) ? 1 : 0)
-                ->setRecipients(self::recipients($code, $form['recipients'] ?? null, $report))
-                ->setStoreSubmissions(($form['store_submissions'] ?? true) ? 1 : 0)
-                ->setRetentionDays(self::retentionDays($code, $form['retention_days'] ?? null, $report))
-                ->setSendReceipt(($form['send_receipt'] ?? false) ? 1 : 0)
-                ->setLeadEvent(($form['lead_event'] ?? true) ? 1 : 0)
-                ->setPrivacyPolicyPageId(null !== $privacyUid ? ($pageIds[(string) $privacyUid] ?? null) : null)
-                ->setDeletedAt(null);
+            $texts = [];
 
             foreach ($form['translations'] ?? [] as $locale => $translation) {
-                $model->setLocale((string) $locale)
-                    ->setTitle((string) ($translation['title'] ?? $code))
-                    ->setDescription($translation['description'] ?? null)
-                    ->setSubmitLabel($translation['submit_label'] ?? null)
-                    ->setSuccessMessage($translation['success_message'] ?? null)
-                    ->setLegalNotice($translation['legal_notice'] ?? null)
-                    ->setReceiptSubject($translation['receipt_subject'] ?? null)
-                    ->setReceiptBody($translation['receipt_body'] ?? null);
+                $texts[(string) $locale] = new FormTexts(
+                    (string) ($translation['title'] ?? $code),
+                    $translation['description'] ?? null,
+                    $translation['submit_label'] ?? null,
+                    $translation['success_message'] ?? null,
+                    $translation['legal_notice'] ?? null,
+                    $translation['receipt_subject'] ?? null,
+                    $translation['receipt_body'] ?? null,
+                );
             }
 
-            $model->save($connection);
+            if (null === $existing) {
+                $formId = $this->rows->addForm($values, $texts);
+            } else {
+                $formId = $existing->id;
+                $this->rows->changeForm($formId, $values, $texts);
+
+                if ($existing->isBinned()) {
+                    $this->rows->restoreForm($formId);
+                }
+            }
 
             // Same reasoning as the menu entries: the fields of a form are its
             // shape, and half of an old shape mixed with half of a new one is
             // not a form anyone designed.
-            CmsFormFieldQuery::create()->filterByFormId($model->getId())->delete($connection);
+            $this->rows->clearFields($formId);
 
             foreach ($form['fields'] ?? [] as $field) {
-                $fieldModel = (new CmsFormField())
-                    ->setFormId($model->getId())
-                    ->setName((string) ($field['name'] ?? ''))
-                    ->setType((string) ($field['type'] ?? 'text'))
-                    ->setPosition((int) ($field['position'] ?? 0))
-                    ->setRequired(($field['required'] ?? false) ? 1 : 0)
-                    ->setOptions($field['options'] ?? null);
+                $fieldTexts = [];
 
                 foreach ($field['translations'] ?? [] as $locale => $translation) {
-                    $fieldModel->setLocale((string) $locale)
-                        ->setLabel($translation['label'] ?? null)
-                        ->setPlaceholder($translation['placeholder'] ?? null)
-                        ->setHelp($translation['help'] ?? null)
-                        ->setChoices(FieldChoices::fromExport($translation['choices'] ?? null));
+                    $fieldTexts[(string) $locale] = new FieldTexts(
+                        $translation['label'] ?? null,
+                        $translation['placeholder'] ?? null,
+                        $translation['help'] ?? null,
+                        FieldChoices::fromExport($translation['choices'] ?? null),
+                    );
                 }
 
-                $fieldModel->save($connection);
+                $this->rows->addField(
+                    $formId,
+                    (int) ($field['position'] ?? 0),
+                    new FieldValues(
+                        (string) ($field['type'] ?? 'text'),
+                        (string) ($field['name'] ?? ''),
+                        (bool) ($field['required'] ?? false),
+                        $field['options'] ?? null,
+                    ),
+                    $fieldTexts,
+                );
             }
 
             null !== $existing ? $report->replaced('forms') : $report->created('forms');

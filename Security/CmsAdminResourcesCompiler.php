@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Security;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Module\AbstractAdminResourcesCompiler;
 
 final class CmsAdminResourcesCompiler extends AbstractAdminResourcesCompiler

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\PromptPurger;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Thelia\Core\Event\Maintenance\MaintenancePurgeEvent;
 use Thelia\Core\Event\TheliaEvents;
@@ -32,12 +33,6 @@ final readonly class PromptPurgeListener
     #[AsEventListener(event: TheliaEvents::MAINTENANCE_PURGE)]
     public function onMaintenancePurge(MaintenancePurgeEvent $event): void
     {
-        $dryRun = $event->isDryRun();
-
-        $event->addResult(\sprintf(
-            '<comment>CMS generator prompts (as the AI log of the core):</comment> <info>%d %s</info>',
-            $this->purger->purge($dryRun),
-            $dryRun ? 'to empty' : 'emptied',
-        ));
+        $event->addResult($this->purger->purgeDue($event->isDryRun())->line());
     }
 }

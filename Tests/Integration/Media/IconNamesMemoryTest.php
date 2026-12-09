@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaLibrary\Model\LibraryImage;
@@ -57,7 +57,8 @@ final class IconNamesMemoryTest extends CmsIntegrationTestCase
             $known->isKnown('cms:iconmemory-gone');
         });
 
-        self::assertSame(1, $statements);
+        // The names of the icons, then the read of the media library that tells which images are still there.
+        self::assertSame(2, $statements);
     }
 
     public function testAWriteIsSeenByTheNextRead(): void

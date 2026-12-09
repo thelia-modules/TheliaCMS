@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Notice;
 
+use OpenStudio\CmsBundle\Notice\NativeContentBanner;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use Thelia\Model\ContentQuery;
-use TheliaCMS\TheliaCMS;
+use TheliaCMS\Settings\ModuleConfigSettingStore;
 
 /**
  * What a shop that already has contents is told when the CMS arrives.
@@ -25,13 +27,19 @@ use TheliaCMS\TheliaCMS;
  * a shop, or installs one with the demo, is told so once on the console and on
  * the Pages screen until they close the notice.
  *
- * Built with no dependency on purpose: `TheliaCMS::postActivation()` runs where
- * no container service can be asked for.
+ * Built with no argument as well: `TheliaCMS::postActivation()` runs where no
+ * container service can be asked for, so the store defaults to the one of the
+ * module.
  */
-final readonly class NativeContentNotice
+final readonly class NativeContentNotice implements NativeContentBanner
 {
     /** `module_config` row holding the merchant's "do not show this again". */
     public const string DISMISSED_SETTING = 'native_content_notice_dismissed';
+
+    public function __construct(
+        private SettingStore $store = new ModuleConfigSettingStore(),
+    ) {
+    }
 
     public function nativeContentCount(): int
     {
@@ -40,12 +48,12 @@ final readonly class NativeContentNotice
 
     public function isDismissed(): bool
     {
-        return '1' === (string) TheliaCMS::getConfigValue(self::DISMISSED_SETTING, '0');
+        return '1' === $this->store->get(self::DISMISSED_SETTING);
     }
 
     public function dismiss(): void
     {
-        TheliaCMS::setConfigValue(self::DISMISSED_SETTING, '1');
+        $this->store->set(self::DISMISSED_SETTING, '1');
     }
 
     /**

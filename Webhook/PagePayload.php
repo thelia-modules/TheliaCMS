@@ -22,8 +22,8 @@ use Thelia\Api\Resource\PropelResourceInterface;
 use Thelia\Api\Resource\PropelResourceTrait;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PublicAddress;
 
 /**
@@ -102,11 +102,7 @@ final class PagePayload implements PropelResourceInterface
 
         $urls = CoreUrls::instance();
         $this->address = null === $urls ? null : PublicAddress::of($urls, (int) $page->getId(), $this->locale);
-        $this->publishedAt = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($this->locale)
-            ->findOne()
-            ?->getPublishedAt();
+        $this->publishedAt = (new PropelPageContentRows())->find((int) $page->getId(), $this->locale)?->publishedAt;
     }
 
     public static function getPropelRelatedTableMap(): TableMap

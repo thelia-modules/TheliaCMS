@@ -14,10 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
-use TheliaCMS\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Thelia\Core\HttpFoundation\Request;
+use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\BuildsRedirections;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
 
 /**
  * `adopt()` removes the addresses of the page in one `DELETE`, which the
@@ -48,9 +52,14 @@ final class AdoptRedirectedAddressTest extends CmsIntegrationTestCase
         $other = $this->createPage('Autre page');
         $this->redirectFromAnotherView($other, 'ancien-autre-contenu.html', viewId: '987655');
 
-        $adopted = $this->purgingWith(KindContents::class, new RecordingCachePurger())->adopt($page, 'test_guide');
+        $this->getService(RequestStack::class)->push(Request::create('/admin/cms/pages'));
+        AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->delete();
 
-        self::assertSame('test_guide', $adopted->getContentKind());
+        $adopted = $this->purgingWith(KindContents::class, new RecordingCachePurger())->adopt((int) $page->getId(), 'test_guide');
+
+        self::assertSame('test_guide', $adopted->contentKind);
+        $entry = AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->filterByResourceId((int) $page->getId())->findOne();
+        self::assertStringContainsString('(1 address(es) of other views that redirected to them also removed)', (string) $entry?->getMessage(), 'The log says what else went.');
         self::assertFalse($this->pageHasAddresses($page), 'The page has no address.');
         self::assertFalse($this->addressExists('ancien-contenu.html'), 'The address that redirected to it leads nowhere and goes too.');
         self::assertTrue($this->pageHasAddresses($other), 'Another page keeps its address,');
@@ -65,9 +74,9 @@ final class AdoptRedirectedAddressTest extends CmsIntegrationTestCase
         $page = $this->createPage('Guide des tailles');
         $this->newerAddressRedirectingToTheFirst($page, 'retour-adresse.html');
 
-        $adopted = $this->purgingWith(KindContents::class, new RecordingCachePurger())->adopt($page, 'test_guide');
+        $adopted = $this->purgingWith(KindContents::class, new RecordingCachePurger())->adopt((int) $page->getId(), 'test_guide');
 
-        self::assertSame('test_guide', $adopted->getContentKind());
+        self::assertSame('test_guide', $adopted->contentKind);
         self::assertFalse($this->pageHasAddresses($page));
         self::assertFalse($this->addressExists('retour-adresse.html'));
     }

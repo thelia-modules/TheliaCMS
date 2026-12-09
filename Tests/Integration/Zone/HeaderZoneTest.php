@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Zone;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
+use OpenStudio\CmsBundle\Zone\HeaderZoneReader;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\ModelPageSettingException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
-use TheliaCMS\Zone\HeaderZone;
-use TheliaCMS\Zone\HeaderZoneReader;
-use TheliaCMS\Zone\HeaderZoneThemeHook;
 
 /**
  * The header zone: one hidden page, written on the content screen of a page,
@@ -53,16 +53,16 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         $first = $zones->ensure();
         $second = $zones->ensure();
 
-        self::assertSame((int) $first->getId(), (int) $second->getId());
+        self::assertSame($first->id, $second->id);
         self::assertSame(1, CmsPageQuery::create()->filterByModel(2)->count(), 'One zone, however many times it is asked for.');
-        self::assertSame(2, $first->getModel());
-        self::assertSame(0, $first->getVisible(), 'The zone is hidden.');
-        self::assertSame((int) $first->getId(), (int) CmsPageQuery::create()->filterByModel(2)->findOne()?->getId());
+        self::assertSame(2, $first->model);
+        self::assertSame(0, $first->visible, 'The zone is hidden.');
+        self::assertSame($first->id, (int) CmsPageQuery::create()->filterByModel(2)->findOne()?->getId());
     }
 
     public function testTheZoneIsNamedInTheWordsOfEachLanguage(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
 
         self::assertSame('Zone d’en-tête', $zone->getTranslation('fr_FR')->getTitle(), 'The content screen in French is titled in French.');
         self::assertSame('Header zone', $zone->getTranslation('en_US')->getTitle());
@@ -70,11 +70,11 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
     public function testPublishingTheZoneDropsTheSiteAndWritesNoAddress(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Trente pourcents sur les tirages cyanotypes.</p>'));
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Trente pourcents sur les tirages cyanotypes.</p>'));
         $this->purger->purged = [];
 
-        $this->writerPurgingWith($this->purger)->publish($zone, $this->locale());
+        $this->writerPurgingWith($this->purger)->publish((int) $zone->getId(), $this->locale());
 
         self::assertContains(CacheTags::SITE, $this->purger->purged, 'The zone is in the header of every page of the site, the shop included.');
         self::assertNotContains(CacheTags::page((int) $zone->getId()), $this->purger->purged, 'No page carries the tag of the zone.');
@@ -89,33 +89,33 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
     public function testUnpublishingAndRenderingAgainDropTheSiteToo(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
         $writer = $this->writerPurgingWith($this->purger);
-        $writer->publish($zone, $this->locale());
+        $writer->publish((int) $zone->getId(), $this->locale());
 
         $this->purger->purged = [];
-        $writer->unpublish($zone, $this->locale());
+        $writer->unpublish((int) $zone->getId(), $this->locale());
         self::assertContains(CacheTags::SITE, $this->purger->purged, 'Taking the zone offline empties the header of the cached pages.');
 
         $this->purger->purged = [];
-        $this->purgingWith(ContentTargets::class, $this->purger)->forPage($zone, $this->locale())->afterRenderedAgain();
+        $this->purgingWith(ContentTargets::class, $this->purger)->forPage((int) $zone->getId(), $this->locale())->afterRenderedAgain();
         self::assertContains(CacheTags::SITE, $this->purger->purged, 'Rendered again, the zone changes in every page.');
     }
 
     public function testTheZoneIsNeitherTrashedNorSetOnline(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
 
         try {
-            $this->writer()->moveToTrash($zone);
+            $this->writer()->moveToTrash((int) $zone->getId());
             self::fail('The zone went to the bin.');
         } catch (ModelPageSettingException) {
             self::addToAssertionCount(1);
         }
 
         try {
-            $this->writer()->toggleVisibility($zone);
+            $this->writer()->toggleVisibility((int) $zone->getId());
             self::fail('The zone was set online.');
         } catch (ModelPageSettingException) {
             self::addToAssertionCount(1);
@@ -131,28 +131,28 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
     {
         $this->publishedZone('<h2>Soldes</h2><p>Trente pourcents.</p>');
 
-        $markup = $this->hook()->render('layout.header.bottom', []);
+        $markup = $this->hook()->write('layout.header.bottom', []);
 
         self::assertStringStartsWith('<div class="cms-zone cms-zone--header">', $markup);
         self::assertStringContainsString('Trente pourcents.', $markup);
         self::assertStringEndsWith('</div>', $markup);
-        self::assertSame('', $this->hook()->render('layout.footer.top', []), 'Only the header hook is answered.');
+        self::assertSame('', $this->hook()->write('layout.footer.top', []), 'Only the header hook is answered.');
     }
 
     public function testTheHookDrawsNothingUntilTheZoneIsPublished(): void
     {
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'No zone page yet.');
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []), 'No zone page yet.');
 
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Brouillon</h2><p>Pas en ligne.</p>'));
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Brouillon</h2><p>Pas en ligne.</p>'));
 
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'A draft is drawn nowhere.');
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []), 'A draft is drawn nowhere.');
 
-        $this->writer()->publish($zone, $this->locale());
-        self::assertNotSame('', $this->hook()->render('layout.header.bottom', []));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
+        self::assertNotSame('', $this->hook()->write('layout.header.bottom', []));
 
-        $this->writer()->unpublish($zone, $this->locale());
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'Offline again, nothing is drawn.');
+        $this->writer()->unpublish((int) $zone->getId(), $this->locale());
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []), 'Offline again, nothing is drawn.');
     }
 
     public function testALanguageWithoutAPublishedZoneDrawsNothing(): void
@@ -163,7 +163,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
         self::assertNotNull($reader->publishedHtml($this->locale()));
         self::assertNull($reader->publishedHtml($other), 'No fallback on the default language: the banner would be in the wrong one.');
-        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales($zone));
+        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales((int) $zone->getId()));
     }
 
     public function testTheReaderLeavesAnOrdinaryPageAlone(): void
@@ -171,20 +171,20 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         $this->createPage('Page ordinaire', html: '<h2>Page</h2><p>Une page ordinaire, en ligne.</p>');
 
         self::assertNull($this->getService(HeaderZoneReader::class)->publishedHtml($this->locale()), 'The reader asks for the zone, not for any published page.');
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []));
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []));
     }
 
     private function publishedZone(string $html): CmsPage
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText($html));
-        $this->getService(CmsPageWriter::class)->publish($zone, $this->locale());
+        $zone = $this->ensuredZone();
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText($html));
+        $this->getService(CmsPageWriter::class)->publish((int) $zone->getId(), $this->locale());
 
         return $zone;
     }
 
-    private function hook(): HeaderZoneThemeHook
+    private function hook(): HeaderZonePlaceWriter
     {
-        return $this->getService(HeaderZoneThemeHook::class);
+        return $this->getService(HeaderZonePlaceWriter::class);
     }
 }

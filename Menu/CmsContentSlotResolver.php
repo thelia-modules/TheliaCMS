@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu;
 
+use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Thelia\Core\Content\Slot\ContentSlotLink;
 use Thelia\Core\Content\Slot\ContentSlotResolverInterface;

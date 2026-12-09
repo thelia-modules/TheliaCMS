@@ -1,6 +1,5 @@
 /Model/Base/
 /Model/Map/
-/assets/node_modules/
 /.phpunit.cache/
 /.php-cs-fixer.cache
 # Personal settings and session notes of the coding assistant

@@ -14,18 +14,27 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Install;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentRenderer;
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\HighlightsSection;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Symfony\Component\Clock\Clock;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentRenderer;
-use TheliaCMS\Content\HighlightsSection;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\TheliaCMS;
+use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Page\PropelPageContentRows;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Settings\ModuleConfigSettingStore;
+use TheliaCMS\Storage\PropelTransactionBoundary;
 
 /**
  * Creates an example home page on the first activation, published and set as
@@ -70,15 +79,19 @@ final readonly class HomePageSeeder
     ];
 
     public function __construct(
-        private CmsUrlService $urls = new CmsUrlService(),
+        private CmsUrlService $urls = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows()),
         private DocumentRenderer $renderer = new DocumentRenderer(new SectionCatalog([new RichTextSection(), new HighlightsSection()])),
+        private CmsSettings $settings = new CmsSettings(new ModuleConfigSettingStore()),
+        private PageRows $pages = new PropelPageRows(),
+        private Transactions $transactions = new Transactions(new PropelTransactionBoundary()),
+        private PageContentRows $contents = new PropelPageContentRows(),
     ) {
     }
 
     /**
-     * @return CmsPage|null the home page, or null when no active language has a text
+     * @return int|null the id of the home page, or null when no active language has a text
      */
-    public function seed(): ?CmsPage
+    public function seed(): ?int
     {
         // Default language first: it takes the clean address.
         $locales = [];
@@ -93,43 +106,32 @@ final readonly class HomePageSeeder
             return null;
         }
 
-        $page = (new CmsPage())
-            ->setParent(0)
-            ->setPosition(0)
-            ->setVisible(1)
-            ->setPageType('default')
-            ->setTitleBand(0);
+        $pageId = $this->transactions->run(function () use ($locales): int {
+            $pageId = $this->pages->create(new NewPage(titleBand: 0));
 
-        foreach ($locales as $locale) {
-            $page->setLocale($locale)->setTitle(self::PAGES[$locale]['title']);
-        }
+            foreach ($locales as $locale) {
+                $this->pages->writeTexts($pageId, new StoredPageTexts($locale, self::PAGES[$locale]['title']), null);
+            }
 
-        $page->save();
+            return $pageId;
+        });
 
         foreach ($locales as $locale) {
             $document = self::document(self::PAGES[$locale]);
             $html = $this->renderer->render($document, $locale);
-            // One instant for the draft and its publication: the page is not "changed since".
-            $now = Clock::get()->now();
 
-            (new CmsPageContent())
-                ->setPageId($page->getId())
-                ->setLocale($locale)
-                ->setDraftDocument($document->toJson())
-                ->setDraftHtml($html)
-                ->setPublishedDocument($document->toJson())
-                ->setPublishedHtml($html)
-                ->setPublishedAt($now)
-                ->setCreatedAt($now)
-                ->setUpdatedAt($now)
-                ->save();
+            // The draft and its publication in one unit: the publication stamps its date and the one of the last change from one reading of the clock, so the page is not "changed since".
+            $this->transactions->run(function () use ($pageId, $locale, $document, $html): void {
+                $this->contents->create(new NewPageContent($pageId, $locale, $document->toJson(), $html));
+                $this->contents->publish($pageId, $locale, new ContentSnapshot($document->toJson(), $html, null));
+            });
 
-            $this->urls->refresh($page, $locale);
+            $this->urls->refreshPage($pageId, $locale);
         }
 
-        TheliaCMS::setConfigValue('home_page_id', (string) $page->getId());
+        $this->settings->saveHomePageId($pageId);
 
-        return $page;
+        return $pageId;
     }
 
     /**

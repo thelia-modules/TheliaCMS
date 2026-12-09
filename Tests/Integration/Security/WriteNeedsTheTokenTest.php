@@ -14,7 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
-use TheliaCMS\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Security\ForgedWriteException;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsMenu;
@@ -26,10 +31,7 @@ use TheliaCMS\Model\Map\CmsFormTableMap;
 use TheliaCMS\Model\Map\CmsMenuTableMap;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageStatus;
-use TheliaCMS\Settings\CmsSettings;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Model\Map\LibraryImageTableMap;
@@ -60,7 +62,7 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Token trash');
         $id = (int) $page->getId();
-        $this->getService(CmsPageWriter::class)->moveToTrash($page);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $page->getId());
         $action = \sprintf('/admin/cms/pages/%d/restore', $id);
 
         self::assertSame(403, $this->send('POST', $action));
@@ -70,6 +72,23 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
 
         self::assertSame(302, $this->send('POST', $action, ['_token' => $token]));
         self::assertNull($this->freshPage($id)->getDeletedAt());
+    }
+
+    public function testAScriptIsToldWhyItsWriteWasRefused(): void
+    {
+        $menu = (new CmsMenu())->setCode('token-script-menu');
+        $menu->setLocale($this->locale())->setTitle('Token script menu');
+        $menu->save();
+
+        self::assertSame(403, $this->send('POST', \sprintf('/admin/cms/menus/%d/delete', $menu->getId()), [], self::XHR));
+        self::assertSame(
+            ['error' => ForgedWriteException::MESSAGE],
+            json_decode((string) $this->client->getResponse()->getContent(), true),
+            'The scripts of the screens show the error of the answer.',
+        );
+
+        self::assertSame(403, $this->send('POST', \sprintf('/admin/cms/menus/%d/delete', $menu->getId())));
+        self::assertSame(ForgedWriteException::MESSAGE, $this->client->getResponse()->getContent(), 'A form the browser posted gets the reason as text.');
     }
 
     public function testMenus(): void
@@ -113,7 +132,7 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName('token-media.jpg')->setTitle('Token media');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
         $id = (int) $image->getId();
         $action = \sprintf('/admin/cms/media/%d/delete', $id);
 
@@ -151,7 +170,7 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
 
     private function statusOf(int $id): PageStatus
     {
-        return $this->getService(CmsPageAdminRepository::class)->statusOf($this->freshPage($id), $this->locale());
+        return $this->getService(CmsPageAdminRepository::class)->statusOf((new PropelPageRows())->find($id) ?? self::fail('The page is stored.'), $this->locale());
     }
 
     private function freshPage(int $id): CmsPage

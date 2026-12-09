@@ -14,18 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Front;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\Lang;
 use Thelia\Test\WebIntegrationTestCase;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageDocumentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Document\PageDocument;
-use TheliaCMS\Page\Document\PageDocumentRepository;
-use TheliaCMS\Page\Document\PageDocumentStorage;
-use TheliaCMS\Page\Document\PageDocumentWriter;
+use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 use Twig\Environment;
 
 /**
@@ -42,7 +45,7 @@ final class PageDocumentDownloadTest extends WebIntegrationTestCase
 
     protected function tearDown(): void
     {
-        $storage = new PageDocumentStorage();
+        $storage = TheliaLocalFiles::documents();
 
         foreach (CmsPageDocumentQuery::create()->select(['File'])->find()->toArray() as $file) {
             $storage->delete((string) $file);
@@ -154,7 +157,7 @@ final class PageDocumentDownloadTest extends WebIntegrationTestCase
     public function testARowWhoseFileIsGoneAnswersNotFound(): void
     {
         $document = $this->givenDocument($this->createPage('Page au fichier perdu'), 'Perdu.pdf', $this->pdf());
-        (new PageDocumentStorage())->delete($document->file);
+        TheliaLocalFiles::documents()->delete($document->file);
 
         self::assertSame(404, $this->download($document)->getStatusCode());
     }
@@ -244,7 +247,7 @@ final class PageDocumentDownloadTest extends WebIntegrationTestCase
         $locale = Lang::getDefaultLanguage()->getLocale();
 
         return array_values(array_filter(
-            (new PageDocumentRepository())->forPage((int) $page->getId(), $locale),
+            (new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()))->forPage((int) $page->getId(), $locale),
             static fn (PageDocument $document): bool => $document->originalName === $name,
         ))[0];
     }
@@ -258,11 +261,11 @@ final class PageDocumentDownloadTest extends WebIntegrationTestCase
         $page = new CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
 
-        $writer->saveDraft($page, $locale, new PageDraft(title: $title));
-        $writer->saveContent($page, $locale, Document::richText(\sprintf('<h1>%s</h1>', htmlspecialchars($title))));
+        SavedDraft::of($writer, $page, $locale, new PageDraft(title: $title));
+        $writer->saveContent((int) $page->getId(), $locale, Document::richText(\sprintf('<h1>%s</h1>', htmlspecialchars($title))));
 
         if ($published) {
-            $writer->publish($page, $locale);
+            $writer->publish((int) $page->getId(), $locale);
         }
 
         return $page;

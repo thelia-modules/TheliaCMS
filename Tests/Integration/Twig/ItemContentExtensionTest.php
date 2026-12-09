@@ -14,12 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Twig;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Catalogue\CatalogueItem;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Preview\ItemDraftRequest;
 use TheliaCMS\Preview\ItemPreviewLink;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -61,7 +62,7 @@ final class ItemContentExtensionTest extends CmsIntegrationTestCase
 
         self::assertStringNotContainsString('data-ai-generated', $this->render("{{ cms_item_content('product', id) }}"), 'A document a person wrote is printed as it always was.');
 
-        $writer->saveContent($this->itemTarget(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()), Document::richText('<h2>Questions</h2><p>Écrit par le modèle.</p>'), FakeAiGateway::provenance('theliacms.page_generation'));
+        $writer->saveContent($this->itemTarget(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()), Document::richText('<h2>Questions</h2><p>Écrit par le modèle.</p>'), ProvenanceMark::encode(FakeAiGateway::provenance('theliacms.page_generation')->toArray()));
 
         self::assertStringNotContainsString('data-ai-generated', $this->render("{{ cms_item_content('product', id) }}"), 'The mark of a draft is not the one of what is online.');
 

@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\ThemeIcons;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
@@ -180,7 +180,7 @@ final class IconPropTest extends AdminScreenTestCase
             implode(',', $this->getService(ThemeIcons::class)->names()),
             $twig->createTemplate('{{ cms_theme_icons()|join(",") }}')->render(),
         );
-        self::assertNotContains('cms_theme_icons', \TheliaCMS\Content\Site\SiteTemplateRenderer::FUNCTIONS);
+        self::assertNotContains('cms_theme_icons', \OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer::FUNCTIONS);
     }
 
     private function site(string $code): void
@@ -206,7 +206,7 @@ final class IconPropTest extends AdminScreenTestCase
         $page = $this->createPage('Icon page', published: false);
         // A screen rendered before the sections are, as the screens of the module expect.
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document($sections));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document($sections));
 
         return $page;
     }

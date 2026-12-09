@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\IconRenaming;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\IconRenaming;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\TheliaCMS;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -36,7 +36,7 @@ final class IconRenamingTest extends CmsIntegrationTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -50,11 +50,11 @@ final class IconRenamingTest extends CmsIntegrationTestCase
     {
         $icon = $this->icon('renaming-before');
 
-        $change = $this->renaming()->rename((int) $icon->getId(), ' cms:renaming-after ');
+        $change = $this->renaming()->rename((int) $icon->id, ' cms:renaming-after ');
 
         self::assertTrue($change->made);
         self::assertSame($this->said('Icon renamed.'), $change->message);
-        self::assertSame('renaming-after', $this->getService(IconNames::class)->nameOf((int) $icon->getId()));
+        self::assertSame('renaming-after', $this->getService(IconNames::class)->nameOf((int) $icon->id));
     }
 
     public function testRenamingToTheCurrentNameIsToldAndWritesNothing(): void
@@ -64,14 +64,14 @@ final class IconRenamingTest extends CmsIntegrationTestCase
         $before = $this->getPropelConnection()->query('SELECT COUNT(*) FROM cms_icon')->fetchColumn();
 
         foreach (['renaming-same', ' cms:renaming-same '] as $typed) {
-            $change = $this->renaming()->rename((int) $icon->getId(), $typed);
+            $change = $this->renaming()->rename((int) $icon->id, $typed);
 
             self::assertFalse($change->made);
             self::assertSame($this->said('The name of the icon has not changed.'), $change->message);
         }
 
-        self::assertSame('renaming-same', $this->getService(IconNames::class)->nameOf((int) $icon->getId()));
-        self::assertSame('renaming-neighbour', $this->getService(IconNames::class)->nameOf((int) $other->getId()));
+        self::assertSame('renaming-same', $this->getService(IconNames::class)->nameOf((int) $icon->id));
+        self::assertSame('renaming-neighbour', $this->getService(IconNames::class)->nameOf((int) $other->id));
         self::assertEquals($before, $this->getPropelConnection()->query('SELECT COUNT(*) FROM cms_icon')->fetchColumn());
     }
 
@@ -80,28 +80,28 @@ final class IconRenamingTest extends CmsIntegrationTestCase
         $icon = $this->icon('renaming-first');
         $this->icon('renaming-second');
 
-        $invalid = $this->renaming()->rename((int) $icon->getId(), 'Not Valid');
-        $taken = $this->renaming()->rename((int) $icon->getId(), 'renaming-second');
+        $invalid = $this->renaming()->rename((int) $icon->id, 'Not Valid');
+        $taken = $this->renaming()->rename((int) $icon->id, 'renaming-second');
 
         self::assertFalse($invalid->made);
         self::assertSame($this->said('The icon name is made of lowercase letters and digits, separated by single hyphens, %d characters at most.', 64), $invalid->message);
         self::assertFalse($taken->made);
         self::assertSame($this->said('The icon name "%s" is already used by another image.', 'cms:renaming-second'), $taken->message);
-        self::assertSame('renaming-first', $this->getService(IconNames::class)->nameOf((int) $icon->getId()));
+        self::assertSame('renaming-first', $this->getService(IconNames::class)->nameOf((int) $icon->id));
     }
 
     public function testAnImageThatIsNotAnIconIsNeitherRenamedNorStripped(): void
     {
         $image = $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::CLEAN, 'renaming-plain.svg', $this->locale());
 
-        $renamed = $this->renaming()->rename((int) $image->getId(), 'renaming-plain');
-        $stripped = $this->renaming()->removeName((int) $image->getId());
+        $renamed = $this->renaming()->rename((int) $image->id, 'renaming-plain');
+        $stripped = $this->renaming()->removeName((int) $image->id);
 
         self::assertFalse($renamed->made);
         self::assertSame($this->said('This image is not an icon.'), $renamed->message);
         self::assertFalse($stripped->made);
         self::assertSame($this->said('This image is not an icon.'), $stripped->message);
-        self::assertNull($this->getService(IconNames::class)->nameOf((int) $image->getId()));
+        self::assertNull($this->getService(IconNames::class)->nameOf((int) $image->id));
     }
 
     public function testAnIconThatAPageCitesKeepsItsNameWhateverIsAsked(): void
@@ -112,25 +112,25 @@ final class IconRenamingTest extends CmsIntegrationTestCase
         self::assertNotNull($content);
         $content->setDraftDocument('{"icon":"cms:renaming-cited"}')->save();
 
-        $renamed = $this->renaming()->rename((int) $icon->getId(), 'renaming-other');
-        $stripped = $this->renaming()->removeName((int) $icon->getId());
+        $renamed = $this->renaming()->rename((int) $icon->id, 'renaming-other');
+        $stripped = $this->renaming()->removeName((int) $icon->id);
 
         self::assertFalse($renamed->made);
         self::assertSame($this->said('The icon is cited by a page, an item or a component of the site: it cannot be renamed.'), $renamed->message);
         self::assertFalse($stripped->made);
         self::assertSame($this->said('The icon is cited by a page, an item or a component of the site: its name cannot be removed.'), $stripped->message);
-        self::assertSame('renaming-cited', $this->getService(IconNames::class)->nameOf((int) $icon->getId()));
+        self::assertSame('renaming-cited', $this->getService(IconNames::class)->nameOf((int) $icon->id));
     }
 
     public function testTheNameOfAnIconNobodyCitesIsTakenAway(): void
     {
         $icon = $this->icon('renaming-removed');
 
-        $change = $this->renaming()->removeName((int) $icon->getId());
+        $change = $this->renaming()->removeName((int) $icon->id);
 
         self::assertTrue($change->made);
         self::assertSame($this->said('The image is no longer an icon.'), $change->message);
-        self::assertNull($this->getService(IconNames::class)->nameOf((int) $icon->getId()));
+        self::assertNull($this->getService(IconNames::class)->nameOf((int) $icon->id));
     }
 
     private function renaming(): IconRenaming
@@ -138,13 +138,13 @@ final class IconRenamingTest extends CmsIntegrationTestCase
         return $this->getService(IconRenaming::class);
     }
 
-    private function icon(string $name): LibraryImage
+    private function icon(string $name): MediaRecord
     {
         return $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::CLEAN, $name.'.svg', $this->locale(), $name);
     }
 
     private function said(string $english, mixed ...$values): string
     {
-        return vsprintf($this->getService(TranslatorInterface::class)->trans($english, [], TheliaCMS::DOMAIN_NAME, $this->locale()), $values);
+        return vsprintf($this->getService(TranslatorInterface::class)->trans($english, [], TranslationDomain::NAME, $this->locale()), $values);
     }
 }

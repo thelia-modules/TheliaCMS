@@ -14,14 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\OpenStudioCmsBundle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Generation\Component\ComponentRequest;
-use TheliaCMS\Model\CmsPageGenerationQuery;
 
 /**
  * Plays the cases of the bench against the real generator: N trials per case,
@@ -40,17 +44,18 @@ final class ComponentBenchRunCommand extends Command
     public const float DEFAULT_BUDGET_USD = 8.0;
 
     public function __construct(
-        private readonly AiGatewayInterface $gateway,
+        private readonly Gateway $gateway,
         private readonly ComponentBenchGenerators $generators,
         private readonly BenchPreviews $previews,
         private readonly BenchShopRequest $shop,
+        private readonly GenerationLedger $ledger,
     ) {
         parent::__construct();
     }
 
     public static function defaultCases(): string
     {
-        return \dirname(__DIR__, 2).'/docs/evaluation/components/cases';
+        return \dirname((new \ReflectionClass(OpenStudioCmsBundle::class))->getFileName(), 2).'/docs/evaluation/components/cases';
     }
 
     public static function defaultOut(): string
@@ -206,9 +211,9 @@ final class ComponentBenchRunCommand extends Command
             $cost = $result->costUsd;
         } catch (\Throwable $exception) {
             $error = $exception->getMessage();
-            $ledgerId = $exception instanceof \TheliaCMS\Generation\GenerationException ? $exception->logId : null;
+            $ledgerId = $exception instanceof \OpenStudio\CmsBundle\Generation\GenerationException ? $exception->logId : null;
             // A failed call is paid too: the ledger holds what it cost.
-            $cost = null === $ledgerId ? 0.0 : (float) CmsPageGenerationQuery::create()->findPk($ledgerId)?->getCostUsd();
+            $cost = null === $ledgerId ? 0.0 : (float) $this->ledger->find($ledgerId)?->values->costUsd;
         }
 
         $durationMs = null === $result ? (int) ((hrtime(true) - $started) / 1_000_000) : $result->durationMs;

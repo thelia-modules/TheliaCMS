@@ -14,30 +14,34 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\DocumentChecker;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Generation\PromptBuilder;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTargets;
-use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\Tool\GeneratorTools;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * The generator for a page whose type is a template: it reads the brief of
@@ -46,13 +50,13 @@ use TheliaCMS\Tests\Support\FakeAiGateway;
  */
 final class TypedPageGenerationTest extends CmsIntegrationTestCase
 {
-    private FakeAiGateway $api;
+    private ScriptedGateway $api;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->api = new FakeAiGateway();
+        $this->api = new ScriptedGateway();
 
         $writer = $this->getService(PageTypeWriter::class);
         $writer->add('recipe-generated');
@@ -63,13 +67,13 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
     public function testABriefFollowsTheModelAndWritesTheFields(): void
     {
-        $model = $this->writer()->createModel('recipe-generated', $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveContent($model, $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
+        $model = SavedDraft::model($this->writer(), 'recipe-generated', $this->locale(), 'Recette (modèle)');
+        $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
         $page = $this->givenARecipe('Tarte aux pommes');
 
         $this->api->answer(self::answer(['servings' => 6, 'tip' => 'Servir tiède.']));
 
-        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertSame(['servings' => 6, 'tip' => 'Servir tiède.'], $result->fields);
 
@@ -88,7 +92,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
         $this->api->answer(self::answer(['servings' => 6]));
 
-        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         $message = $this->api->requests[0]->messages[0]->content;
         self::assertStringContainsString("Rules for every page of this type, read as a skill: follow them in everything you write for this page, and where a brief says otherwise, these rules win.\n\n- 300 mots au plus.\n- Mentionner les allergènes.", $message);
@@ -101,7 +105,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
         $this->api->answer(self::answer(['servings' => 6]));
 
-        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertStringNotContainsString('Rules for every page of this type', $this->api->requests[0]->messages[0]->content);
     }
@@ -114,7 +118,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
             ->answer(self::answer(['servings' => 'six']))
             ->answer(self::answer(['servings' => 6]));
 
-        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertSame(['servings' => 6], $result->fields);
         self::assertCount(2, $this->api->requests);
@@ -129,7 +133,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
             ->answer(self::answer(['tip' => 'Servir tiède.']))
             ->answer(self::answer(['servings' => 4]));
 
-        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertStringContainsString('The field `servings` is required.', $this->api->requests[1]->messages[2]->content);
     }
@@ -139,19 +143,19 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Tarte aux pommes');
         $current = Document::richText('<h1>Tarte</h1>');
 
-        $this->api->answer(FakeAiGateway::response(json_encode(['id' => $current->sections[0]->id, 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Tarte</h2><p>Encore.</p>'], \JSON_THROW_ON_ERROR)], \JSON_THROW_ON_ERROR)));
+        $this->api->answer(ScriptedGateway::response(json_encode(['id' => $current->sections[0]->id, 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Tarte</h2><p>Encore.</p>'], \JSON_THROW_ON_ERROR)], \JSON_THROW_ON_ERROR)));
 
-        $result = $this->generator()->generate(GenerationRequest::section($this->targets()->forPage($page, $this->locale()), $this->locale(), $current, $current->sections[0]->id, new Brief('Plus long.')));
+        $result = $this->generator()->generate(GenerationRequest::section($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), $current, $current->sections[0]->id, new Brief('Plus long.')));
 
         self::assertNull($result->fields);
-        self::assertSame(['id', 'component', 'props'], $this->api->requests[0]->outputSchema?->schema['required'], 'A section alone is asked for: no envelope, so no `fields` either.');
+        self::assertSame(['id', 'component', 'props'], $this->api->requests[0]->schema?->jsonSchema['required'], 'A section alone is asked for: no envelope, so no `fields` either.');
     }
 
     private function givenARecipe(string $title): CmsPage
     {
         $page = $this->createPage($title, published: false);
         $page->setPageType('recipe-generated');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title));
 
         return $page;
     }
@@ -161,9 +165,9 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
      *
      * @return array<string, mixed>
      */
-    private static function answer(array $fields): \Thelia\Domain\Ai\AiResponse
+    private static function answer(array $fields): GatewayResponse
     {
-        return FakeAiGateway::response(json_encode([
+        return ScriptedGateway::response(json_encode([
             'version' => 1,
             'sections' => [['id' => 'recipe', 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Tarte aux pommes</h2><p>Une tarte.</p>'], \JSON_THROW_ON_ERROR)]],
             'fields' => json_encode($fields, \JSON_THROW_ON_ERROR),
@@ -183,16 +187,16 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            new ReadUrlTool(),
+            new ReadUrlTool(new TheliaPublicWebClient()),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class)),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
-            $this->getService(\TheliaCMS\Generation\EditorValues::class),
+            $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),
         );
     }
 }

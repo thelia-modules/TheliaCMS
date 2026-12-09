@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
-use TheliaCMS\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 
 /**
  * Publishing was asked of the document of an item whose draft shows nothing.

@@ -1,0 +1,47 @@
+<title>Publish the selected pages in “English”? - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-pages-bulk-confirm" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#pages" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Publish the selected pages in “English”?    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages?edit_language_id=2&amp;q=Bytes">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                Back to pages
+            </a>
+            </div>
+</div>
+
+    <div class="card" style="max-width: 48rem">
+        <div class="card-body">
+                                                                <h2 class="h6" data-testid="cms-pages-bulk-ready-count">N page(s) will go online</h2>
+                    <ul data-testid="cms-pages-bulk-ready">
+                                                    <li>
+                                Bytes draft
+                                                            </li>
+                                                    <li>
+                                Bytes parent
+                                                            </li>
+                                            </ul>
+                                                    </div>
+        <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
+            <a class="btn btn-outline-secondary" href="/admin/cms/pages?edit_language_id=2&amp;q=Bytes">Cancel</a>
+                            <form method="post" action="/admin/cms/pages/bulk?edit_language_id=2&amp;q=Bytes" data-testid="cms-pages-bulk-confirm-form">
+                    <input type="hidden" name="_token" value="TOKEN">
+                    <input type="hidden" name="action" value="publish">
+                    <input type="hidden" name="confirmed" value="1">
+                    <input type="hidden" name="pages[]" value="@DRAFT@"><input type="hidden" name="pages[]" value="@PARENT@">                    <button type="submit" class="btn btn-primary">
+                        Publish N page(s)
+                    </button>
+                </form>
+                    </div>
+    </div>
+                        
+                    </main>

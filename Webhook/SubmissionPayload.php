@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Webhook;
 
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\SubmissionData;
 use Propel\Runtime\Map\TableMap;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Thelia\Api\Resource\PropelResourceInterface;
 use Thelia\Api\Resource\PropelResourceTrait;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Form\SubmissionData;
-use TheliaCMS\Model\CmsFormQuery;
+use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
 
@@ -100,7 +100,7 @@ final class SubmissionPayload implements PropelResourceInterface
             return;
         }
 
-        $this->form = CmsFormQuery::create()->findPk($submission->getFormId())?->getCode();
+        $this->form = (new PropelFormRows())->form((int) $submission->getFormId())?->code;
         $this->answers = SubmissionData::decode($submission->getData());
 
         foreach ($this->answers as $answer) {

@@ -14,6 +14,25 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
+use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
+use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -22,20 +41,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Thelia\Domain\Ai\AiEffort;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItems;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Editing\TranslationSource;
-use TheliaCMS\Generation\Admin\TranslationSources;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
  * Writes the draft of a page, or the document of an item of the catalogue,
@@ -60,6 +67,9 @@ final class GenerateCommand extends Command
         private readonly ContentTargets $contentTargets,
         private readonly TranslationSources $translationSources,
         private readonly TranslationFreshness $freshness,
+        private readonly PageRows $pageRows,
+        private readonly PageContentRows $pageContents,
+        private readonly CmsPageAdminRepository $pages,
     ) {
         parent::__construct();
     }
@@ -111,27 +121,27 @@ final class GenerateCommand extends Command
                 return Command::FAILURE;
             }
 
-            $page = null;
+            $pageId = 0;
             $target = $this->targets->forItem($item);
         } else {
-            $page = CmsPageQuery::create()->findPk($pageId);
+            $stored = $this->pageRows->find($pageId);
 
-            if (null === $page || null !== $page->getDeletedAt()) {
+            if (null === $stored || null !== $stored->deletedAt) {
                 $io->error(\sprintf('No page #%d.', $pageId));
 
                 return Command::FAILURE;
             }
 
             $item = null;
-            $target = $this->targets->forPage($page, $locale);
+            $target = $this->targets->forPage($pageId, $locale);
         }
 
         // Read before the model writes: the translation is later compared with
         // the source as it was when it was read.
-        $source = '' === $sourceLocale ? null : $this->translationSource($sourceLocale, $page, $item);
+        $source = '' === $sourceLocale ? null : $this->translationSource($sourceLocale, $pageId, $item);
 
         try {
-            $request = $this->generationRequest($input, $target, $locale, $briefOption, $sourceLocale, $source, $page, $item);
+            $request = $this->generationRequest($input, $target, $locale, $briefOption, $sourceLocale, $source, $pageId, $item);
         } catch (\InvalidArgumentException $exception) {
             $io->error($exception->getMessage());
 
@@ -192,7 +202,7 @@ final class GenerateCommand extends Command
                 $contentTarget = $this->contentTargets->forItem($item);
                 // The draft the answer replaces is kept first: it can be put back.
                 $this->contentWriter->keepDraft($contentTarget);
-                $this->contentWriter->saveContent($contentTarget, $result->document, $result->provenance);
+                $this->contentWriter->saveContent($contentTarget, $result->document, ProvenanceMark::encode($result->provenance?->toArray()));
 
                 if (null !== $source) {
                     $this->freshness->record($contentTarget, $sourceLocale, $source);
@@ -203,29 +213,33 @@ final class GenerateCommand extends Command
             return Command::SUCCESS;
         }
 
-        \assert($page instanceof CmsPage);
-        $this->request->around(function () use ($page, $locale, $result, $sourceLocale, $source): void {
-            $contentTarget = $this->contentTargets->forPage($page, $locale);
+        $this->request->around(function () use ($pageId, $locale, $result, $sourceLocale, $source): void {
+            // A page that is not there fails with nothing written, before the first write.
+            if (((null !== $result->fields && [] !== $result->fields) || [] !== $result->seo) && null === $this->pages->findOutOfTheBin($pageId)) {
+                throw new \LogicException(\sprintf('No page #%d.', $pageId));
+            }
+
+            $contentTarget = $this->contentTargets->forPage($pageId, $locale);
             // The draft the answer replaces is kept first: it can be put back.
             $this->contentWriter->keepDraft($contentTarget);
-            $this->writer->saveContent($page, $locale, $result->document, $result->provenance);
+            $this->writer->saveContent($pageId, $locale, $result->document, ProvenanceMark::encode($result->provenance?->toArray()));
 
             if (null !== $source) {
                 $this->freshness->record($contentTarget, $sourceLocale, $source);
             }
 
             if (null !== $result->fields && [] !== $result->fields) {
-                $this->writer->saveFields($page, $locale, $result->fields);
+                $this->writer->saveFields($pageId, $locale, $result->fields);
             }
 
             if ([] !== $result->seo) {
-                $this->writer->saveSeo($page, $locale, $result->seo);
+                $this->writer->saveSeo($pageId, $locale, $result->seo);
             }
 
             // Only the columns the page holds nothing in, and an address only
             // where the language has none.
             if (null !== $result->header) {
-                $this->writer->saveTranslatedHeader($page, $locale, $result->header);
+                $this->writer->saveTranslatedHeader($pageId, $locale, $result->header);
             }
         }, $url);
         $io->success(\sprintf('Draft of page #%d saved in %s. Publish it with thelia_cms:publish --page %d.', $pageId, $locale, $pageId));
@@ -243,11 +257,11 @@ final class GenerateCommand extends Command
         string $briefOption,
         string $sourceLocale,
         ?TranslationSource $source,
-        ?CmsPage $page,
+        int $pageId,
         ?CatalogueItem $item,
     ): GenerationRequest {
         if ('' !== $sourceLocale) {
-            return GenerationRequest::translation($target, $locale, $source->document ?? new Document([]), $sourceLocale, null === $page ? null : $this->translationSources->pageHeader((int) $page->getId(), $sourceLocale));
+            return GenerationRequest::translation($target, $locale, $source->document ?? new Document([]), $sourceLocale, 0 === $pageId ? null : $this->translationSources->pageHeader($pageId, $sourceLocale));
         }
 
         $brief = new Brief(is_file($briefOption) ? (string) file_get_contents($briefOption) : $briefOption);
@@ -258,7 +272,7 @@ final class GenerateCommand extends Command
 
         $current = null !== $item
             ? $this->itemContents->draftDocument($item->type, $item->id, $locale)
-            : Document::fromJson(CmsPageContentQuery::create()->filterByPageId((int) $page?->getId())->filterByLocale($locale)->findOne()?->getDraftDocument());
+            : Document::fromJson($this->pageContents->find($pageId, $locale)?->draftDocument);
 
         if (null === $current) {
             throw new \InvalidArgumentException('The target holds no document to revise in this language.');
@@ -267,11 +281,11 @@ final class GenerateCommand extends Command
         return GenerationRequest::revision($target, $locale, $current, $brief);
     }
 
-    private function translationSource(string $sourceLocale, ?CmsPage $page, ?CatalogueItem $item): ?TranslationSource
+    private function translationSource(string $sourceLocale, int $pageId, ?CatalogueItem $item): ?TranslationSource
     {
         return null !== $item
             ? $this->translationSources->itemSource($item->type, $item->id, $sourceLocale)
-            : $this->translationSources->pageSource((int) $page?->getId(), $sourceLocale);
+            : $this->translationSources->pageSource($pageId, $sourceLocale);
     }
 
     /**

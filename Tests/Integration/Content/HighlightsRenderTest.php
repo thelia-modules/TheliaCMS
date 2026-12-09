@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
-use TheliaCMS\Content\HighlightsSection;
-use TheliaCMS\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Content\HighlightsSection;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -72,7 +72,7 @@ final class HighlightsRenderTest extends CmsIntegrationTestCase
         $image->setLocale($this->locale())->setTitle('Image')->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

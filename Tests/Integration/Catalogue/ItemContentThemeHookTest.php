@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Catalogue;
 
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentThemeHook;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
+use TheliaCMS\Catalogue\ItemContentPlaceWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -70,7 +70,7 @@ final class ItemContentThemeHookTest extends CmsIntegrationTestCase
         $this->publish(CatalogueItemType::Product, '<p>Par défaut.</p>');
 
         // Saving null stores an empty string: the row itself has to go.
-        ModuleConfigQuery::create()->filterByModuleId(TheliaCMS::getModuleId())->filterByName(ItemContentThemeHook::SETTING)->delete();
+        ModuleConfigQuery::create()->filterByModuleId(TheliaCMS::getModuleId())->filterByName(ItemContentPlaceWriter::SETTING)->delete();
         ModuleConfigQuery::resetConfigCache();
 
         // A site that installs or updates the module sees the document it
@@ -82,7 +82,7 @@ final class ItemContentThemeHookTest extends CmsIntegrationTestCase
     {
         $this->publish(CatalogueItemType::Product, '<p>Déjà imprimé par le thème.</p>');
 
-        TheliaCMS::setConfigValue(ItemContentThemeHook::SETTING, '0');
+        TheliaCMS::setConfigValue(ItemContentPlaceWriter::SETTING, '0');
 
         // A theme that calls cms_item_content() itself would show it twice.
         self::assertSame('', $this->render('product.content', ['product' => ['id' => self::ITEM_ID]]));
@@ -106,14 +106,14 @@ final class ItemContentThemeHookTest extends CmsIntegrationTestCase
 
     public function testOnlyTheContentOfAProductAndTheBottomOfACategoryAreAnswered(): void
     {
-        $hook = $this->getService(ItemContentThemeHook::class);
+        $hook = $this->getService(ItemContentPlaceWriter::class);
 
-        self::assertTrue($hook->supports('product.content'));
-        self::assertTrue($hook->supports('category.bottom'));
-        self::assertFalse($hook->supports('product.bottom'), 'One place per page, or the document shows twice.');
-        self::assertFalse($hook->supports('product.top'));
-        self::assertFalse($hook->supports('brand.bottom'), 'A brand carries no document.');
-        self::assertInstanceOf(ThemeHookInterface::class, $hook);
+        self::assertTrue($hook->writes('product.content'));
+        self::assertTrue($hook->writes('category.bottom'));
+        self::assertFalse($hook->writes('product.bottom'), 'One place per page, or the document shows twice.');
+        self::assertFalse($hook->writes('product.top'));
+        self::assertFalse($hook->writes('brand.bottom'), 'A brand carries no document.');
+        self::assertInstanceOf(PlaceWriter::class, $hook);
     }
 
     private function publish(CatalogueItemType $type, string $html): void
@@ -128,6 +128,6 @@ final class ItemContentThemeHookTest extends CmsIntegrationTestCase
      */
     private function render(string $hookName, array $parameters): string
     {
-        return $this->getService(ItemContentThemeHook::class)->render($hookName, $parameters);
+        return $this->getService(ItemContentPlaceWriter::class)->write($hookName, $parameters);
     }
 }

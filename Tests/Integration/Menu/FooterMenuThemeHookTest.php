@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
-use TheliaCMS\Menu\FooterMenuThemeHook;
-use TheliaCMS\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\FooterMenuPlaceWriter;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;
@@ -38,12 +39,12 @@ final class FooterMenuThemeHookTest extends CmsIntegrationTestCase
     {
         parent::setUp();
 
-        $this->previousSetting = TheliaCMS::getConfigValue(FooterMenuThemeHook::SETTING);
+        $this->previousSetting = TheliaCMS::getConfigValue(FooterMenuPlaceWriter::SETTING);
     }
 
     protected function tearDown(): void
     {
-        TheliaCMS::setConfigValue(FooterMenuThemeHook::SETTING, $this->previousSetting);
+        TheliaCMS::setConfigValue(FooterMenuPlaceWriter::SETTING, $this->previousSetting);
 
         parent::tearDown();
     }
@@ -52,10 +53,20 @@ final class FooterMenuThemeHookTest extends CmsIntegrationTestCase
     {
         $this->footerMenuPointingAt($this->createPage('Livraison et retours'));
 
-        TheliaCMS::setConfigValue(FooterMenuThemeHook::SETTING, '0');
+        TheliaCMS::setConfigValue(FooterMenuPlaceWriter::SETTING, '0');
 
         // A companion theme renders the menu itself; rendering it here as well
         // would show it twice.
+        self::assertSame('', $this->render());
+    }
+
+    public function testTheMenuIsLeftOutWhileTheSettingWasNeverSaved(): void
+    {
+        $this->footerMenuPointingAt($this->createPage('Livraison et retours'));
+        ModuleConfigQuery::create()->filterByModuleId(TheliaCMS::getModuleId())->filterByName(FooterMenuPlaceWriter::SETTING)->delete();
+        ModuleConfigQuery::resetConfigCache();
+
+        // Off by default: a theme that renders the menu itself would show it twice.
         self::assertSame('', $this->render());
     }
 
@@ -64,7 +75,7 @@ final class FooterMenuThemeHookTest extends CmsIntegrationTestCase
         $page = $this->createPage('Livraison et retours');
         $this->footerMenuPointingAt($page);
 
-        TheliaCMS::setConfigValue(FooterMenuThemeHook::SETTING, '1');
+        TheliaCMS::setConfigValue(FooterMenuPlaceWriter::SETTING, '1');
 
         $markup = $this->render();
 
@@ -75,7 +86,7 @@ final class FooterMenuThemeHookTest extends CmsIntegrationTestCase
 
     public function testAFooterMenuWithNoEntryGetsNothing(): void
     {
-        TheliaCMS::setConfigValue(FooterMenuThemeHook::SETTING, '1');
+        TheliaCMS::setConfigValue(FooterMenuPlaceWriter::SETTING, '1');
 
         $menu = CmsMenuQuery::findShared('footer');
         self::assertNotNull($menu, 'The seeder creates the footer menu; without it this test measures nothing.');
@@ -111,6 +122,6 @@ final class FooterMenuThemeHookTest extends CmsIntegrationTestCase
 
     private function render(): string
     {
-        return $this->getService(FooterMenuThemeHook::class)->render('layout.footer.top', []);
+        return $this->getService(FooterMenuPlaceWriter::class)->write('layout.footer.top', []);
     }
 }

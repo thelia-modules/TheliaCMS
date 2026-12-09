@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http\SharedCache;
 
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\SharedPageCache;
 use Thelia\Core\SharedCache\SharedCacheInvalidator;
 use Thelia\Core\SharedCache\SharedCacheKeyCollector;
 use Thelia\Core\SharedCache\SharedCacheMode;
-use TheliaCMS\Http\CachePurgerInterface;
 
 /**
  * The shared cache of the core, seen from the module.
@@ -27,7 +28,7 @@ use TheliaCMS\Http\CachePurgerInterface;
  * its purges reach the pages the core kept. As a purger it hands every tag the module
  * drops to the core, which sends it to the proxy when the request ends.
  */
-final readonly class CoreSharedCache implements CachePurgerInterface
+final readonly class CoreSharedCache implements CachePurgerInterface, SharedPageCache
 {
     public function __construct(
         private SharedCacheKeyCollector $keys,

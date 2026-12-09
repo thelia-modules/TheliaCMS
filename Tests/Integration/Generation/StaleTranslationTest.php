@@ -14,6 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentVersions;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
+use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\StalePages;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
@@ -25,26 +39,14 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentVersions;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Editing\TranslationLink;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\StalePages;
-use TheliaCMS\Security\CmsResources;
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;
@@ -174,15 +176,15 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $page = $this->createPage('Nos tarifs', published: false);
         $target = $this->otherLanguage();
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
+        $writer->saveContent((int) $page->getId(), $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
         $freshness = $this->getService(TranslationFreshness::class);
         $targets = $this->getService(ContentTargets::class);
 
-        self::assertFalse($freshness->follow($targets->forPage($page, $target->getLocale()), $targets->forPage($page, $target->getLocale())), 'A language is not the translation of itself.');
+        self::assertFalse($freshness->follow($targets->forPage((int) $page->getId(), $target->getLocale()), $targets->forPage((int) $page->getId(), $target->getLocale())), 'A language is not the translation of itself.');
 
-        $writer->saveContent($page, $this->locale(), new Document([]));
-        self::assertFalse($freshness->follow($targets->forPage($page, $target->getLocale()), $targets->forPage($page, $this->locale())), 'A source that holds nothing is nothing to follow.');
-        self::assertFalse($freshness->follow($targets->forPage($page, $target->getLocale()), $targets->forPage($page, 'xx_XX')), 'Neither is a language the page has no row in.');
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([]));
+        self::assertFalse($freshness->follow($targets->forPage((int) $page->getId(), $target->getLocale()), $targets->forPage((int) $page->getId(), $this->locale())), 'A source that holds nothing is nothing to follow.');
+        self::assertFalse($freshness->follow($targets->forPage((int) $page->getId(), $target->getLocale()), $targets->forPage((int) $page->getId(), 'xx_XX')), 'Neither is a language the page has no row in.');
         self::assertNull($this->pageLink($page, $target->getLocale()));
     }
 
@@ -190,7 +192,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
     {
         $page = $this->pageWithASource('Nos tarifs');
         $target = $this->otherLanguage();
-        $this->getService(CmsPageWriter::class)->saveContent($page, $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
         $content = $this->content($page, $target);
         self::assertNotNull($content);
         // What the fingerprint of the whole draft of an earlier design looked like.
@@ -205,7 +207,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $target = $this->otherLanguage();
         $this->translatePage($page, $target);
 
-        $copy = $this->getService(CmsPageWriter::class)->duplicate($page, $this->locale(), 'copie');
+        $copy = CmsPageQuery::create()->findPk($this->getService(CmsPageWriter::class)->duplicate((int) $page->getId(), $this->locale(), 'copie'));
 
         $link = $this->pageLink($copy, $target->getLocale());
         self::assertSame($this->locale(), $link?->sourceLocale, 'The copy of a translation is a translation of the copy of its source.');
@@ -304,7 +306,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
     {
         $page = $this->pageWithASource('Nos engagements');
         $target = $this->otherLanguage();
-        $this->getService(CmsPageWriter::class)->saveContent($page, $target->getLocale(), Document::richText('<h2>Our commitments</h2>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $target->getLocale(), Document::richText('<h2>Our commitments</h2>'));
 
         $screen = $this->screen($this->pageUrl($page, $target));
         self::assertSame(0, $screen->filter('[data-testid="cms-content-translation-ok"], [data-testid="cms-content-translation-stale"]')->count(), 'Written by hand, it is not followed.');
@@ -379,7 +381,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $badge = $this->listOf($target)->filter(\sprintf('[data-testid="cms-page-stale-%d"]', $page->getId()));
         self::assertSame(1, $badge->count(), 'The list of pages in that language says so on the row.');
         self::assertStringContainsString('/admin/cms/pages/'.$page->getId().'/content', (string) $badge->attr('href'), 'The badge leads to the content screen.');
-        self::assertStringContainsString('edit_language_id='.$target->getId(), (string) $badge->attr('href'), 'In the language of the list.');
+        self::assertStringContainsString('edit_locale='.$target->getLocale(), (string) $badge->attr('href'), 'In the language of the list.');
         self::assertSame(0, $this->listOf(Lang::getDefaultLanguage())->filter(\sprintf('[data-testid="cms-page-stale-%d"]', $page->getId()))->count(), 'The source itself is not out of date.');
         self::assertSame(1, $this->staleCount($target), 'The dashboard counts it.');
         self::assertSame(0, $this->staleCount(Lang::getDefaultLanguage()));
@@ -409,10 +411,10 @@ final class StaleTranslationTest extends AdminScreenTestCase
         self::assertSame(1, $content->count(), 'And the content to translate again: both are said.');
         self::assertSame('Settings to translate', trim($settings->text()));
         self::assertSame('Content to translate again', trim($content->text()));
-        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_language_id=%d', $page->getId(), $target->getId()), (string) $settings->attr('href'), 'One leads to the settings.');
-        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_language_id=%d', $page->getId(), $target->getId()), (string) $content->attr('href'), 'The other to the content.');
+        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_locale=%s', $page->getId(), $target->getLocale()), (string) $settings->attr('href'), 'One leads to the settings.');
+        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_locale=%s', $page->getId(), $target->getLocale()), (string) $content->attr('href'), 'The other to the content.');
 
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $target->getLocale(), new PageDraft(title: 'Our opening hours'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $target->getLocale(), new PageDraft(title: 'Our opening hours'));
 
         self::assertSame(0, $this->listOf($target)->filter(\sprintf('[data-testid="cms-page-untranslated-%d"]', $page->getId()))->count(), 'Named, the settings are no longer to translate.');
         self::assertSame(1, $this->listOf($target)->filter(\sprintf('[data-testid="cms-page-stale-%d"]', $page->getId()))->count(), 'The content still is: one reason does not settle the other.');
@@ -429,7 +431,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $this->saveSource($model, [$this->intro('Changé')]);
         self::assertSame(2, $this->staleCount($target), 'Both are out of date for now.');
 
-        $this->getService(CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
         $model->setModel(1)->save();
 
         self::assertSame(0, $this->staleCount($target), 'A page in the bin and the model of a type are not pages of the site.');
@@ -451,7 +453,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
      */
     private function saveSource(CmsPage $page, array $sections): void
     {
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document($sections));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document($sections));
     }
 
     private function saveItemSource(int $id, string $html): void
@@ -557,7 +559,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
     {
         $targets = $this->getService(ContentTargets::class);
 
-        return $this->getService(TranslationFreshness::class)->link($targets->forPage($page, $locale), static fn (string $source) => $targets->forPage($page, $source));
+        return $this->getService(TranslationFreshness::class)->link($targets->forPage((int) $page->getId(), $locale), static fn (string $source) => $targets->forPage((int) $page->getId(), $source));
     }
 
     private function itemLink(int $id, string $locale): ?TranslationLink

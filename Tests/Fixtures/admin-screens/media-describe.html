@@ -1,0 +1,117 @@
+<title>Describe the images - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-media-describe" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#media" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                                    
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Describe the images    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-outline-secondary" data-testid="cms-media-back" href="/admin/cms/media?filter=to-describe&amp;edit_language_id=2">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to media
+            </a>
+            </div>
+</div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <p class="mb-0 text-body-secondary" data-testid="cms-media-describe-position">
+            Image 1 of 1 to describe
+        </p>
+                <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/media/describe?filter=to-describe&amp;edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/media/describe?filter=to-describe&amp;edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/media/describe?filter=to-describe&amp;edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/media/describe?filter=to-describe&amp;edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+                        <div class="ratio ratio-4x3 bg-body-secondary rounded overflow-hidden">
+                                    <img src="/image-library/@UNDESCRIBED@/full/max/0/default.jpg" alt="" style="object-fit: scale-down">
+                            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <h2 class="h5 mb-1">Bytes undescribed</h2>
+            <p class="text-muted small">800 × 600 px · 1000 B · JPG</p>
+            <p class="small">
+                                    Not used yet
+                                · <a href="/admin/cms/media/@UNDESCRIBED@?filter=to-describe&amp;edit_language_id=2">Open its sheet</a>
+            </p>
+
+            <form name="media_description" method="post" action="/admin/cms/media/describe?filter=to-describe&amp;edit_language_id=2&amp;at=0&amp;image=@UNDESCRIBED@" novalidate="novalidate" data-testid="cms-media-describe-form">
+                <input type="hidden" name="_token" value="TOKEN">
+                <div class="mb-3"><label for="media_description_alt" class="form-label required">
+            <span class="bo-form-label__text">Alternative text</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">What the image shows, for people who cannot see it. Translated per language.</small></label><input type="text" id="media_description_alt" name="media_description[alt]" required="required" autofocus="autofocus" autocomplete="off" class="form-control" /></div>
+                <p class="form-text mt-n2">Enter saves and shows the next image.</p>
+
+                <div class="d-flex flex-wrap gap-2">
+                                        <button type="submit" class="btn btn-primary" data-testid="cms-media-describe-save">
+                        Save and next
+                    </button>
+                                        <button type="submit" class="btn btn-outline-secondary" name="media_description[decorative]" value="1"
+                            accesskey="d" data-testid="cms-media-describe-decorative"
+                            title="Decorative images are published with an empty alternative text so screen readers skip them.">
+                        It is decorative
+                    </button>
+                                    </div>
+                                    <input type="hidden" id="media_description__token" name="media_description[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+        </div>
+    </div>
+                        
+                    </main>

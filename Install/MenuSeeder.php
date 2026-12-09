@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Install;
 
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Model\CmsMenu;
-use TheliaCMS\Model\CmsMenuQuery;
+use TheliaCMS\Menu\PropelMenuRows;
 
 /**
  * Creates the two menus every theme expects to find, empty.
@@ -26,6 +27,9 @@ use TheliaCMS\Model\CmsMenuQuery;
  * the navigation of a site nobody has written yet is not for us to decide.
  *
  * Replayable: an existing code is left exactly as the site owner left it.
+ *
+ * Played at activation, where there is no container: it holds the Propel
+ * storage itself, and reads the languages of the shop from the model.
  */
 final readonly class MenuSeeder
 {
@@ -37,6 +41,11 @@ final readonly class MenuSeeder
         'footer' => ['en_US' => 'Footer menu', 'fr_FR' => 'Menu du pied de page'],
     ];
 
+    public function __construct(
+        private MenuRows $menus = new PropelMenuRows(),
+    ) {
+    }
+
     public function seed(): void
     {
         $locales = array_map(
@@ -45,18 +54,14 @@ final readonly class MenuSeeder
         );
 
         foreach (self::MENUS as $code => $titles) {
-            if (null !== CmsMenuQuery::findShared($code)) {
+            if (null !== $this->menus->menuOf($code, StoredMenu::SHARED)) {
                 continue;
             }
 
-            $menu = new CmsMenu();
-            $menu->setCode($code);
-
-            foreach ($locales as $locale) {
-                $menu->setLocale($locale)->setTitle($titles[$locale] ?? $titles['en_US']);
-            }
-
-            $menu->save();
+            $this->menus->addMenu($code, StoredMenu::SHARED, true, array_combine($locales, array_map(
+                static fn (string $locale): string => $titles[$locale] ?? $titles['en_US'],
+                $locales,
+            )));
         }
     }
 }

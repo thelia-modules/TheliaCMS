@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
-use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Model\RewritingUrlQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\ImportExport\ImportReport;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\TheliaCMS;
+use OpenStudio\CmsBundle\Address\Holding;
+use OpenStudio\CmsBundle\Address\PageAddresses as AddressStore;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 
 /**
  * Where the pages of a file are on this site already, and the address they take.
@@ -31,6 +31,9 @@ final readonly class PageAddresses
 {
     public function __construct(
         private CmsUrlService $urls,
+        private AddressStore $addresses,
+        private PageRows $pages,
+        private PageAuthorship $authorship,
     ) {
     }
 
@@ -43,11 +46,11 @@ final readonly class PageAddresses
      *
      * @param array<string, mixed> $translations
      */
-    public function existing(array $translations, int $parentId): ?CmsPage
+    public function existing(array $translations, int $parentId): ?StoredPage
     {
         foreach ($translations as $locale => $translation) {
             $slug = trim((string) ($translation['slug'] ?? ''));
-            $fixed = trim((string) ($translation['fixed_url'] ?? ''), ' /');
+            $fixed = mb_strtolower(trim((string) ($translation['fixed_url'] ?? ''), ' /'), 'UTF-8');
 
             if ('' === $slug && '' === $fixed) {
                 continue;
@@ -55,25 +58,16 @@ final readonly class PageAddresses
 
             $url = '' !== $fixed ? $fixed : $this->addressUnder($parentId, (string) $locale, $slug);
 
-            $existing = RewritingUrlQuery::create()
-                ->filterByUrl($url)
-                ->filterByView(TheliaCMS::PAGE_VIEW)
-                ->filterByViewLocale((string) $locale)
-                ->filterByRedirected(null, Criteria::ISNULL)
-                ->findOne();
+            $holder = $this->addresses->holder($url);
 
-            if (null === $existing) {
+            if (Holding::Page !== $holder->holding || (string) $locale !== $holder->locale) {
                 continue;
             }
 
             // A hidden content of a kind has no address and is never the page a file is read onto.
-            $page = CmsPageQuery::create()
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-                ->filterByModel(ContentKinds::MODEL, Criteria::NOT_EQUAL)
-                ->filterById((int) $existing->getViewId())
-                ->findOne();
+            $page = $this->pages->find((int) $holder->pageId);
 
-            if ($page instanceof CmsPage) {
+            if (null !== $page && null === $page->deletedAt && ContentKinds::MODEL !== $page->model) {
                 return $page;
             }
         }
@@ -87,24 +81,41 @@ final readonly class PageAddresses
             return $slug;
         }
 
-        $parent = CmsPageQuery::create()->findPk($parentId);
-        $parentUrl = $parent?->getRewrittenUrl($locale);
+        $parentUrl = $this->addresses->current($parentId, $locale);
 
         return null !== $parentUrl && '' !== $parentUrl ? $parentUrl.'/'.$slug : $slug;
     }
 
-    public function refresh(CmsPage $page, string $locale, ?string $slug, ImportReport $report): void
+    public function refresh(int $pageId, string $locale, ?string $slug, ImportReport $report): void
     {
         try {
-            $this->urls->refresh($page, $locale, null !== $slug && '' !== $slug ? $slug : null);
+            $this->urls->refreshPage($pageId, $locale, null !== $slug && '' !== $slug ? $slug : null);
         } catch (\InvalidArgumentException $exception) {
             // A slug this site reserves — the address of its own back office,
             // for one — or a fixed address another object answers on. The page
             // is kept, under an address derived from its title, rather than the
             // whole import being refused.
-            $page->setLocale($locale)->setFixedUrl(null)->save();
-            $this->urls->refresh($page, $locale);
-            $report->warn(\sprintf('Page "%s" could not keep its address in %s: %s', $page->getTitle(), $locale, $exception->getMessage()));
+            $texts = $this->pages->textsIn($pageId, $locale);
+            $this->pages->writeTexts($pageId, new StoredPageTexts(
+                $locale,
+                $texts->title,
+                $texts->slug,
+                null,
+                $texts->chapo,
+                $texts->description,
+                $texts->metaTitle,
+                $texts->metaDescription,
+                $texts->ogTitle,
+                $texts->ogDescription,
+                $texts->ogImageId,
+                $texts->twitterCard,
+                $texts->canonical,
+                $texts->noindex,
+                $texts->nofollow,
+                $texts->translatedFields,
+            ), $this->authorship->author());
+            $this->urls->refreshPage($pageId, $locale);
+            $report->warn(\sprintf('Page "%s" could not keep its address in %s: %s', $texts->title, $locale, $exception->getMessage()));
         }
     }
 }

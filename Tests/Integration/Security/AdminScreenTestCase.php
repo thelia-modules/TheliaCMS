@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Model\Admin;
@@ -22,12 +25,11 @@ use Thelia\Model\Lang;
 use Thelia\Model\ModuleConfigQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
+use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;
 use TheliaCMS\Tests\Support\FakeAiAvailability;
 
 /**
@@ -40,6 +42,8 @@ use TheliaCMS\Tests\Support\FakeAiAvailability;
 abstract class AdminScreenTestCase extends WebIntegrationTestCase
 {
     use BuildsItemTargets;
+
+    use ReadsTheHeaderZone;
 
     /**
      * What a browser adds to a request sent by a page of the same site. The
@@ -76,8 +80,11 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
 
     protected function tearDown(): void
     {
-        $this->session->logOut();
-        $this->dispatcher()->removeSubscriber($this->session);
+        // A test skipped in setUp() never logged anyone in.
+        if (isset($this->session)) {
+            $this->session->logOut();
+            $this->dispatcher()->removeSubscriber($this->session);
+        }
 
         parent::tearDown();
 
@@ -158,6 +165,28 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         return $this->client->getResponse()->getStatusCode();
     }
 
+    /**
+     * A detail of the Symfony form theme that moves with the version of Symfony, not with the module: since
+     * twig-bridge 7.4.24 the labels of the choices of an expanded choice (radios, checkboxes) no longer carry the
+     * `required` class (`label_required: false` in `choice_widget_expanded`). A bytes test applies this to the
+     * screen AND to the recorded bytes, so both print the choices the same way on any version.
+     */
+    protected static function withoutTheRequiredClassOfChoiceLabels(string $html): string
+    {
+        return str_replace('class="form-check-label required"', 'class="form-check-label"', $html);
+    }
+
+    /**
+     * A detail of the language switcher of the Thelia back office (the `BoLanguageSwitcher` component of the core) that
+     * moves with the version of Thelia, not with the module: the spaces before its first tag (four more on Thelia `main`
+     * in December 2026), at the start of a line or after another tag on the same line (the sheet of a media). A bytes
+     * test applies this to the screen AND to the recorded bytes.
+     */
+    protected static function withoutTheMarginOfTheLanguageSwitcher(string $html): string
+    {
+        return (string) preg_replace('/[ \t]*(<div class="dropdown" data-testid="bo-language-switcher">)/', '$1', $html);
+    }
+
     protected function locale(): string
     {
         return Lang::getDefaultLanguage()->getLocale();
@@ -171,11 +200,11 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         $page = new CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
 
-        $writer->saveDraft($page, $this->locale(), new PageDraft(title: $title));
-        $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h1>%s</h1><p>Written for the test.</p>', $title)));
+        SavedDraft::of($writer, $page, $this->locale(), new PageDraft(title: $title));
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h1>%s</h1><p>Written for the test.</p>', $title)));
 
         if ($published) {
-            $writer->publish($page, $this->locale());
+            $writer->publish((int) $page->getId(), $this->locale());
         }
 
         return $page;

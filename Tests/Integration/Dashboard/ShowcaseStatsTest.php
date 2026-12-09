@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Dashboard;
 
 use Thelia\Model\LangQuery;
 use TheliaCMS\Dashboard\ShowcaseStats;
+use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -25,6 +26,23 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  */
 final class ShowcaseStatsTest extends CmsIntegrationTestCase
 {
+    public function testOnlyTheFiveLastPagesAreNamedAndAPageWithNoTitleBearsItsNumber(): void
+    {
+        foreach (range(1, 6) as $index) {
+            $this->createPage('Récente '.$index);
+        }
+
+        $untitled = $this->createPage('Sans titre ici');
+        CmsPageI18nQuery::create()->filterById((int) $untitled->getId())->filterByLocale($this->locale())->update(['Title' => null]);
+
+        $recent = $this->collect()['recent_pages'];
+
+        self::assertCount(5, $recent, 'The five last pages.');
+        self::assertSame((int) $untitled->getId(), $recent[0]['id'], 'The last written first.');
+        self::assertSame('#'.$untitled->getId(), $recent[0]['title']);
+        self::assertInstanceOf(\DateTimeInterface::class, $recent[0]['updated_at']);
+    }
+
     public function testPublishingAPageMovesItFromTheDraftsToThePublished(): void
     {
         $before = $this->collect();
@@ -35,7 +53,7 @@ final class ShowcaseStatsTest extends CmsIntegrationTestCase
         self::assertSame($before['pages_draft'] + 1, $withDraft['pages_draft']);
         self::assertSame($before['pages_published'], $withDraft['pages_published']);
 
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
         $after = $this->collect();
 
         self::assertSame($before['pages_published'] + 1, $after['pages_published']);
@@ -47,7 +65,7 @@ final class ShowcaseStatsTest extends CmsIntegrationTestCase
         $before = $this->collect();
         $page = $this->createPage('Page à jeter');
 
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
         $after = $this->collect();
 
         self::assertSame($before['pages_published'], $after['pages_published']);
@@ -77,7 +95,7 @@ final class ShowcaseStatsTest extends CmsIntegrationTestCase
 
         $before = $rows[$this->locale()];
         $page = $this->createPage('Page à compter', published: false);
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $after = [];
 

@@ -14,21 +14,24 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuRepository;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuWriter;
+use OpenStudio\CmsBundle\Menu\Admin\MenuItemData;
+use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Core\Content\Slot\ContentSlots;
 use Thelia\Model\LangQuery;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
-use TheliaCMS\Menu\Admin\CmsMenuRepository;
-use TheliaCMS\Menu\Admin\CmsMenuWriter;
-use TheliaCMS\Menu\Admin\MenuItemData;
 use TheliaCMS\Menu\CmsContentSlotResolver;
-use TheliaCMS\Menu\CmsMenuProvider;
-use TheliaCMS\Menu\MenuCache;
-use TheliaCMS\Menu\MenuTargetType;
+use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;
@@ -120,11 +123,11 @@ final class MenuVisibilityTest extends CmsIntegrationTestCase
         $item = $this->entry($menu, 'Annonce', 1);
         self::assertSame(['Annonce'], $this->labels(), 'Read once, so the answer is cached.');
 
-        $this->menuWriter()->saveItem($menu, $item, $this->locale(), $this->data('Annonce', false));
+        $this->menuWriter()->saveItem($this->stored($menu), $this->storedEntry($item), $this->locale(), $this->data('Annonce', false));
         self::assertSame([], $this->labels());
         self::assertSame(1, CmsMenuItemQuery::create()->filterByMenuId($menu->getId())->count(), 'Hidden, not deleted.');
 
-        $this->menuWriter()->saveItem($menu, $item, $this->locale(), $this->data('Annonce', true));
+        $this->menuWriter()->saveItem($this->stored($menu), $this->storedEntry($item), $this->locale(), $this->data('Annonce', true));
         self::assertSame(['Annonce'], $this->labels());
     }
 
@@ -134,10 +137,10 @@ final class MenuVisibilityTest extends CmsIntegrationTestCase
         $this->entry($menu, 'Annonce', 1);
         self::assertSame(['Annonce'], $this->labels(), 'Read once, so the answer is cached.');
 
-        $this->menuWriter()->saveMenu($menu, $this->locale(), self::CODE, 'Menu de test', false);
+        $this->menuWriter()->saveMenu($this->stored($menu), $this->locale(), self::CODE, 'Menu de test', false);
         self::assertSame([], $this->labels());
 
-        $this->menuWriter()->saveMenu($menu, $this->locale(), self::CODE, 'Menu de test', true);
+        $this->menuWriter()->saveMenu($this->stored($menu), $this->locale(), self::CODE, 'Menu de test', true);
         self::assertSame(['Annonce'], $this->labels());
     }
 
@@ -151,7 +154,7 @@ final class MenuVisibilityTest extends CmsIntegrationTestCase
 
         $rows = [];
 
-        foreach ($this->getService(CmsMenuRepository::class)->rows($menu, $this->locale()) as $row) {
+        foreach ($this->getService(CmsMenuRepository::class)->rows($this->stored($menu), $this->locale()) as $row) {
             $rows[$row->target->label] = [$row->hidden, $row->hiddenByParent];
         }
 
@@ -174,7 +177,7 @@ final class MenuVisibilityTest extends CmsIntegrationTestCase
 
         $copies = [];
 
-        foreach (CmsMenuItemQuery::create()->filterByMenuId($detached->getId())->find() as $copy) {
+        foreach (CmsMenuItemQuery::create()->filterByMenuId($detached->id)->find() as $copy) {
             $copies[$copy->setLocale($this->locale())->getLabel()] = (int) $copy->getVisible();
         }
 
@@ -300,6 +303,22 @@ final class MenuVisibilityTest extends CmsIntegrationTestCase
     private function provider(): CmsMenuProvider
     {
         return $this->getService(CmsMenuProvider::class);
+    }
+
+    private function stored(CmsMenu $menu): StoredMenu
+    {
+        $stored = (new PropelMenuRows())->menu((int) $menu->getId());
+        self::assertNotNull($stored);
+
+        return $stored;
+    }
+
+    private function storedEntry(CmsMenuItem $item): StoredMenuEntry
+    {
+        $stored = (new PropelMenuRows())->entry((int) $item->getMenuId(), (int) $item->getId());
+        self::assertNotNull($stored);
+
+        return $stored;
     }
 
     private function menuWriter(): CmsMenuWriter

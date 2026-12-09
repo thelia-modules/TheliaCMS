@@ -14,26 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\Admin\EmptyItemContentException;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentTarget;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\PublishedRendering;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
+use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -89,7 +89,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         $writer = $this->itemWriter();
         $writer->saveContent($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), Document::richText('<h2>Questions</h2><p>Sur devis.</p>'));
         $writer->publish($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()));
-        $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $id, $this->locale())?->setPublishedHtml('<p>old</p>')->save();
+        CmsItemContentQuery::create()->filterByItemType('product')->filterByItemId($id)->filterByLocale($this->locale())->findOne()?->setPublishedHtml('<p>old</p>')->save();
         $before = \count($this->purger->purged);
 
         self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), write: false));
@@ -132,7 +132,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         }
 
         $writer->saveContent($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), Document::richText('<h2>Titre</h2><p>Texte</p>'));
-        $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $id, $this->locale())
+        CmsItemContentQuery::create()->filterByItemType('product')->filterByItemId($id)->filterByLocale($this->locale())->findOne()
             ?->setDraftDocument(Document::richText('<h2>Titre</h2><p>Texte</p>', 'Not an id')->toJson())
             ->save();
 
@@ -153,7 +153,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         CmsPageContentQuery::create()->filterByPageId($id)->delete();
 
         try {
-            $this->pageWriter()->publish($page, $this->locale());
+            $this->pageWriter()->publish((int) $page->getId(), $this->locale());
             self::fail('Nothing to publish.');
         } catch (EmptyPageContentException) {
         }
@@ -166,13 +166,13 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
     {
         $offline = $this->createPage('Never online', published: false);
 
-        $this->pageWriter()->unpublish($offline, $this->locale());
+        $this->pageWriter()->unpublish((int) $offline->getId(), $this->locale());
 
         self::assertSame([], $this->purger->purged, 'A page that was not online has nothing to drop from the caches.');
 
         $online = $this->createPage('Online', published: true);
 
-        $this->pageWriter()->unpublish($online, $this->locale());
+        $this->pageWriter()->unpublish((int) $online->getId(), $this->locale());
 
         self::assertContains(CacheTags::page((int) $online->getId()), $this->purger->purged);
     }
@@ -181,7 +181,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Saved', published: true);
 
-        $this->pageWriter()->saveContent($page, $this->locale(), Document::richText('<h2>Saved</h2><p>Another draft.</p>'));
+        $this->pageWriter()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Saved</h2><p>Another draft.</p>'));
 
         self::assertSame([], $this->purger->purged, 'What is online does not move until the draft is published.');
     }
@@ -199,7 +199,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         self::assertSame($before, CmsPageSearchQuery::create()->count(), 'The document of an item is not in the index of the pages.');
         self::assertSame(0, CmsPageSearchQuery::create()->filterByPageId($page->getId())->count());
 
-        $this->pageWriter()->publish($page, $this->locale());
+        $this->pageWriter()->publish((int) $page->getId(), $this->locale());
 
         self::assertSame($before + 1, CmsPageSearchQuery::create()->count());
         self::assertStringContainsString('accompagnement', (string) CmsPageSearchQuery::create()->filterByPageId($page->getId())->findOne()?->getContent());
@@ -220,7 +220,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
             $before = \count($this->purger->depths);
             $depth = $this->transactionDepth();
 
-            $this->pageWriter()->publish($page, $this->locale());
+            $this->pageWriter()->publish((int) $page->getId(), $this->locale());
 
             $depths = \array_slice($this->purger->depths, $before);
             self::assertNotSame([], $depths, 'No purge at the '.$moment.': the test would see nothing.');

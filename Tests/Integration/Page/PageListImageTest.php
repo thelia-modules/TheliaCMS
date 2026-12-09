@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Page\PageImage;
-use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Partial\PartialRenderer;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\PageImage;
+use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Twig\CmsExtension;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -35,7 +35,7 @@ final class PageListImageTest extends CmsIntegrationTestCase
         $image = $this->libraryImage(1200, 800);
         $page = $this->createPage('Page with a picture');
         $page->setImageId((int) $image->getId())->save();
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
         $id = (int) $image->getId();
 
         $section = $this->getService(SectionCatalog::class)->find('Partial:'.PageListPartial::NAME);
@@ -68,7 +68,7 @@ final class PageListImageTest extends CmsIntegrationTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName('card.jpg')->setTitle('card')->setWidth($width)->setHeight($height);
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

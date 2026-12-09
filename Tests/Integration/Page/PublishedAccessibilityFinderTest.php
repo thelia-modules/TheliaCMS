@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\PublishedAccessibilityFinder;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\PublishedAccessibilityFinder;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaLibrary\Model\LibraryImage;
@@ -41,7 +42,6 @@ final class PublishedAccessibilityFinderTest extends CmsIntegrationTestCase
         self::assertSame('Galerie', $found['pages'][$position]['title']);
         self::assertSame($this->locale(), $found['pages'][$position]['locale']);
         self::assertNotSame('', $found['pages'][$position]['language']);
-        self::assertGreaterThan(0, $found['pages'][$position]['language_id']);
         self::assertNotSame([], $found['pages'][$position]['problems']);
         self::assertGreaterThanOrEqual(1, $found['total']);
     }
@@ -82,7 +82,7 @@ final class PublishedAccessibilityFinderTest extends CmsIntegrationTestCase
         $binned = $this->pageWith($this->image(), 'Au rebut');
         self::assertContains((int) $binned->getId(), $this->listedIds(), 'The fixture proves nothing unless the page was listed before it was binned.');
 
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertNotContains((int) $binned->getId(), $this->listedIds());
     }
@@ -151,6 +151,41 @@ final class PublishedAccessibilityFinderTest extends CmsIntegrationTestCase
         self::assertSame($few, $many, \sprintf('%d pages cost %d statements and %d cost %d: something is asked once per page', $pagesBefore, $few, $pagesAfter, $many));
     }
 
+    public function testAPageInsideItsPublicationWindowIsListed(): void
+    {
+        $page = $this->pageWith($this->image(), 'Fenêtre ouverte');
+        CmsPageQuery::create()->filterById((int) $page->getId())->update(['PublishAt' => new \DateTimeImmutable('-1 day'), 'UnpublishAt' => new \DateTimeImmutable('+1 day')]);
+
+        self::assertContains((int) $page->getId(), $this->listedIds(), 'The instant of the window is now.');
+    }
+
+    public function testEveryPageBeyondTheFirstChunkIsListedOnceInItsOwnLanguage(): void
+    {
+        $image = $this->image();
+        $other = 'fr_FR' === $this->locale() ? 'en_US' : 'fr_FR';
+        $expected = [];
+
+        for ($index = 1; $index <= 103; ++$index) {
+            $page = $this->pageWith($image, 'Chunk '.$index);
+            $expected[(int) $page->getId()] = $this->locale();
+        }
+
+        foreach ([1, 2] as $index) {
+            $page = $this->createPage('Chunk ailleurs '.$index, locale: $other, html: \sprintf('<img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', $image->getId()));
+            $expected[(int) $page->getId()] = $other;
+        }
+
+        $listed = [];
+
+        foreach ($this->finder()->publishedPagesWithProblems($this->locale(), namedAtMost: \PHP_INT_MAX)['pages'] as $page) {
+            $listed[$page['id'].'|'.$page['locale']][] = $page['title'];
+        }
+
+        foreach ($expected as $id => $locale) {
+            self::assertCount(1, $listed[$id.'|'.$locale] ?? [], \sprintf('The page %d is listed once in %s.', $id, $locale));
+        }
+    }
+
     /**
      * @return list<int>
      */
@@ -179,7 +214,7 @@ final class PublishedAccessibilityFinderTest extends CmsIntegrationTestCase
         }
 
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

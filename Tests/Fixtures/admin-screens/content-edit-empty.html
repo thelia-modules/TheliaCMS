@@ -1,0 +1,552 @@
+<title>Edit content - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-page-content" data-controller="bootstrap-bridge bo-post-link">
+                                <div class="cms-content" data-cms-content data-cms-draft-version="0" data-cms-picker-locale="en_US"
+         data-cms-content-labels="{&quot;working&quot;:&quot;Writing\u2026&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;,&quot;network&quot;:&quot;The generator could not be reached. Check the connection and try again.&quot;,&quot;leaving&quot;:&quot;A generation is running. Leaving the screen does not stop it, but you will not see it finish.&quot;,&quot;close&quot;:&quot;Close&quot;,&quot;remove&quot;:&quot;Remove this section from the draft? Its text is lost unless the draft is written again.&quot;,&quot;add&quot;:&quot;Add a section&quot;,&quot;edit&quot;:&quot;Edit&quot;,&quot;delete&quot;:&quot;Delete&quot;,&quot;restore&quot;:&quot;Put this draft back? The current draft is kept in its place.&quot;,&quot;discard&quot;:&quot;Leave without saving? What you typed is lost.&quot;,&quot;unsent&quot;:&quot;Changes typed in a form are not saved.&quot;,&quot;save&quot;:&quot;Save&quot;,&quot;cancel&quot;:&quot;Cancel&quot;,&quot;inline&quot;:&quot;Double-click to edit this text where it stands&quot;,&quot;ratios&quot;:&quot;Proportions&quot;,&quot;imageRatio&quot;:&quot;Ratio of the image&quot;,&quot;kept&quot;:&quot;Centre %x% % \/ %y% %, zoom %zoom% %&quot;,&quot;keptCentre&quot;:&quot;Centre %x% % \/ %y% %&quot;,&quot;framing&quot;:&quot;Kept part of the picture&quot;,&quot;iconChoose&quot;:&quot;Choose an icon&quot;,&quot;iconSearch&quot;:&quot;Search an icon&quot;,&quot;iconTheme&quot;:&quot;Theme&quot;,&quot;iconCms&quot;:&quot;CMS&quot;,&quot;iconNone&quot;:&quot;No icon&quot;,&quot;iconEmpty&quot;:&quot;No icon matches.&quot;,&quot;emptyImage&quot;:&quot;No picture chosen yet&quot;,&quot;emptySection&quot;:&quot;Nothing to show yet&quot;}">
+        <header class="cms-content__bar">
+            <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@EMPTY@?edit_language_id=2" data-testid="cms-content-back">
+                Back to settings
+            </a>
+
+            <p class="cms-content__title">Bytes empty</p>
+            <span class="badge bg-secondary">Draft</span>
+            
+                    <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages/@EMPTY@/content?edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/pages/@EMPTY@/content?edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages/@EMPTY@/content?edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages/@EMPTY@/content?edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+
+            <div class="cms-content__actions">
+                                                    <div class="cms-content__undo-redo" role="group" aria-label="Undo and redo" data-testid="cms-content-steps">
+                                                                                                                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/undo?edit_language_id=2" class="d-inline" data-cms-step="undo"                                  data-testid="cms-content-undo">
+                                <input type="hidden" name="_token" value="TOKEN">
+                                <input type="hidden" name="draft_version" value="0">
+
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Nothing to undo." aria-label="Undo" disabled>
+                                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                                                                                                                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/redo?edit_language_id=2" class="d-inline" data-cms-step="redo"                                  data-testid="cms-content-redo">
+                                <input type="hidden" name="_token" value="TOKEN">
+                                <input type="hidden" name="draft_version" value="0">
+
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Nothing to redo." aria-label="Redo" disabled>
+                                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                                            </div>
+                                                                    <form method="post" action="/admin/cms/pages/@EMPTY@/content/publish?edit_language_id=2" class="d-inline" data-testid="cms-content-publish" data-cms-publish>
+                        <input type="hidden" name="_token" value="TOKEN">
+                        <input type="hidden" name="draft_version" value="0">
+
+                                                <button type="submit" class="btn btn-sm btn-success" title="Publishing puts the draft online at the address of the page." aria-describedby="cms-content-publish-hint" aria-disabled="true">
+                            Publish
+                        </button>
+                        <span class="visually-hidden" id="cms-content-publish-hint">Nothing to publish yet: write the content first.</span>
+                    </form>
+                                                                                                                                                    <div class="btn-group btn-group-sm" role="group" aria-label="What the preview shows" data-cms-preview-modes data-testid="cms-content-preview-modes">
+        <input type="radio" class="btn-check" name="cms-preview-mode" id="cms-preview-mode-page" value="page" data-url="http://localhost/cms-preview/@EMPTY@/en_US/EXPIRY/SIGNATURE" checked>
+        <label class="btn btn-outline-secondary" for="cms-preview-mode-page">Whole page</label>
+        <input type="radio" class="btn-check" name="cms-preview-mode" id="cms-preview-mode-content" value="content" data-url="http://localhost/cms-preview/@EMPTY@/en_US/EXPIRY/SIGNATURE?content=1">
+        <label class="btn btn-outline-secondary" for="cms-preview-mode-content">Content only</label>
+    </div>
+        <select class="form-select form-select-sm w-auto cms-content__width" data-cms-preview-width
+            aria-label="Width of the preview" data-testid="cms-content-preview-width">
+        <option value="">Responsive</option>
+                    <option value="320">Mobile S (320px)</option>
+                    <option value="390">Mobile M (390px)</option>
+                    <option value="640">Mobile L (640px)</option>
+                    <option value="768">Tablet (768px)</option>
+                    <option value="1024">Small Desktop (1024px)</option>
+                    <option value="1366">Desktop (1366px)</option>
+                    <option value="1680">Large Desktop (1680px)</option>
+            </select>
+
+                <a class="btn btn-sm btn-outline-secondary" href="http://localhost/cms-preview/@EMPTY@/en_US/EXPIRY/SIGNATURE" target="_blank" rel="noopener" data-cms-preview-link
+                   title="Open the draft in a new tab. The link works for 72 hours and can be shared."
+                   data-testid="cms-page-draft-preview-btn">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Preview the draft
+                </a>
+                                    <a class="btn btn-sm btn-outline-secondary" href="http://localhost/bytes-empty" target="_blank" rel="noopener"
+                       title="View the page on the site" data-testid="cms-page-preview-btn">
+                        <i class="bi bi-eye" aria-hidden="true"></i> Preview
+                    </a>
+                            </div>
+        </header>
+
+        
+                
+                
+    <div class="cms-toasts">
+                                <div class="cms-toast cms-toast--success"
+                 data-controller="cms-toast"
+                 data-cms-toast-permanent-value="false"
+                 role="status"
+                 data-testid="cms-builder-flash-success">
+                <i class="bi bi-check-circle-fill cms-toast__icon" aria-hidden="true"></i>
+                <div class="cms-toast__message">
+                    <p class="mb-0">The section is saved in the draft.</p>
+                                    </div>
+                <button type="button" class="cms-toast__close" data-action="cms-toast#close"
+                        aria-label="Close">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            </div>
+
+
+        <div class="cms-content__stage">
+            <aside class="cms-content__panel" aria-label="Writing the content">
+                                <div class="cms-content__panel-top mb-2">
+                                            <p class="small mb-0 ms-auto">
+                            <a href="/admin/cms/documentation#content" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
+                                <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+                            </a>
+                        </p>
+                                    </div>
+                
+                
+                                
+                                
+                                
+                
+                                
+                                
+                <section class="cms-content__section" data-testid="cms-content-history">
+                    <h2 class="cms-content__heading">History</h2>
+                                            <p class="text-muted small mb-0">Nothing was asked of the generator for this language yet.</p>
+                                    </section>
+            </aside>
+
+            <div class="cms-content__preview">
+                                    <div class="cms-content__empty" data-testid="cms-content-empty">
+                        <p class="cms-content__empty-title">This page has no content yet</p>
+                                                    <p class="cms-content__empty-hint">Add the sections one by one and write them by hand.</p>
+                                                                            <button type="button" class="btn btn-outline-primary mt-3" data-cms-add-open data-testid="cms-content-add-open">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i> Or add a section by hand
+                            </button>
+                                            </div>
+                
+                                                    <dialog class="cms-content__add" data-cms-add-dialog aria-labelledby="cms-content-add-title" data-testid="cms-content-add">
+                        <div class="cms-content__add-head">
+                            <h2 class="cms-content__heading mb-0" id="cms-content-add-title">Add a section</h2>
+                            <form method="dialog">
+                                <button type="submit" class="btn-close" aria-label="Close"></button>
+                            </form>
+                        </div>
+                        <p class="cms-content__add-hint">The section is added at the end of the draft with example text, which you then edit by hand.</p>
+                                                    <h3 class="cms-content__add-family">Text and media</h3>
+                            <ul class="cms-content__add-list">
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-cms:richtext">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="cms:richtext">
+                                            <button type="submit" class="cms-content__add-choice" title="cms:richtext">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-text-paragraph"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Free text</span>
+                                                    <span class="cms-content__add-description">Paragraphs, headings and lists.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-cms:heading">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="cms:heading">
+                                            <button type="submit" class="cms-content__add-choice" title="cms:heading">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-type-h2"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Heading</span>
+                                                    <span class="cms-content__add-description">A heading on its own, at level 2, 3 or 4.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-cms:image">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="cms:image">
+                                            <button type="submit" class="cms-content__add-choice" title="cms:image">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Image</span>
+                                                    <span class="cms-content__add-description">One picture of the library, with an optional caption.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-cms:columns">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="cms:columns">
+                                            <button type="submit" class="cms-content__add-choice" title="cms:columns">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-layout-three-columns"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Columns</span>
+                                                    <span class="cms-content__add-description">Two to four columns: an image, a heading and a short text each.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-cms:highlights">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="cms:highlights">
+                                            <button type="submit" class="cms-content__add-choice" title="cms:highlights">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-layout-sidebar-inset"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Highlights</span>
+                                                    <span class="cms-content__add-description">One to three blocks: a picture with a title, a catchphrase and a button each.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:VideoPlayer:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Organisms:VideoPlayer:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:VideoPlayer:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-play-btn"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Video</span>
+                                                    <span class="cms-content__add-description">A YouTube, Vimeo or Dailymotion video.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:Subheader:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Layouts:Subheader:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Layouts:Subheader:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-type-h1"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Heading band</span>
+                                                    <span class="cms-content__add-description">A title with an optional breadcrumb.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                            </ul>
+                                                    <h3 class="cms-content__add-family">Shop</h3>
+                            <ul class="cms-content__add-list">
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:CrossSelling:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Layouts:CrossSelling:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Layouts:CrossSelling:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-grid-3x2-gap"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Row of products</span>
+                                                    <span class="cms-content__add-description">Products of the shop as cards side by side, under a heading.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:ProductCategory:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Layouts:ProductCategory:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Layouts:ProductCategory:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Main categories</span>
+                                                    <span class="cms-content__add-description">The three main categories of the shop as cards.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:CategoryCard:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Organisms:CategoryCard:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:CategoryCard:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-folder2-open"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Category card</span>
+                                                    <span class="cms-content__add-description">One category with its picture, its name and a button.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                            </ul>
+                                                    <h3 class="cms-content__add-family">Reviews and reassurance</h3>
+                            <ul class="cms-content__add-list">
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:Review:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Layouts:Review:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Layouts:Review:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-chat-quote"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Row of reviews</span>
+                                                    <span class="cms-content__add-description">Customer reviews side by side, under a heading.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:ReviewCard:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Organisms:ReviewCard:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:ReviewCard:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-chat-square-quote"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Review card</span>
+                                                    <span class="cms-content__add-description">One customer review, with its score out of five.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:ReinsuranceModule:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Layouts:ReinsuranceModule:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Layouts:ReinsuranceModule:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Reassurance</span>
+                                                    <span class="cms-content__add-description">Delivery, returns, payment: an icon and a short line each.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                            </ul>
+                                                    <h3 class="cms-content__add-family">Content of the site</h3>
+                            <ul class="cms-content__add-list">
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:ArticleCard:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Organisms:ArticleCard:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:ArticleCard:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-newspaper"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Article card</span>
+                                                    <span class="cms-content__add-description">A news item as a card: title, date, excerpt and link.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Partial:cms-form">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Partial:cms-form">
+                                            <button type="submit" class="cms-content__add-choice" title="Partial:cms-form">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Form</span>
+                                                    <span class="cms-content__add-description">A form of the site, shown as it is on every visit.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Partial:cms-page-list">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Partial:cms-page-list">
+                                            <button type="submit" class="cms-content__add-choice" title="Partial:cms-page-list">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-list-ul"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">List of pages</span>
+                                                    <span class="cms-content__add-description">The pages of a template, or the pages under a page, listed as they are on every visit.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                            </ul>
+                                                    <h3 class="cms-content__add-family">Other components</h3>
+                            <ul class="cms-content__add-list">
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:SimilarContent:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Layouts:SimilarContent:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Layouts:SimilarContent:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">SimilarContent Base</span>
+                                                    <span class="cms-content__add-description">The latest contents of a folder under a heading, in a slider: picture, title and date of each.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Molecules:Reinsurance:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Molecules:Reinsurance:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Molecules:Reinsurance:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Reinsurance Base</span>
+                                                    <span class="cms-content__add-description">The &quot;Reinsurance Base&quot; component of the theme, as it is used on the rest of the site.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Molecules:Rating:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Molecules:Rating:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Molecules:Rating:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Rating Base</span>
+                                                    <span class="cms-content__add-description">The &quot;Rating Base&quot; component of the theme, as it is used on the rest of the site.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:SimilarContentCard:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Organisms:SimilarContentCard:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:SimilarContentCard:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">SimilarContentCard Base</span>
+                                                    <span class="cms-content__add-description">The &quot;SimilarContentCard Base&quot; component of the theme, as it is used on the rest of the site.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@EMPTY@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:ProductCard:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="0">
+
+                                            <input type="hidden" name="component" value="Organisms:ProductCard:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:ProductCard:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">ProductCard Base</span>
+                                                    <span class="cms-content__add-description">One product as a card: its picture, its name, its price and its badges (new, sale, pre-order).</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                            </ul>
+                                                                    </dialog>
+                
+                <div class="cms-content__progress" hidden data-cms-progress>
+                    <div class="cms-content__progress-box" role="status" aria-live="polite">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                            <strong data-cms-progress-title>Writing…</strong>
+                        </div>
+                        <ol class="cms-content__steps" data-cms-progress-steps></ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+                    <script type="module" src="/assets/frontOffice/flexy/backoffice/app-DIGEST.js"></script>
+        
+                <link rel="stylesheet" href="/tiptap/tiptap-editor.css?v=VERSION">
+<script id="tiptap-editor-config" type="application/json">{"targetSelectors":"textarea[name=\"thelia_product_modification[description]\"],textarea[name=\"thelia_product_modification[chapo]\"],textarea[name=\"thelia_product_modification[postscriptum]\"],textarea[name=\"thelia_content_modification[description]\"],textarea[name=\"thelia_content_modification[chapo]\"],textarea[name=\"thelia_content_modification[postscriptum]\"],textarea[name=\"thelia_folder_modification[description]\"],textarea[name=\"thelia_folder_modification[chapo]\"],textarea[name=\"thelia_folder_modification[postscriptum]\"],textarea[name=\"thelia_brand_modification[description]\"],textarea[name=\"thelia_brand_modification[chapo]\"],textarea[name=\"thelia_brand_modification[postscriptum]\"],textarea[name=\"thelia_category_modification[description]\"],textarea[name=\"thelia_category_modification[chapo]\"],textarea[name=\"thelia_category_modification[postscriptum]\"],.wysiwyg,textarea[data-controller~=\"tiptap-editor\"]","editorHeight":320,"toolbarItems":"undo,redo,|,bold,italic,underline,strike,|,heading,paragraph,|,align-left,align-center,align-right,align-justify,|,bulletlist,orderedlist,outdent,indent,|,link,unlink,image,|,forecolor,backcolor,|,hr,blockquote,table,|,code,source,|,charmap,fullscreen,print,preview","showToolbar":true,"forcePastingAsText":false,"locale":"en_US","assetBaseUrl":"/tiptap"}</script>
+<script src="/tiptap/tiptap-editor.js?v=VERSION" defer></script>
+        <script type="application/json" data-cms-media-picker-messages>{"title":"Choose an image","choose":"Choose in the library","remove":"Remove","noImage":"No image","gone":"This image is no longer in the library.","external":"Kept elsewhere","newFile":"New file, sent on saving","described":"Described","toDescribe":"To describe","decorative":"Decorative","search":"Name, description, caption or tag","show":"Show","every":"Every image","tag":"Tag","everyTag":"Every tag","count":"%count% image(s)","page":"page %page% of %pages%","previous":"Previous","next":"Next","upload":"Send an image","sending":"Sending\u2026","prepare":"Prepare the SVG","notAdded":"The SVG file was not added.","refused":"\u201c%name%\u201d was not added: %reason%","sendFailed":"The file did not arrive whole. Send it again.","cancel":"Cancel","loading":"Loading\u2026","none":"No image matches.","failed":"The library could not be read. Try again.","describeIt":"Describe it in the library","altShown":"Its text in the library: \u201c%alt%\u201d","videoTitle":"Choose a video","noVideo":"No video","goneVideo":"This video is no longer in the library.","videoCount":"%count% video(s)","videoUpload":"Send a video","videoNone":"No video matches.","type":"Type","kindAll":"Images and videos","kindImage":"Images only","kindVideo":"Videos only","fileCount":"%count% file(s)","noFile":"No file matches.","noTags":"No tag yet. Tags are added from a media sheet of the library.","takesImage":"This field takes an image.","takesVideo":"This field takes a video.","meanwhile":"meanwhile the text of the section: \u201c%alt%\u201d"}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-picker.js?v=VERSION" defer></script>
+
+    <script type="application/json" data-cms-image-crop-messages>{"title":"Crop the image","open":"Crop the image\u2026","original":"Whole image","frame":"Zone kept. Arrow keys move it, plus and minus zoom it.","legend":"Dark: outside the zone. Cross: the centre set.","result":"Result in a box of %w% \u00d7 %h% px","resultRatio":"Result in proportions %ratio%","resultOriginal":"Result in the proportions of the image","zone":"Zone kept: %w% \u00d7 %h% px of the original","sharp":"Sharp: %w% px of the original for %box% px shown, enough for a high-density screen.","fair":"Sharp on a standard screen, soft on a high-density one: %w% px of the original for %box% px shown.","soft":"Soft: %w% px of the original for %box% px shown. Zoom out or choose a larger image.","horizontal":"Horizontal centre","vertical":"Vertical centre","zoom":"Zoom","centre":"Centre","reset":"Reset","apply":"Confirm","cancel":"Cancel","live":"Zone %w% by %h% pixels, centre at %x% percent and %y% percent, zoom %zoom% percent.","external":"This image is kept elsewhere: only its centre can be set, the zoom stays at 100 %.","centreOnly":"The picture covers the shape of the block: only its centre can be set, the zoom stays at 100 %.","noImage":"Choose an image to crop it.","gone":"This image is not in the media library of the CMS: choose one there to crop it.","looking":"Looking for this image\u2026","measuring":"Reading the size of this image\u2026","originalElsewhere":"The part kept of a picture kept elsewhere can only be set when the proportions are a ratio.","libraryOnly":"The part kept can only be set for a picture of the media library: this component draws a picture kept elsewhere as it is.","unknownSize":"The size of this image could not be read."}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/image-crop.js?v=VERSION" defer></script>
+
+        <link rel="stylesheet" href="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/record-picker.css?v=VERSION">
+<script type="application/json" data-cms-record-picker-messages>{"search":"Search…","loading":"Searching…","none":"No result.","partial":"%shown% of %total% results: refine the search.","failed":"The list could not be read. Type the number instead."}</script>
+<script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/record-picker.js?v=VERSION" defer></script>
+
+        <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/section-form.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/toasts.js?v=VERSION" defer></script>
+        <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/preview-DIGEST.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/content-editor.js?v=VERSION" defer></script>
+        
+    </body>

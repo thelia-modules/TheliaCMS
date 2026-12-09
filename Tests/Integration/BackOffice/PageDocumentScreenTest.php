@@ -14,15 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\BackOffice;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageDocumentQuery;
-use TheliaCMS\Page\Document\PageDocumentRepository;
-use TheliaCMS\Page\Document\PageDocumentStorage;
-use TheliaCMS\Security\CmsResources;
+use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
 /**
  * The Documents tab of the edit screen of a page: files added, described in
@@ -43,7 +45,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
 
     protected function tearDown(): void
     {
-        $storage = new PageDocumentStorage();
+        $storage = TheliaLocalFiles::documents();
 
         foreach (CmsPageDocumentQuery::create()->select(['File'])->find()->toArray() as $file) {
             $storage->delete((string) $file);
@@ -136,7 +138,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
 
         self::assertSame(302, $this->send('POST', \sprintf('/admin/cms/pages/%d/documents/%d?edit_language_id=%d', $id, $documentId, $this->languageId()), ['_token' => $token, 'title' => '  Fiche produit  ', 'description' => 'À jour']));
 
-        $repository = new PageDocumentRepository();
+        $repository = new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows());
         self::assertSame('Fiche produit', $repository->forPage($id, $locale)[0]->title, 'Trimmed.');
         self::assertSame('Fiche', $repository->forPage($id, $other)[0]->title, 'The other language keeps the name of the file.');
 
@@ -189,7 +191,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
         $mine = $this->documents($id)[0];
         $theirs = $this->documents($other)[0];
         $token = $this->tokenOfTheScripts($this->screen($this->edit($id)));
-        $path = (new PageDocumentStorage())->path($mine->file);
+        $path = TheliaLocalFiles::documents()->path($mine->file);
 
         self::assertFileExists($path);
         self::assertSame(404, $this->send('POST', \sprintf('/admin/cms/pages/%d/documents/%d/delete', $id, $theirs->id), ['_token' => $token]), 'The address names the page and the document.');
@@ -206,7 +208,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
     {
         $token = $this->tokenOfTheScripts($this->screen('/admin/cms/pages'));
         $binned = $this->createPage('Documents binned');
-        $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(\OpenStudio\CmsBundle\Page\Admin\CmsPageWriter::class)->moveToTrash((int) $binned->getId());
 
         foreach ([99999999, (int) $binned->getId()] as $id) {
             $this->client->request('POST', $this->url($id), ['_token' => $token], ['files' => [$this->file('Rien.pdf', self::PDF)]], self::SAME_SITE);
@@ -291,11 +293,11 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
     }
 
     /**
-     * @return list<\TheliaCMS\Page\Document\PageDocument>
+     * @return list<\OpenStudio\CmsBundle\Page\Document\PageDocument>
      */
     private function documents(int $id): array
     {
-        return (new PageDocumentRepository())->forPage($id, $this->locale());
+        return (new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()))->forPage($id, $this->locale());
     }
 
     private function file(string $name, string $content): UploadedFile

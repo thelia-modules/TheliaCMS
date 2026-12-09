@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Documentation;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -90,6 +90,24 @@ final class DocumentationScreenTest extends AdminScreenTestCase
 
         self::assertSame(1, $link->count(), 'The content screen replaces the layout the hook draws in: its panel carries the link.');
         self::assertSame(self::SCREEN.'#content', parse_url((string) $link->attr('href'), \PHP_URL_PATH).'#'.parse_url((string) $link->attr('href'), \PHP_URL_FRAGMENT));
+    }
+
+    /**
+     * The words that name the AI of the host are the host's (lot 7F): on Thelia the page says what it always said,
+     * the counts are those of the page before the words went through the wording port.
+     */
+    public function testTheTextNamesTheAiOfTheliaAsItAlwaysDid(): void
+    {
+        $english = $this->screen(self::SCREEN)->filter('[data-testid="cms-documentation-text"]')->html();
+        $french = $this->screen(self::SCREEN.'?lang=fr_FR')->filter('[data-testid="cms-documentation-text"]')->html();
+
+        self::assertSame(5, substr_count($english, 'AI settings of Thelia'));
+        self::assertSame(3, substr_count($english, 'AI layer of Thelia') + substr_count($english, 'Thelia AI layer'));
+        self::assertSame(1, substr_count($english, 'history notes the duration, the turns and the cost'));
+        self::assertSame(1, substr_count($english, 'Saves the draft, keeps'));
+        self::assertSame(5, substr_count($french, 'réglages IA de Thelia'));
+        self::assertSame(3, substr_count($french, 'ouche IA de Thelia'));
+        self::assertSame(1, substr_count($french, 'l’historique note la durée, les tours et le coût'));
     }
 
     public function testAnEditorWhoMaySeeThePagesReadsIt(): void

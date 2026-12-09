@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Http;
 
+use OpenStudio\CmsBundle\Consent\ConsentSettings;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicySettings;
+use OpenStudio\CmsBundle\Preview\CmsPagePreviewController;
+use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,12 +31,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Consent\ConsentSettings;
-use TheliaCMS\Http\ContentSecurityPolicyMode;
-use TheliaCMS\Http\ContentSecurityPolicySettings;
 use TheliaCMS\Page\CmsPageViewListener;
-use TheliaCMS\Preview\CmsPagePreviewController;
-use TheliaCMS\Preview\PreviewLink;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 use TheliaCMS\Vitrine\NotFoundPageListener;

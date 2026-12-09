@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Preview;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Catalogue\CatalogueItemType;
 
 /**
  * Whether the page being served was opened from the signed link to the

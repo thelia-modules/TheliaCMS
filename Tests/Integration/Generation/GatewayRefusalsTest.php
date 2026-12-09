@@ -14,6 +14,40 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\DocumentChecker;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Generation\PromptBuilder;
+use OpenStudio\CmsBundle\Generation\ShopContext;
+use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
+use OpenStudio\CmsBundle\Generation\Text\TextPrompt;
+use OpenStudio\CmsBundle\Generation\Text\TextRequest;
+use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -31,42 +65,15 @@ use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
 use Thelia\Domain\Ai\Guardrail\GuardrailStage;
 use Thelia\Domain\Ai\Guardrail\GuardrailVerdict;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
-use TheliaCMS\Content\Site\SiteComponentUsage;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Front\BlockStyles;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\ComponentRequest;
-use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRefusedException;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GenerationUnavailableException;
-use TheliaCMS\Generation\GeneratorSettings;
+use TheliaCMS\Catalogue\PropelItemContentRows;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Generation\Text\TextField;
-use TheliaCMS\Generation\Text\TextGenerator;
-use TheliaCMS\Generation\Text\TextPrompt;
-use TheliaCMS\Generation\Text\TextRequest;
-use TheliaCMS\Generation\Text\TextSanitizer;
-use TheliaCMS\Generation\Tool\GeneratorTools;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Skill\SkillRepository;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -113,7 +120,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page en panne', published: false);
         $this->api->answer($cause);
 
-        $failure = $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Something'))));
+        $failure = $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Something'))));
 
         $this->assertSaid($failure, $class, $sentence);
         $row = CmsPageGenerationQuery::create()->findPk($failure->logId);
@@ -161,7 +168,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
         $this->api->streamed([], FakeAiGateway::response('', finishReason: AiFinishReason::Other));
 
         $failures = [
-            $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Something')))),
+            $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Something')))),
             $this->catch(fn () => $this->texts()->generate(new TextRequest(GenerationRequest::text($target, $this->locale(), new Brief('Décris le bol.')), TextField::Description, ''))),
             $this->catch(fn () => $this->components()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()))),
         ];
@@ -181,14 +188,14 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
 
         $failure = $this->catch(fn () => $this->components()->generate(new ComponentRequest('Un tableau de prix.', $this->locale())));
 
-        self::assertSame(\TheliaCMS\Generation\InvalidGenerationException::class, $failure::class, 'A refused answer, with the module wording and a row in the ledger, not an exception of the core.');
+        self::assertSame(\OpenStudio\CmsBundle\Generation\InvalidGenerationException::class, $failure::class, 'A refused answer, with the module wording and a row in the ledger, not an exception of the core.');
         self::assertSame(GenerationLog::STATUS_INVALID, CmsPageGenerationQuery::create()->findPk($failure->logId)?->getStatus());
     }
 
     public function testTheRequestsOfOneCallShareACorrelationIdAndAnotherCallHasItsOwn(): void
     {
         $page = $this->createPage('Nos services', published: false);
-        $request = GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Une page de services.'));
+        $request = GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Une page de services.'));
         $document = json_encode(['version' => 1, 'sections' => [['id' => 'hero', 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Nos services</h2>'])]]], \JSON_THROW_ON_ERROR);
 
         $this->api
@@ -246,18 +253,18 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
 
     private function failures(): GatewayFailures
     {
-        return new GatewayFailures($this->getService(TranslatorInterface::class));
+        return new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording());
     }
 
     private function pages(): PageGenerator
     {
         return new PageGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            new ReadUrlTool(),
+            new ReadUrlTool(new TheliaPublicWebClient()),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),
@@ -266,14 +273,14 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
             $this->failures(),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
-            $this->getService(\TheliaCMS\Generation\EditorValues::class),
+            $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),
         );
     }
 
     private function texts(): TextGenerator
     {
         return new TextGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new TextPrompt($this->getService(SkillRepository::class), $this->getService(ShopContext::class)),
             $this->getService(GeneratorTools::class),
@@ -288,7 +295,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
     private function components(): ComponentGenerator
     {
         return new ComponentGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new ComponentPrompt($this->getService(SkillRepository::class), $this->getService(SectionCatalog::class), $this->getService(ShopContext::class), new BlockStyles()),
             new SiteComponentValidator(),
@@ -296,7 +303,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             new NullLogger(),
             $this->failures(),
-            new SiteComponentUsage(),
+            new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
         );
     }

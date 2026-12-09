@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Module;
 
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
@@ -23,9 +26,6 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -102,6 +102,28 @@ final class PagePlaceTest extends AdminScreenTestCase
 
         CmsPageTableMap::clearInstancePool();
         self::assertSame(0, (int) CmsPageQuery::create()->findPk($branch->getId())?->getParent());
+    }
+
+    public function testAPageCannotGoBesideAPageOfItsOwnBranchEitherBecauseThatPutsItUnderItself(): void
+    {
+        $branch = $this->createPage('Own branch beside');
+        $child = $this->pageUnder('Own branch beside child', $branch, 1);
+
+        self::assertSame(409, $this->drop($branch, $child, 'after', ['open' => (string) $branch->getId()]));
+
+        CmsPageTableMap::clearInstancePool();
+        self::assertSame(0, (int) CmsPageQuery::create()->findPk($branch->getId())?->getParent());
+    }
+
+    public function testTheListComesBackWhereThePageIsAfterTheDropNotWhereItWas(): void
+    {
+        $oldParent = $this->createPage('Place old parent');
+        $newParent = $this->createPage('Place new parent');
+        $page = $this->pageUnder('Place moving page', $oldParent, 1);
+
+        self::assertSame(200, $this->drop($page, $newParent, 'inside', ['inside' => (string) $oldParent->getId()]));
+
+        self::assertStringEndsWith('#cms-page-'.$newParent->getId(), $this->answeredUrl(), 'The page left the pages being listed: the list lands on the page it went into.');
     }
 
     public function testADropOnAPageThatIsGoneIsRefused(): void
@@ -190,7 +212,7 @@ final class PagePlaceTest extends AdminScreenTestCase
         $writer = $this->getService(CmsPageWriter::class);
 
         $page = (new CmsPage())->setParent((int) $parent->getId())->setPosition($position)->setVisible(1)->setPageType('default');
-        $writer->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($writer, $page, $this->locale(), new PageDraft(title: $title));
 
         return $page;
     }

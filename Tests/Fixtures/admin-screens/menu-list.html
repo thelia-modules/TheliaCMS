@@ -1,0 +1,160 @@
+<title>Menus - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-menus-list" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#menus" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Menus    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                    <a class="btn btn-sm btn-primary" href="/admin/cms/menus/new?edit_language_id=2">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                New menu
+            </a>
+            </div>
+</div>
+
+            <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Code</th>
+                            <th scope="col">Entries</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                                                                                <tr data-testid="cms-menu-row-@MENU@">
+                                <td>
+                                    <a href="/admin/cms/menus/@MENU@?edit_language_id=2">
+                                        Bytes menu
+                                    </a>
+                                                                    </td>
+                                <td>
+                                    <code>bytes-menu</code>
+                                                                                                                    <span class="badge text-bg-light border ms-1 d-inline-flex align-items-center" data-testid="cms-menu-locale-@MENU@-fr_FR"
+                                              title="This language has a menu of its own">
+                                                                                            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="16" height="11" class="me-1">
+                                                FR
+                                                                                    </span>
+                                                                    </td>
+                                <td data-testid="cms-menu-entries-@MENU@">
+                                    6
+                                                                    </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/menus/@MENU@?edit_language_id=2">
+                                            Edit
+                                        </a>
+                                        <form method="post" action="/admin/cms/menus/@MENU@/delete?edit_language_id=2"
+                                              onsubmit="return confirm('Delete\u0020this\u0020menu,\u0020all\u0020of\u0020its\u0020entries\u0020and\u0020the\u0020menus\u0020of\u0020its\u0020languages\u003F')">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                                                                                <tr data-testid="cms-menu-row-@PLAIN@">
+                                <td>
+                                    <a href="/admin/cms/menus/@PLAIN@?edit_language_id=2">
+                                        Bytes plain
+                                    </a>
+                                                                            <span class="badge text-bg-secondary ms-1" data-testid="cms-menu-hidden-@PLAIN@"
+                                              title="Nothing of this menu is shown on the site.">
+                                            <i class="bi bi-eye-slash" aria-hidden="true"></i> Hidden
+                                        </span>
+                                                                    </td>
+                                <td>
+                                    <code>bytes-plain</code>
+                                                                    </td>
+                                <td data-testid="cms-menu-entries-@PLAIN@">
+                                    0
+                                                                    </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/menus/@PLAIN@?edit_language_id=2">
+                                            Edit
+                                        </a>
+                                        <form method="post" action="/admin/cms/menus/@PLAIN@/delete?edit_language_id=2"
+                                              onsubmit="return confirm('Delete\u0020this\u0020menu\u0020and\u0020all\u0020of\u0020its\u0020entries\u003F')">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                                                                                <tr data-testid="cms-menu-row-2">
+                                <td>
+                                    <a href="/admin/cms/menus/2?edit_language_id=2">
+                                        Footer menu
+                                    </a>
+                                                                    </td>
+                                <td>
+                                    <code>footer</code>
+                                                                    </td>
+                                <td data-testid="cms-menu-entries-2">
+                                    0
+                                                                    </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/menus/2?edit_language_id=2">
+                                            Edit
+                                        </a>
+                                        <form method="post" action="/admin/cms/menus/2/delete?edit_language_id=2"
+                                              onsubmit="return confirm('Delete\u0020this\u0020menu\u0020and\u0020all\u0020of\u0020its\u0020entries\u003F')">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                                                                                <tr data-testid="cms-menu-row-1">
+                                <td>
+                                    <a href="/admin/cms/menus/1?edit_language_id=2">
+                                        Main menu
+                                    </a>
+                                                                    </td>
+                                <td>
+                                    <code>main</code>
+                                                                    </td>
+                                <td data-testid="cms-menu-entries-1">
+                                    0
+                                                                    </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/menus/1?edit_language_id=2">
+                                            Edit
+                                        </a>
+                                        <form method="post" action="/admin/cms/menus/1/delete?edit_language_id=2"
+                                              onsubmit="return confirm('Delete\u0020this\u0020menu\u0020and\u0020all\u0020of\u0020its\u0020entries\u003F')">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete">
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                                            </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="text-muted small mt-3 mb-0">
+            A theme calls a menu by its code, so renaming a menu is safe but changing its code is not.
+        </p>
+                            
+                    </main>

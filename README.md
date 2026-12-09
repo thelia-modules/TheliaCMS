@@ -52,7 +52,7 @@ The module needs Thelia 3.4.0 or later. Composer pulls in TheliaLibrary.
 Nothing has to be built: the module ships no compiled asset beyond its
 stylesheet. The generator goes through the AI layer of Thelia: the provider,
 the key, the model and the budget are set in the AI settings of Thelia, never
-in this module (see [docs/generator.md](docs/generator.md)); until they are,
+in this module (see [docs/generator.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/generator.md)); until they are,
 the rest of the module works and the generator says it is unavailable.
 
 Activation creates the tables, seeds the ACL resources and generates the page
@@ -254,12 +254,12 @@ ask for a change on that section alone, the others kept as they are, and
 **Ask for a change** does the same on the whole draft. The generator reads the
 skills of the site and the catalogue, may search the products, the categories,
 the pages and the images of the site, reads the web pages the brief cites by
-their address ([docs/generator.md](docs/generator.md)), and every call it makes is written to a
+their address ([docs/generator.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/generator.md)), and every call it makes is written to a
 ledger the screen shows as its history, with its outcome, its turns, its
 duration and its cost. Asking it takes the right `admin.cms.generate`; the
 length of an answer is a setting of this module, the model and the reasoning
 effort are chosen in the AI settings of Thelia. How it is prompted, what it may read and
-what it costs: [docs/generator.md](docs/generator.md).
+what it costs: [docs/generator.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/generator.md).
 
 A page written by the generator is marked as such, for the visitor and for
 machines: see [Generated content and the mark of the AI Act](#generated-content-and-the-mark-of-the-ai-act).
@@ -537,7 +537,7 @@ component of the catalogue with its props — the components the theme opens to
 pages in its `config/theliacms.yaml`, a piece of free text, and the live
 content of the site. A theme shows one anywhere with
 `cms_section('cms:richtext', {...})`. How to add one, and how a document is
-shaped: [docs/sections.md](docs/sections.md).
+shaped: [docs/sections.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/sections.md).
 
 ## The catalogue
 
@@ -569,7 +569,7 @@ ones online.
 
 Adding a component of your own takes one PHP class, or one line in the
 configuration of the theme:
-[docs/creating-a-component.md](docs/creating-a-component.md). Live content of
+[docs/creating-a-component.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/creating-a-component.md). Live content of
 your own is a partial, a class implementing `PartialDefinitionInterface`
 (`docs/examples/OpeningHoursPartial.php.example`), which joins the catalogue on
 its own.
@@ -606,18 +606,18 @@ shop): written on the content screen of the pages, with a draft, versions,
 translations and one publication per language, and shown in no list of pages,
 search, sitemap or menu. The header zone is the first of them.
 
-1. Implement `TheliaCMS\Content\Kind\ContentKind` in a service of your module
+1. Implement `OpenStudio\CmsBundle\Content\Kind\ContentKind` in a service of your module
    (it is tagged by autoconfiguration): a code of 1 to 32 lowercase letters,
    digits or `_`, where the screen links back to, its phrases, the cache keys
    its publication drops, its name in the activity log.
-2. Inject `TheliaCMS\Page\Kind\KindContents` to `create()`, `find()`, `all()`,
+2. Inject `OpenStudio\CmsBundle\Page\Kind\KindContents` to `create()`, `find()`, `all()`,
    `publishedHtml()`, `moveToBin()`, `binned()`, `restore()` or `adopt()` (a
    page of the site taken in place).
 3. Send the editor to `/admin/cms/pages/{id}/content`: no screen, route or right
    is added; the rights are those of the pages.
 
 The decision and its limits are in
-[ADR 20](docs/adr/0020-a-module-declares-a-kind-of-content.md).
+[ADR 20](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0020-a-module-declares-a-kind-of-content.md).
 
 ## Documents of a page
 
@@ -729,7 +729,7 @@ has, and a replacing file is shown before it is saved.
 An SVG added to the library can be made an **icon**: a name (`cms:<name>`) under
 which sections and components of the site draw it in the color of the text, when
 the drawing holds only what a published page keeps. The pages already published
-keep the drawing they were published with. See [`docs/icons.md`](docs/icons.md).
+keep the drawing they were published with. See [`docs/icons.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/icons.md).
 
 The list shows 48 images a page. It narrows to the images still to describe
 in the language edited, the unused ones, the decorative ones or one tag, and
@@ -749,7 +749,7 @@ for what a server with ffmpeg takes). An SVG can carry script: it is cleaned
 and optimized on its own screen, which shows the result, before it enters the
 library. The base optimization is lossless and always applied; three stronger
 levels round the points and remove the ones that lie within a share of the
-diagonal of the drawing (see [ADR 21](docs/adr/0021-a-level-of-optimization-keeps-every-point-within-a-share-of-the-drawing.md)).
+diagonal of the drawing (see [ADR 21](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0021-a-level-of-optimization-keeps-every-point-within-a-share-of-the-drawing.md)).
 Files are dropped on the list or chosen, sent one by one, and a refused file
 is named with why without costing the others. The describe queue
 then opens on the images just added; a video has nothing to describe.
@@ -845,7 +845,7 @@ shape than the proportions chosen is cropped again by the theme, and a picture k
 is drawn as it is. A page
 already published keeps the files it was published with: after replacing a picture in the
 library, `php Thelia thelia_cms:render-published --all` renders what is online again.
-Details in [`docs/sections.md`](docs/sections.md).
+Details in [`docs/sections.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/sections.md).
 
 ## Menus
 
@@ -988,7 +988,7 @@ touching this one:
   inside every form, with the code of the form as its `form` parameter: that
   is where the module adds the field its check reads. A theme overriding
   `cms/partials/form.html.twig` keeps the `theme_hook(fields_hook, …)` line;
-- `TheliaCMS\Form\SubmissionCheckEvent` is dispatched once the trap and the
+- `OpenStudio\CmsBundle\Form\SubmissionCheckEvent` is dispatched once the trap and the
   stamp have let a message through and its fields are valid, before it counts
   against the rate limit, spends its stamp and is kept. A listener reads the
   request and calls `refuse()` with the sentence shown above the form, which
@@ -1109,7 +1109,7 @@ invalidation side works from the start.
 On a Thelia core that brings the shared cache of the public pages, turning
 `shared_cache_mode` on hands all of this to the core: it shares the pages of
 the module under the tags above and sends the purges of the module to its
-proxy. See [docs/shared-cache.md](docs/shared-cache.md).
+proxy. See [docs/shared-cache.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/shared-cache.md).
 
 `docs/shared-cache.md` has the VCL that does it, the same thing for Fastly and
 Cloudflare, and a complete purger to copy into a project.
@@ -1124,7 +1124,7 @@ message sent through a form is kept. The full payload of a message carries its
 answers; a subscriber that wants no personal data asks for the identifiers
 only. Without a queue, the request is sent while the action runs, so a busy
 site sets `MESSENGER_TRANSPORT_DSN`. Events, payloads and signature:
-[docs/webhooks.md](docs/webhooks.md).
+[docs/webhooks.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/webhooks.md).
 
 ## Security headers
 
@@ -1299,7 +1299,7 @@ Most of them are edited under **CMS > Settings**.
 | `heading_check_mode` | `warn` | `warn` reports heading problems and publishes anyway; `block` refuses to publish. Checked wherever a page goes online: the content screen, the settings screen, `thelia_cms:publish`. |
 | `native_content_notice_dismissed` | `0` | `1` once the notice about existing contents has been closed on the Pages screen. |
 | `generator_max_tokens` | `48000` | The longest answer the generator accepts, in tokens, thinking included. Below 1024 no page fits, so a smaller value falls back to the default. Only what is written is billed, but the AI layer of Thelia reserves the budget of the whole limit on every call, and holds it under the limit of the usage and of its model. |
-| `generator_web_fetch` | `0` | `1` lets the generator read the web pages a brief cites (see [docs/generator.md](docs/generator.md#web-pages-the-brief-cites)). Off until the site turns it on. |
+| `generator_web_fetch` | `0` | `1` lets the generator read the web pages a brief cites (see [docs/generator.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/generator.md#web-pages-the-brief-cites)). Off until the site turns it on. |
 | `generator_text_max_tokens` | `2000` | The same limit for the texts written beside a field, which need less than a page. |
 
 The provider, the key, the model, the budget and the reasoning effort are not
@@ -1387,7 +1387,7 @@ right: a skill is rewritten, switched off, moved up or down from the arrows
 of the list, and put back to the shipped text with one button. A shipped file that changes afterwards updates
 the stored text unless the site rewrote it. The generator reads the table,
 never the files. The front matter of a skill and how it reaches the prompt:
-[docs/generator.md](docs/generator.md).
+[docs/generator.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/generator.md).
 
 ## Showcase mode, maintenance and the 404
 
@@ -1482,12 +1482,12 @@ modules. Each receives the page as `page`.
 | `cmspage.content.after` | front | inside the article, after the content and the documents of the page |
 | `cmspage.bottom` | front | after the content |
 
-The page is a `TheliaCMS\Page\PublishedPage`: `cms_page` in the template,
+The page is an `OpenStudio\CmsBundle\Page\PublishedPage`: `cms_page` in the template,
 `page` in the hooks. Besides its title, its HTML and its SEO fields, it holds
 `chapo` and `description`, the summary and detailed description typed in the
 back office, as HTML filtered on save like the content of the page, or null
 when left empty, and `image`, a
-`TheliaCMS\Page\PageImage` or null: `url`, `alt`, `width`, `height`. Its `alt`
+`OpenStudio\CmsBundle\Page\PageImage` or null: `url`, `alt`, `width`, `height`. Its `alt`
 is an empty string for a decorative image and null for one nobody has
 described yet. None of the three is rendered by the fallback layout: they are
 what a theme shows about the page elsewhere, a heading block or a card.
@@ -1599,7 +1599,7 @@ A typed template receives the same `cms_page` as `cmspage.html.twig`, with
 
 Every template of a page draws its title as the level 1 heading, with its
 summary, above the sections, which start at level 2
-([ADR 10](docs/adr/0010-the-template-draws-the-title-of-a-page.md)). For
+([ADR 10](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0010-the-template-draws-the-title-of-a-page.md)). For
 Flexy, the module ships `templates/frontOffice/flexy/cmspage.html.twig`, found
 as the usual page template of the theme: a page is laid out like a content of
 the shop, with the heading band of the theme (title, summary, breadcrumb) and
@@ -1616,7 +1616,7 @@ included, cannot be deleted; its model page is not one of them and goes with
 it. Changing the type of a page applies as soon as the
 page is saved, without publishing it again. With a shared cache in front of the
 site, a template added to the theme shows at the next expiry of
-`http_cache_ttl`: see [docs/shared-cache.md](docs/shared-cache.md).
+`http_cache_ttl`: see [docs/shared-cache.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/shared-cache.md).
 
 The type travels with the site export. An import of a site creates the types
 the site lacks (a type no page has is not exported, unless it is described as
@@ -1629,7 +1629,7 @@ only needs a class to tell the types apart.
 
 A page type is also a template of the pages of a series (recipes, case
 studies, events), described on its screen under **CMS > Page templates**
-([ADR 9](docs/adr/0009-a-page-type-is-a-template-of-pages.md)):
+([ADR 9](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0009-a-page-type-is-a-template-of-pages.md)):
 
 - a **name** and a description in each language;
 - a **brief**, with a tone and an audience, that the generator reads before
@@ -1722,9 +1722,9 @@ template, and nothing is opened until the theme says so. A component whose
 defaults render nothing gets the props it is shown with under
 `sections.examples`, which is what a section added by hand starts from. A module adds a
 component of its own with one class implementing `SectionDefinitionInterface`.
-The catalogue and the shape of a document: [docs/sections.md](docs/sections.md);
+The catalogue and the shape of a document: [docs/sections.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/sections.md);
 adding a component, step by step, and what the generator does with it:
-[docs/creating-a-component.md](docs/creating-a-component.md).
+[docs/creating-a-component.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/creating-a-component.md).
 
 A section given an appearance (a background, a text colour, room inside and
 outside it) renders inside a band of the whole width,
@@ -1732,7 +1732,7 @@ outside it) renders inside a band of the whole width,
 place of the component. A rule of the theme that sets a width on the children
 of `.cms-page-content`, or lays sections out in a grid, has to target
 `.cms-section-styled > …` as well, or the section spans the whole screen:
-[docs/sections.md](docs/sections.md#what-a-theme-does-with-the-band).
+[docs/sections.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/sections.md#what-a-theme-does-with-the-band).
 
 ### Tags
 
@@ -1921,12 +1921,12 @@ the editable 404, the ACL, and the activity log.
 ## Tests
 
 Working on the module inside a Thelia host, with the caches and the test
-pitfalls met on the way: [docs/developing.md](docs/developing.md).
-For the people who write the pages: [docs/using-the-ai.md](docs/using-the-ai.md).
+pitfalls met on the way: [docs/developing.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/developing.md).
+For the people who write the pages: [docs/using-the-ai.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/using-the-ai.md).
 Letting Claude Code work in the back office through a Chrome window, and
-checking pages as a visitor: [docs/claude-code-and-chrome.md](docs/claude-code-and-chrome.md).
+checking pages as a visitor: [docs/claude-code-and-chrome.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/claude-code-and-chrome.md).
 Making the generator give the same page for the same brief:
-[docs/plans/deterministic-skills.md](docs/plans/deterministic-skills.md).
+[docs/plans/deterministic-skills.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/plans/deterministic-skills.md).
 
 The unit tests need neither a database nor an installed shop, only the
 autoloader of the project the module sits in:
@@ -1950,7 +1950,7 @@ They cover what only exists once there are rows: the export and import round
 trip, the search index, the sitemap entries, the dashboard figures, the
 breadcrumb, the rendering of the sections and the generator,
 which runs against recorded answers and never reaches the API (see
-[docs/generator.md](docs/generator.md)). Each test runs inside a transaction that is rolled back afterwards,
+[docs/generator.md](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/generator.md)). Each test runs inside a transaction that is rolled back afterwards,
 so the content of the shop is left alone. The exception is the search: InnoDB
 only adds a row to a FULLTEXT index when the transaction writing it commits, so
 those tests commit and clean up after themselves.
@@ -1966,7 +1966,7 @@ last run found.
 
 ## Licence
 
-LGPL-3.0-or-later. See [LICENSE](LICENSE).
+LGPL-3.0-or-later. See [LICENSE](https://github.com/openstudio-fr/cms-bundle/blob/main/LICENSE).
 
 [library]: https://github.com/thelia-modules/TheliaLibrary
 [seone]: https://github.com/thelia-modules/SEOne

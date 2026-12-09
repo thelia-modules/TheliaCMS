@@ -14,20 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\PublishedRendering;
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
-use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\RenderPublishedCommand;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
@@ -39,6 +40,21 @@ use TheliaLibrary\Model\LibraryImage;
  */
 final class RenderPublishedCommandTest extends CmsIntegrationTestCase
 {
+    public function testOnlyTheNamedPagesAreRendered(): void
+    {
+        $named = $this->createPage('Named online', published: true);
+        $other = $this->createPage('Other online', published: true);
+
+        foreach ([$named, $other] as $page) {
+            $this->contentOf((int) $page->getId())->setPublishedHtml('<p>rendered by an older module</p>')->save();
+        }
+
+        $this->render(['--page' => [(string) $named->getId()]]);
+
+        self::assertNotSame('<p>rendered by an older module</p>', $this->contentOf((int) $named->getId())->getPublishedHtml());
+        self::assertSame('<p>rendered by an older module</p>', $this->contentOf((int) $other->getId())->getPublishedHtml(), 'What is online on a page nobody named is left as it is.');
+    }
+
     public function testStaleOnlineHtmlIsRenderedAgainAndNothingElseMoves(): void
     {
         $page = $this->createPage('Online since a while', published: true);
@@ -84,7 +100,7 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
 
         self::assertSame('<p>never published</p>', $this->contentOf($pageId)->getPublishedHtml());
         self::assertStringNotContainsString('Failed', $output, 'Nothing online is not a failure.');
-        self::assertSame(PublishedRendering::NotOnline, $this->writer()->renderPublishedAgain($page, $this->locale()));
+        self::assertSame(PublishedRendering::NotOnline, $this->writer()->renderPublishedAgain((int) $page->getId(), $this->locale()));
     }
 
     public function testThePurgeIsTheOneOfAPublicationOfAPageAlreadyOnline(): void
@@ -95,14 +111,14 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $purger = $this->purger();
         $writer = $this->writerPurgingWith($purger);
 
-        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain($page, $this->locale(), write: false));
+        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain((int) $page->getId(), $this->locale(), write: false));
         self::assertSame([], $purger->purged, 'A dry run purges nothing.');
 
-        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain($page, $this->locale()));
+        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain((int) $page->getId(), $this->locale()));
         self::assertContains(CacheTags::page($pageId), $purger->purged);
         $purged = $purger->purged;
 
-        self::assertSame(PublishedRendering::Unchanged, $writer->renderPublishedAgain($page, $this->locale()));
+        self::assertSame(PublishedRendering::Unchanged, $writer->renderPublishedAgain((int) $page->getId(), $this->locale()));
         self::assertSame($purged, $purger->purged, 'Nothing changed, nothing to purge.');
     }
 
@@ -114,9 +130,8 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $writer = $this->getService(ContentWriter::class);
         $writer->saveContent($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), Document::richText('<h2>Questions</h2><p>Online.</p>'));
         $writer->publish($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()));
-        $repository = $this->getService(ItemContentRepository::class);
         $rendered = $this->publishedHtmlOf($id);
-        $repository->find(CatalogueItemType::Product, $id, $this->locale())?->setPublishedHtml('<p>old</p>')->save();
+        CmsItemContentQuery::create()->filterByItemType('product')->filterByItemId($id)->filterByLocale($this->locale())->findOne()?->setPublishedHtml('<p>old</p>')->save();
 
         $output = $this->render(['--all' => true, '--dry-run' => true]);
         self::assertStringContainsString('product #'.$id, $output);
@@ -125,6 +140,29 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $this->render(['--all' => true]);
 
         self::assertSame($rendered, $this->publishedHtmlOf($id));
+    }
+
+    public function testAnItemIsRenderedAgainUnderItsOwnFamilyAndOnlyInTheLanguagesAsked(): void
+    {
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $id = (int) $factory->category()->getId();
+        $other = 'en_US' === $this->locale() ? 'fr_FR' : 'en_US';
+        $writer = $this->getService(ContentWriter::class);
+
+        foreach ([$this->locale(), $other] as $locale) {
+            $writer->saveContent($this->itemTarget(CatalogueItemType::Category, $id, $locale), Document::richText('<h2>Gamme</h2><p>Online.</p>'));
+            $writer->publish($this->itemTarget(CatalogueItemType::Category, $id, $locale));
+            CmsItemContentQuery::create()->filterByItemType('category')->filterByItemId($id)->filterByLocale($locale)->findOne()?->setPublishedHtml('<p>old</p>')->save();
+        }
+
+        $both = $this->render(['--all' => true, '--dry-run' => true]);
+        $one = $this->render(['--all' => true, '--dry-run' => true, '--locale' => [$other]]);
+
+        self::assertStringContainsString(\sprintf('category #%d %s', $id, $this->locale()), $both);
+        self::assertStringContainsString(\sprintf('category #%d %s', $id, $other), $both);
+        self::assertStringContainsString(\sprintf('category #%d %s', $id, $other), $one);
+        self::assertStringNotContainsString(\sprintf('category #%d %s', $id, $this->locale()), $one);
+        self::assertStringNotContainsString(\sprintf('product #%d ', $id), $both, 'The family of the item is its own.');
     }
 
     /**
@@ -137,13 +175,13 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $image = (new LibraryImage())->setFileName(bin2hex(random_bytes(6)).'.jpg')->setWidth(800)->setHeight(600)->setDecorative(0);
         $image->setLocale($this->locale())->setTitle('Image');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         $page = $this->createPage('Described later', published: false);
         $pageId = (int) $page->getId();
         $pages = $this->getService(CmsPageWriter::class);
-        $pages->saveContent($page, $this->locale(), Document::richText(\sprintf('<p>Texte</p><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', $image->getId())));
-        $pages->publish($page, $this->locale());
+        $pages->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<p>Texte</p><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', $image->getId())));
+        $pages->publish((int) $page->getId(), $this->locale());
         self::assertStringNotContainsString('Un fauteuil', (string) $this->contentOf($pageId)->getPublishedHtml());
 
         $image->setLocale($this->locale())->setAlt('Un fauteuil en rotin')->save();
@@ -162,7 +200,7 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
 
     private function publishedHtmlOf(int $productId): ?string
     {
-        return $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $productId, $this->locale())?->getPublishedHtml();
+        return $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $productId, $this->locale())?->publishedHtml;
     }
 
     /**

@@ -13,12 +13,13 @@
 #}
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ cms_page.metaTitle|default(cms_page.title) }}{% endblock %}
-{% block meta_description %}{{ cms_page.metaDescription|default('') }}{% endblock %}
+{# The head of the page, computed by the core (`cms_head`). #}
+{% block title %}{{ cms_head.title }}{% endblock %}
+{% block meta_description %}{{ cms_head.description }}{% endblock %}
 
 {% block robots %}
-    {% if cms_page.noindex or cms_page.nofollow %}
-        <meta name="robots" content="{{ cms_page.noindex ? 'noindex' : 'index' }}, {{ cms_page.nofollow ? 'nofollow' : 'follow' }}">
+    {% if cms_head.metaRobots %}
+        <meta name="robots" content="{{ cms_head.metaRobots }}">
     {% endif %}
 {% endblock %}
 
@@ -29,12 +30,13 @@
    one ignores these blocks and keeps the title, the meta description and its
    own card. They never call parent(): an older Flexy has no such block.
    The library serves a path; a network fetches the image from elsewhere and
-   needs the full address. #}
-{% block og_image %}{{ cms_page.ogImage ? absolute_url(cms_page.ogImage.url) : (cms_page.image ? absolute_url(cms_page.image.url) : parent()) }}{% endblock %}
+   needs the full address, which the head carries. The raw social title and
+   description stay what Flexy is handed: it falls back on its own when they are empty. #}
+{% block og_image %}{{ cms_head.shareImage ?: parent() }}{% endblock %}
 {% block og_title %}{{ cms_page.ogTitle|default('') }}{% endblock %}
 {% block og_description %}{{ cms_page.ogDescription|default('') }}{% endblock %}
-{% block twitter_card %}{{ cms_page.twitterCard|default('') }}{% endblock %}
-{% block og_type %}article{% endblock %}
+{% block twitter_card %}{{ cms_head.twitterCard }}{% endblock %}
+{% block og_type %}{{ cms_head.shareType }}{% endblock %}
 
 {% block body_class %}cms-page cms-page--{{ cms_page.pageType }}{% endblock %}
 

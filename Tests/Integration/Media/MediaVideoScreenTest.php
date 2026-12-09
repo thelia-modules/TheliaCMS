@@ -14,15 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Media\Admin\CmsMediaType;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\Admin\MediaUploadRefusal;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\CeilingImages;
-use TheliaCMS\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
@@ -37,7 +38,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -51,11 +52,11 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
     {
         $video = $this->store();
 
-        self::assertSame('video/mp4', $video->getMimeType());
+        self::assertSame('video/mp4', $video->mimeType);
         self::assertTrue($video->isVideo());
-        self::assertNull($video->getWidth());
-        self::assertNull($video->getHeight());
-        self::assertSame(\sprintf('/video-library/%d.mp4', $video->getId()), $this->getService(CmsMediaLibrary::class)->publicUrl($video));
+        self::assertNull($video->width);
+        self::assertNull($video->height);
+        self::assertSame(\sprintf('/video-library/%d.mp4', $video->id), $this->getService(CmsMediaLibrary::class)->publicUrl($video));
     }
 
     public function testATextRenamedMp4IsRefusedWhateverItsNameAndDeclaredType(): void
@@ -93,10 +94,10 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
         $image = $this->image('Sans description');
 
         $list = $this->screen(self::LIST);
-        $card = $list->filter(\sprintf('[data-testid="cms-media-card-%d"]', $video->getId()));
+        $card = $list->filter(\sprintf('[data-testid="cms-media-card-%d"]', $video->id));
 
         self::assertSame(1, $card->filter('video[preload="metadata"][muted][playsinline]')->count());
-        self::assertSame(\sprintf('/video-library/%d.mp4', $video->getId()), $card->filter('video')->attr('src'));
+        self::assertSame(\sprintf('/video-library/%d.mp4', $video->id), $card->filter('video')->attr('src'));
         self::assertSame(0, $card->filter('video[controls]')->count(), 'No controls in the grid.');
         self::assertSame(0, $card->filter('img')->count());
         self::assertStringNotContainsString('No alternative text', $card->text());
@@ -114,8 +115,8 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
         $library = $this->getService(CmsMediaLibrary::class);
 
         self::assertSame(['total' => 2, 'undescribed' => 1], $library->counts($this->locale()));
-        self::assertSame([(int) $image->getId()], $library->selection($this->locale(), null, \TheliaCMS\Media\MediaFilter::ToDescribe));
-        self::assertNotContains((int) $video->getId(), $library->selection($this->locale(), null, \TheliaCMS\Media\MediaFilter::Decorative));
+        self::assertSame([(int) $image->getId()], $library->selection($this->locale(), null, \OpenStudio\CmsBundle\Media\MediaFilter::ToDescribe));
+        self::assertNotContains((int) $video->id, $library->selection($this->locale(), null, \OpenStudio\CmsBundle\Media\MediaFilter::Decorative));
     }
 
     public function testTheListCountsTheVideosApartFromTheImages(): void
@@ -134,7 +135,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
     {
         $video = $this->store();
 
-        $dialog = $this->screen('/admin/cms/media/'.$video->getId().'?lang=fr_FR')->filter('[data-cms-media-delete-dialog]');
+        $dialog = $this->screen('/admin/cms/media/'.$video->id.'?lang=fr_FR')->filter('[data-cms-media-delete-dialog]');
 
         self::assertSame('Supprimer définitivement cette vidéo ?', trim($dialog->filter('#cms-media-delete-title')->text()));
         self::assertSame('Supprimer cette vidéo', trim($dialog->filter('[data-cms-media-delete-confirm]')->text()));
@@ -145,7 +146,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
         $video = $this->store();
         $image = $this->image('Sans description');
 
-        $queue = $this->screen(\sprintf('/admin/cms/media/describe?images=%d,%d', $video->getId(), $image->getId()));
+        $queue = $this->screen(\sprintf('/admin/cms/media/describe?images=%d,%d', $video->id, $image->getId()));
 
         self::assertSame('Image 1 of 1 to describe', $this->flatten(trim($queue->filter('[data-testid="cms-media-describe-position"]')->text())), 'One image to describe: the video is not counted.');
         self::assertSame(1, $queue->filter('form[data-testid="cms-media-describe-form"]')->count());
@@ -177,7 +178,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
     public function testTheSheetOfAVideoHasNoAlternativeTextNorDecorativeNorCropAndPlaysTheFile(): void
     {
         $video = $this->store();
-        $screen = $this->screen(\sprintf('/admin/cms/media/%d', $video->getId()));
+        $screen = $this->screen(\sprintf('/admin/cms/media/%d', $video->id));
 
         self::assertSame(0, $screen->filter('input[name="cms_media[alt]"]')->count());
         self::assertSame(0, $screen->filter('input[name="cms_media[decorative]"]')->count());
@@ -191,19 +192,19 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
     public function testTheSheetOfAVideoIsSavedWithoutAlternativeText(): void
     {
         $video = $this->store();
-        $url = \sprintf('/admin/cms/media/%d', $video->getId());
+        $url = \sprintf('/admin/cms/media/%d', $video->id);
         $values = $this->sheetValues($url);
         $values['cms_media'] = ['title' => 'Visite', 'caption' => 'La ferme', 'tags' => 'Vidéos'] + $values['cms_media'];
 
         $this->client->request('POST', $url, $values, [], self::SAME_SITE);
 
         self::assertSame(302, $this->client->getResponse()->getStatusCode(), 'Saved, not shown again with an error.');
-        $reloaded = \TheliaLibrary\Model\LibraryImageQuery::create()->findPk($video->getId());
+        $reloaded = \TheliaLibrary\Model\LibraryImageQuery::create()->findPk($video->id);
         self::assertNotNull($reloaded);
         self::assertSame('Visite', $reloaded->setLocale($this->locale())->getTitle());
         self::assertSame('La ferme', $reloaded->getCaption());
         self::assertSame(0, $reloaded->getDecorative());
-        self::assertSame(['Vidéos'], $this->getService(CmsMediaLibrary::class)->tagsOf($reloaded));
+        self::assertSame(['Vidéos'], $this->getService(CmsMediaLibrary::class)->tagsOf((int) $reloaded->getId()));
     }
 
     public function testAnImageIsNotReplacedByAnMp4(): void
@@ -222,22 +223,23 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
     public function testAVideoIsNotReplacedByAnImageButByAnotherVideo(): void
     {
         $video = $this->store();
-        $url = \sprintf('/admin/cms/media/%d', $video->getId());
+        $url = \sprintf('/admin/cms/media/%d', $video->id);
         $values = $this->sheetValues($url);
 
         $this->client->request('POST', $url, $values, ['cms_media' => ['file' => $this->png('image.png')]], self::SAME_SITE);
 
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertStringContainsString('A video can only be replaced by an MP4 video.', html_entity_decode((string) $this->client->getResponse()->getContent()));
-        self::assertTrue(\TheliaLibrary\Model\LibraryImageQuery::create()->findPk($video->getId())?->isVideo());
+        self::assertTrue(\TheliaLibrary\Model\LibraryImageQuery::create()->findPk($video->id)?->isVideo());
 
         $this->client->request('POST', $url, $values, ['cms_media' => ['file' => Mp4Videos::small('autre.mp4')]], self::SAME_SITE);
 
         self::assertSame(302, $this->client->getResponse()->getStatusCode(), 'A video replaces a video.');
-        $id = (int) $video->getId();
-        $video->reload();
+        $id = (int) $video->id;
+        $video = $this->getService(CmsMediaLibrary::class)->find($id);
+        self::assertNotNull($video);
         self::assertTrue($video->isVideo());
-        self::assertSame($id, (int) $video->getId(), 'The row, and so the address, is kept.');
+        self::assertSame($id, (int) $video->id, 'The row, and so the address, is kept.');
     }
 
     public function testAnImageAboveTenMegabytesIsStillRefusedWhileAVideoOfThirtyIsTaken(): void
@@ -275,7 +277,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
 
         $writer->setDecorative($video, true);
 
-        self::assertSame(0, \TheliaLibrary\Model\LibraryImageQuery::create()->findPk($video->getId())?->getDecorative());
+        self::assertSame(0, \TheliaLibrary\Model\LibraryImageQuery::create()->findPk($video->id)?->getDecorative());
     }
 
     /**
@@ -292,7 +294,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
         return $values;
     }
 
-    private function store(): LibraryImage
+    private function store(): MediaRecord
     {
         $upload = $this->getService(CmsMediaWriter::class)->add([Mp4Videos::small()], $this->locale());
         self::assertCount(1, $upload->stored, 'The MP4 is stored.');
@@ -302,7 +304,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
 
     private function translated(MediaUploadRefusal $refusal): string
     {
-        return $this->getService(\Symfony\Contracts\Translation\TranslatorInterface::class)->trans($refusal->message(), [], \TheliaCMS\TheliaCMS::DOMAIN_NAME);
+        return $this->getService(\Symfony\Contracts\Translation\TranslatorInterface::class)->trans($refusal->message(), [], \OpenStudio\CmsBundle\Locale\TranslationDomain::NAME);
     }
 
     private function flatten(string $text): string
@@ -324,7 +326,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

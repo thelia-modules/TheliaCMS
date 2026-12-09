@@ -1,0 +1,313 @@
+<title>Edit page - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-page-edit" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#pages" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            
+                
+    <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+                    Edit page
+            <span class="badge bg-success">Published</span>
+                                    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+                                    <a class="btn btn-sm btn-primary" href="/admin/cms/pages/@CHILD@/content?edit_language_id=2">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit content
+                </a>
+                                        <a class="btn btn-sm btn-outline-secondary" href="http://localhost/bytes-child" target="_blank" rel="noopener"
+                   title="View the page on the site" data-testid="cms-page-preview-btn">
+                    <i class="bi bi-eye" aria-hidden="true"></i> Preview
+                </a>
+                                                                            <form method="post" action="/admin/cms/pages/@CHILD@/duplicate?edit_language_id=2" class="d-inline" data-testid="cms-page-duplicate">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-copy" aria-hidden="true"></i> Duplicate</button>
+                    </form>
+                                                    <form method="post" action="/admin/cms/pages/@CHILD@/set-as-home?edit_language_id=2" class="d-inline" data-testid="cms-page-set-as-home">
+                        <input type="hidden" name="_token" value="TOKEN">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-house" aria-hidden="true"></i> Set as home page</button>
+                    </form>
+                                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages?edit_language_id=2" data-testid="cms-page-back-to-list">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to pages
+            </a>
+            </div>
+</div>
+
+    <div class="bo-tab-bar">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-general" type="button" data-testid="cms-page-tab-general">
+                    General
+                </button>
+            </li>
+                        <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-seo" type="button" data-testid="cms-page-tab-seo">
+                    Search engines and sharing
+                </button>
+            </li>
+                            <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-seo-modules" type="button" data-testid="cms-page-tab-seo-modules">
+                        Search engines (modules)
+                    </button>
+                </li>
+                        <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-image" type="button" data-testid="cms-page-tab-image">
+                    Image
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-documents" type="button" data-testid="cms-page-tab-documents">
+                        Documents                    </button>
+                            </li>
+        </ul>
+                    <div class="bo-tab-bar__aside">
+                        <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="Edit in"
+                aria-label="Edit in English (EN)"
+                data-testid="bo-language-switcher-toggle">
+            <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">EN</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">Edit in</span></li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages/@CHILD@?edit_language_id=1"
+                       title="Edit information in Français"
+                       data-testid="bo-language-switcher-fr"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/fr-sMVL3e1.svg" alt="" width="20" height="14" class="me-2">
+                        Français
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center active"
+                       href="/admin/cms/pages/@CHILD@?edit_language_id=2"
+                       title="Edit information in English"
+                       data-testid="bo-language-switcher-en"
+                       aria-current="true">
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/en-lpt0UyG.svg" alt="" width="20" height="14" class="me-2">
+                        English
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages/@CHILD@?edit_language_id=3"
+                       title="Edit information in Castellano"
+                       data-testid="bo-language-switcher-es"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/es-zUWwAR0.svg" alt="" width="20" height="14" class="me-2">
+                        Castellano
+                    </a>
+                </li>
+                                            <li>
+                    <a class="dropdown-item d-flex align-items-center"
+                       href="/admin/cms/pages/@CHILD@?edit_language_id=4"
+                       title="Edit information in Italiano"
+                       data-testid="bo-language-switcher-it"
+                       >
+                        <img src="/assets/frontOffice/flexy/backoffice/img/svgFlags/it-ITqKwTx.svg" alt="" width="20" height="14" class="me-2">
+                        Italiano
+                    </a>
+                </li>
+                    </ul>
+    </div>
+
+            </div>
+            </div>
+
+    
+
+    
+    <form name="cms_page" method="post" id="cms-page-settings-form" enctype="multipart/form-data">
+        <input type="hidden" name="draft_version" value="1">
+
+        <input type="hidden" name="_token" value="TOKEN">
+        
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="tab-general" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="mb-3"><label for="cms_page_title" class="form-label required">
+            <span class="bo-form-label__text">Title</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><input type="text" id="cms_page_title" name="cms_page[title]" required="required" class="form-control" value="Bytes child" /></div>
+                                                    <div class="mb-3"><label for="cms_page_slug" class="form-label">
+            <span class="bo-form-label__text">URL slug</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Leave empty to derive it from the title. Parent pages prefix it automatically.</small></label><input type="text" id="cms_page_slug" name="cms_page[slug]" data-cms-page-address="" data-proposal-url="/admin/cms/pages/address-proposal?edit_language_id=2" data-page-id="@CHILD@" data-title-field="cms_page_title" data-parent-field="cms_page_parent" data-messages="{&quot;regenerate&quot;:&quot;Regenerate from the title&quot;,&quot;address&quot;:&quot;Address: %address%&quot;,&quot;suffixed&quot;:&quot;Another page or language already answers on this address: a number was added to it.&quot;,&quot;stale&quot;:&quot;The address no longer follows the title.&quot;,&quot;failed&quot;:&quot;The address could not be computed.&quot;}" class="form-control" value="bytes-child" /></div>
+                            <div class="mb-3"><label for="cms_page_fixedUrl" class="form-label">
+            <span class="bo-form-label__text">Fixed address</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">The whole address, kept as typed whatever the parent page: the address a site taken over had, such as about-us.html. Leave empty for the address built from the parent pages and the slug.</small></label><input type="text" id="cms_page_fixedUrl" name="cms_page[fixedUrl]" data-cms-fixed-address="" data-check-url="/admin/cms/pages/fixed-address-check?edit_language_id=2" data-page-id="@CHILD@" data-messages="{&quot;free&quot;:&quot;This address is free.&quot;,&quot;failed&quot;:&quot;The address could not be checked.&quot;}" class="form-control" /></div>
+                                                <div data-cms-summary="" class="mb-3"><label for="cms_page_chapo" class="form-label">
+            <span class="bo-form-label__text">Summary</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><textarea id="cms_page_chapo" name="cms_page[chapo]" rows="4" class="wysiwyg form-control"></textarea></div>
+                        <div class="mb-3"><label for="cms_page_description" class="form-label">
+            <span class="bo-form-label__text">Detailed description</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><textarea id="cms_page_description" name="cms_page[description]" rows="8" class="wysiwyg form-control"></textarea></div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="mb-3"><legend class="col-form-label required">
+            <span class="bo-form-label__text">Online</span><span class="bo-form-label__required" aria-hidden="true">*</span></legend><div id="cms_page_visible"><div class="form-check"><input type="radio" id="cms_page_visible_0" name="cms_page[visible]" required="required" class="form-check-input" value="1" checked="checked" />
+        <label class="form-check-label required" for="cms_page_visible_0">Yes</label></div><div class="form-check"><input type="radio" id="cms_page_visible_1" name="cms_page[visible]" required="required" class="form-check-input" value="0" />
+        <label class="form-check-label required" for="cms_page_visible_1">No</label></div></div></div>
+                        <div class="mb-3"><legend class="col-form-label required">
+            <span class="bo-form-label__text">Title band</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Without the band (a home page), the title, the summary and the breadcrumb are not shown: the title is still read by screen readers and search engines.</small></legend><div id="cms_page_titleBand"><div class="form-check"><input type="radio" id="cms_page_titleBand_0" name="cms_page[titleBand]" required="required" class="form-check-input" value="1" checked="checked" />
+        <label class="form-check-label required" for="cms_page_titleBand_0">Show the title band</label></div><div class="form-check"><input type="radio" id="cms_page_titleBand_1" name="cms_page[titleBand]" required="required" class="form-check-input" value="0" />
+        <label class="form-check-label required" for="cms_page_titleBand_1">Open on the sections</label></div></div></div>
+                        <div class="mb-3"><label for="cms_page_parent" class="form-label">
+            <span class="bo-form-label__text">Parent page</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Leave empty for a page at the top level. Otherwise choose in the list, or type a few letters of the title to narrow it.</small></label><input type="number" id="cms_page_parent" name="cms_page[parent]" min="0" data-cms-picker="/admin/cms/partials/sources/pages?locale=en_US&amp;except=@CHILD@" data-cms-picker-searchable="1" class="form-control" value="@PARENT@" /></div>
+                        <div class="mb-3"><label class="form-label required" for="cms_page_pageType">
+            <span class="bo-form-label__text">Page template</span><span class="bo-form-label__required" aria-hidden="true">*</span><small class="bo-form-label__help text-body-secondary">Picks the template the page is displayed with, and the fields it carries.</small></label><select id="cms_page_pageType" name="cms_page[pageType]" class="form-select"><option value="default" selected="selected">default</option><option value="full-width">full-width</option><option value="landing">landing</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="cms_page_tag">
+            <span class="bo-form-label__text">Tag</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Tags are managed under CMS &gt; Tags.</small></label><select id="cms_page_tag" name="cms_page[tag]" class="form-select"><option value="">No tag</option><option value="@TAG@" selected="selected">Bytes tag</option></select></div>
+                        <div class="mb-3"><label for="cms_page_publishAt" class="form-label">
+            <span class="bo-form-label__text">Publish on</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">The page stays invisible until this date.</small></label><input type="datetime-local" id="cms_page_publishAt" name="cms_page[publishAt]" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_page_unpublishAt" class="form-label">
+            <span class="bo-form-label__text">Unpublish on</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="datetime-local" id="cms_page_unpublishAt" name="cms_page[unpublishAt]" class="form-control" /></div>
+                    </div>
+                </div>
+            </div>
+
+                                        
+            <div class="tab-pane fade" id="tab-seo" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="mb-3"><label for="cms_page_metaTitle" class="form-label">
+            <span class="bo-form-label__text">Meta title</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="cms_page_metaTitle" name="cms_page[metaTitle]" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_page_metaDescription" class="form-label">
+            <span class="bo-form-label__text">Meta description</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><textarea id="cms_page_metaDescription" name="cms_page[metaDescription]" rows="3" class="form-control"></textarea></div>
+                        <div class="mb-3"><label for="cms_page_ogTitle" class="form-label">
+            <span class="bo-form-label__text">Social title</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="cms_page_ogTitle" name="cms_page[ogTitle]" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_page_ogDescription" class="form-label">
+            <span class="bo-form-label__text">Social description</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><textarea id="cms_page_ogDescription" name="cms_page[ogDescription]" rows="3" class="form-control"></textarea></div>
+                        <div class="mb-3"><label for="cms_page_ogImage" class="form-label">
+            <span class="bo-form-label__text">Social image</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Shown when the page is shared. Without one, the image of the page.</small></label><input type="number" id="cms_page_ogImage" name="cms_page[ogImage]" data-cms-image-picker="/admin/cms/media/picker" data-cms-image-upload="/admin/cms/media" class="form-control" /></div>
+                        <div class="mb-3"><label for="cms_page_canonical" class="form-label">
+            <span class="bo-form-label__text">Canonical URL</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Only fill this in to point search engines at another page.</small></label><input type="text" id="cms_page_canonical" name="cms_page[canonical]" inputmode="url" class="form-control" /></div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="mb-3"><label class="form-label" for="cms_page_twitterCard">
+            <span class="bo-form-label__text">Twitter card</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Without a choice, the one of the theme.</small></label><select id="cms_page_twitterCard" name="cms_page[twitterCard]" class="form-select"><option value="">Default</option><option value="summary">Summary</option><option value="summary_large_image">Summary with large image</option></select></div>
+                        <div class="mb-3"><legend class="col-form-label required">
+            <span class="bo-form-label__text">Search engine indexing</span><span class="bo-form-label__required" aria-hidden="true">*</span></legend><div id="cms_page_noindex"><div class="form-check"><input type="radio" id="cms_page_noindex_0" name="cms_page[noindex]" required="required" class="form-check-input" value="0" checked="checked" />
+        <label class="form-check-label required" for="cms_page_noindex_0">Index this page</label></div><div class="form-check"><input type="radio" id="cms_page_noindex_1" name="cms_page[noindex]" required="required" class="form-check-input" value="1" />
+        <label class="form-check-label required" for="cms_page_noindex_1">Do not index (noindex)</label></div></div></div>
+                        <div class="mb-3"><legend class="col-form-label required">
+            <span class="bo-form-label__text">Link following</span><span class="bo-form-label__required" aria-hidden="true">*</span></legend><div id="cms_page_nofollow"><div class="form-check"><input type="radio" id="cms_page_nofollow_0" name="cms_page[nofollow]" required="required" class="form-check-input" value="0" checked="checked" />
+        <label class="form-check-label required" for="cms_page_nofollow_0">Follow links</label></div><div class="form-check"><input type="radio" id="cms_page_nofollow_1" name="cms_page[nofollow]" required="required" class="form-check-input" value="1" />
+        <label class="form-check-label required" for="cms_page_nofollow_1">Do not follow links (nofollow)</label></div></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-image" role="tabpanel">
+                                <div class="mb-3"><label for="cms_page_image" class="form-label">
+            <span class="bo-form-label__text">Image of the page</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">Shown on the cards that present the page elsewhere on the site and when it is shared.</small></label><input type="number" id="cms_page_image" name="cms_page[image]" data-cms-image-picker="/admin/cms/media/picker" data-cms-image-upload="/admin/cms/media" class="form-control" /></div>
+                                    <div class="mb-3"><label for="cms_page_imageUpload" class="form-label">
+            <span class="bo-form-label__text">Or upload a new image</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">It is added to the CMS media library. Describe it there so the page can say what it shows.</small></label><input type="file" id="cms_page_imageUpload" name="cms_page[imageUpload]" accept="image/jpeg,image/png,image/webp" class="form-control" /></div>
+                            </div>
+        </div>
+
+    <input type="hidden" id="cms_page__token" name="cms_page[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
+
+            <form method="post" id="cms-page-publish-form" action="/admin/cms/pages/@CHILD@/publish?edit_language_id=2">
+            <input type="hidden" name="_token" value="TOKEN">
+            <input type="hidden" name="draft_version" value="1">
+
+        </form>
+        <form method="post" id="cms-page-unpublish-form" action="/admin/cms/pages/@CHILD@/unpublish?edit_language_id=2">
+            <input type="hidden" name="_token" value="TOKEN">
+        </form>
+    
+                    <div class="tab-content">
+                                            <div class="tab-pane fade" id="tab-seo-modules" role="tabpanel" data-testid="cms-page-seo-modules">
+                                        <p class="form-text mt-0 mb-3" data-testid="cms-page-seo-modules-help">Each card is saved by its own button. The Save of the page saves the settings of the page only.</p>
+                    <div class="card my-3 bo-hook-card"><div class="card-header py-2 d-flex align-items-center gap-2"><i class="bi bi-puzzle text-muted" aria-hidden="true"></i><h3 class="h6 mb-0 text-muted">SEOne</h3></div><div class="card-body">
+
+<form method="post" action="/admin/module/seone/seo/save?object_id=@CHILD@&amp;object_type=cmspage&amp;lang_id=2">
+    <input type="hidden" id="seone_form__token" name="seone_form[_token]" value="TOKEN" />
+
+    
+            <input type="hidden" name="canonical" value="">
+    
+                        
+            <input type="hidden" name="seone_form[h1]" value="">
+    
+        <div class="mb-3">
+        <label class="form-label" for="seone-json">JSON-LD structured data</label>
+        <textarea id="seone-json" name="seone_form[json_data]" rows="6" class="form-control font-monospace"></textarea>
+    </div>
+    
+                        <input type="hidden" name="seone_form[mesh_1]" value="">
+            <input type="hidden" name="seone_form[mesh_text_1]" value="">
+            <input type="hidden" name="seone_form[mesh_url_1]" value="">
+                    <input type="hidden" name="seone_form[mesh_2]" value="">
+            <input type="hidden" name="seone_form[mesh_text_2]" value="">
+            <input type="hidden" name="seone_form[mesh_url_2]" value="">
+                    <input type="hidden" name="seone_form[mesh_3]" value="">
+            <input type="hidden" name="seone_form[mesh_text_3]" value="">
+            <input type="hidden" name="seone_form[mesh_url_3]" value="">
+                    <input type="hidden" name="seone_form[mesh_4]" value="">
+            <input type="hidden" name="seone_form[mesh_text_4]" value="">
+            <input type="hidden" name="seone_form[mesh_url_4]" value="">
+                    <input type="hidden" name="seone_form[mesh_5]" value="">
+            <input type="hidden" name="seone_form[mesh_text_5]" value="">
+            <input type="hidden" name="seone_form[mesh_url_5]" value="">
+            
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check2" aria-hidden="true"></i> Save
+    </button>
+</form>
+</div></div>
+                </div>
+                        
+<div class="tab-pane fade" id="tab-documents" role="tabpanel" data-testid="cms-page-documents">
+    <p class="text-muted">
+        Files visitors can download from this page: a data sheet, a catalogue, a form. They are saved as soon as you act, with no need to save the draft, and are online at once, without publishing the page again.
+    </p>
+
+            <form method="post" action="/admin/cms/pages/@CHILD@/documents?edit_language_id=2" enctype="multipart/form-data" class="border rounded p-3 mb-4"
+              data-cms-document-upload data-max-size="20971520"
+              data-extensions="pdf,doc,xls,ppt,docx,xlsx,pptx,odt,zip,txt"
+              data-messages="{&quot;sending&quot;:&quot;Sending\u2026&quot;,&quot;added&quot;:&quot;Attached&quot;,&quot;format&quot;:&quot;Only PDF, Word, Excel, PowerPoint, OpenDocument text, ZIP and plain text files can be attached.&quot;,&quot;tooLarge&quot;:&quot;The file is larger than the server accepts.&quot;,&quot;failed&quot;:&quot;The file did not arrive whole. Send it again.&quot;,&quot;show&quot;:&quot;Show the new documents&quot;}"
+              data-testid="cms-page-document-upload">
+            <input type="hidden" name="_token" value="TOKEN">
+            <label for="cms-page-document-files" class="form-label fw-semibold">Add files</label>
+            <div class="input-group">
+                <input type="file" class="form-control" id="cms-page-document-files" name="files[]" multiple required
+                       accept=".pdf,.doc,.xls,.ppt,.docx,.xlsx,.pptx,.odt,.zip,.txt"
+                       aria-describedby="cms-page-document-files-help" data-testid="cms-page-document-files">
+                <button type="submit" class="btn btn-primary" data-testid="cms-page-document-add">
+                    <i class="bi bi-upload" aria-hidden="true"></i> Attach
+                </button>
+            </div>
+            <div class="form-text" id="cms-page-document-files-help">
+                pdf, doc, xls, ppt, docx, xlsx, pptx, odt, zip, txt. Up to 20 MB per file and 20 files at a time.
+            </div>
+                        <div class="small mt-2" aria-live="polite" data-testid="cms-page-document-upload-status">
+                <ul class="list-unstyled mb-0" data-cms-document-upload-files></ul>
+            </div>
+            <div class="d-none mt-2" data-cms-document-upload-done></div>
+        </form>
+    
+            <p class="text-muted" data-testid="cms-page-documents-empty">No document is attached to this page.</p>
+    </div>
+
+        </div>
+    
+                        <div class="cms-page-actions sticky-md-bottom bg-body border-top mt-3 py-2" data-cms-page-save-bar>
+            <div class="d-flex flex-wrap gap-2" role="group" aria-label="Page actions" data-testid="cms-page-actions">
+                <button type="submit" form="cms-page-settings-form" class="btn btn-outline-primary" aria-describedby="cms-page-actions-help" data-cms-save-actions data-testid="cms-page-save">Save</button>
+                                    <button type="submit" form="cms-page-settings-form" name="save_and_publish" value="1" class="btn btn-success" aria-describedby="cms-page-actions-help" data-cms-save-actions data-testid="cms-page-save-and-publish">Save and publish</button>
+                    <button type="submit" form="cms-page-publish-form" class="btn btn-outline-success" aria-describedby="cms-page-actions-help" data-cms-publish-only data-testid="cms-page-publish">Publish</button>
+                    <button type="submit" form="cms-page-unpublish-form" class="btn btn-outline-secondary" data-testid="cms-page-unpublish">Unpublish</button>
+                            </div>
+            <p class="form-text mb-0 mt-1" id="cms-page-actions-help">
+                The settings are live as soon as they are saved. The content goes online when you publish it.
+                Save and publish saves what is typed here, then puts the saved content online. Publish only puts the content already saved online.            </p>
+        </div>
+    
+                        
+                    </main>

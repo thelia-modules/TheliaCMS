@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Menu\SiteRoot;
 use Thelia\Tools\URL;
-use TheliaCMS\Menu\SiteRoot;
 use TheliaCMS\TheliaCMS;
 
 /**

@@ -1,0 +1,303 @@
+<title>Media - Thelia</title>
+<body class="bg-body-secondary" data-testid="cms-media-list" data-controller="bootstrap-bridge bo-post-link">
+<main class="p-3 p-md-4 flex-grow-1" data-testid="bo-main">
+                                                                                                    
+                        <p class="text-end small mb-2">
+    <a href="/admin/cms/documentation#media" class="link-secondary" data-testid="cms-documentation-link">
+        <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+    </a>
+</p>
+
+                            <div class="bo-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h4 mb-0 d-flex align-items-center gap-2">
+        Media    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 bo-page-header__actions">
+            </div>
+</div>
+
+        <form method="post" enctype="multipart/form-data"
+          class="border border-2 rounded p-3 mb-3" style="border-style: dashed !important"
+          action="/admin/cms/media?edit_language_id=2"
+          data-testid="cms-media-upload-form"
+          data-cms-media-upload
+          data-accepted="image/jpeg,image/png,image/webp,image/svg+xml,.svg,video/mp4"
+          data-max-size="10485760"
+          data-video-accepted="video/mp4"
+          data-max-video-size="20971520"
+          data-describe-url="/admin/cms/media/describe?edit_language_id=2"
+          data-prepare-url="/admin/cms/media/svg/00000000000000000000000000000000?edit_language_id=2"
+          data-token-placeholder="00000000000000000000000000000000"
+          data-messages="{&quot;sending&quot;:&quot;Sending\u2026&quot;,&quot;added&quot;:&quot;Added&quot;,&quot;format&quot;:&quot;Only JPEG, PNG, WebP and SVG images, or MP4 videos, can be uploaded.&quot;,&quot;prepared&quot;:&quot;To prepare&quot;,&quot;prepare&quot;:&quot;Prepare the SVG file|Prepare the %count% SVG files&quot;,&quot;thenDescribe&quot;:&quot;, then describe the image|, then describe the %count% images&quot;,&quot;dropSvg&quot;:&quot;Do not add this SVG file|Do not add these SVG files&quot;,&quot;tooLarge&quot;:&quot;The image is heavier than 10 MB.&quot;,&quot;tooLargeVideo&quot;:&quot;The file is larger than the server accepts.&quot;,&quot;failed&quot;:&quot;The file did not arrive whole. Send it again.&quot;,&quot;describe&quot;:&quot;Describe the image added|Describe the %count% images added&quot;,&quot;describeLater&quot;:&quot;Describe later&quot;,&quot;showVideos&quot;:&quot;See the video added|See the %count% videos added&quot;}">
+        <input type="hidden" name="_token" value="TOKEN">
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+            <i class="bi bi-cloud-arrow-up fs-3 text-body-secondary" aria-hidden="true"></i>
+            <div class="flex-grow-1">
+                <label class="form-label mb-1 fw-medium" for="cms-media-files">Drop images or videos here, or choose them</label>
+                <input class="form-control" type="file" id="cms-media-files" name="files[]" multiple
+                       accept="image/jpeg,image/png,image/webp,image/svg+xml,.svg,video/mp4" onchange="this.form.requestSubmit()">
+                <div class="form-text">JPEG, PNG, WebP or SVG images, or MP4 videos. Several at once.</div>
+                                                    <div class="form-text text-warning-emphasis" data-testid="cms-media-video-php-limits">The server accepts files of 20 MB at most (PHP upload_max_filesize and post_max_size): raise both above 50 MB to send phone videos.</div>
+                            </div>
+            <button type="submit" class="btn btn-primary text-nowrap" data-cms-media-upload-submit>
+                <i class="bi bi-upload me-1" aria-hidden="true"></i>Add files
+            </button>
+        </div>
+        <ul class="list-unstyled small mt-3 mb-0 d-none" data-cms-media-upload-files aria-live="polite"></ul>
+        <div class="d-flex gap-2 mt-2 d-none" data-cms-media-upload-done></div>
+    </form>
+
+            
+                                    <form method="get" class="row g-2 align-items-start mb-3" action="/admin/cms/media"
+              data-testid="cms-media-filters">
+            <input type="hidden" name="edit_language_id" value="2">
+                                    <div class="col-12">
+                <label class="form-label small mb-1" for="cms-media-search">Search</label>
+                <input class="form-control" type="search" id="cms-media-search" name="search" value=""
+                       placeholder="Name, description, caption or tag">
+            </div>
+            <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="cms-media-filter">Show</label>
+                <select class="form-select" id="cms-media-filter" name="filter">
+                    <option value="">Every image</option>
+                                            <option value="to-describe" >To describe</option>
+                                            <option value="unused" >Unused images</option>
+                                            <option value="decorative" >Decorative images</option>
+                                            <option value="icons" >Icons</option>
+                                    </select>
+            </div>
+            <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="cms-media-kind">Type</label>
+                <select class="form-select" id="cms-media-kind" name="kind" data-testid="cms-media-kind">
+                    <option value="">Images and videos</option>
+                                            <option value="image" >Images only</option>
+                                            <option value="video" >Videos only</option>
+                                    </select>
+            </div>
+                        <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="cms-media-tag">Tag</label>
+                <select class="form-select" id="cms-media-tag" name="tag" data-testid="cms-media-tag"
+                        disabled aria-describedby="cms-media-tag-hint">
+                    <option value="">Every tag</option>
+                                    </select>
+            </div>
+            <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="cms-media-order">Order</label>
+                <select class="form-select" id="cms-media-order" name="order">
+                                            <option value="newest" selected>Newest first</option>
+                                            <option value="oldest" >Oldest first</option>
+                                            <option value="title" >By title</option>
+                                            <option value="weight" >Heaviest first</option>
+                                    </select>
+            </div>
+                        <div class="col-6 col-md-auto">
+                <div class="form-label small mb-1 invisible d-none d-md-block" aria-hidden="true" data-testid="cms-media-filters-spacer">&nbsp;</div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary text-nowrap" type="submit">Apply</button>
+                                    </div>
+            </div>
+                        <div class="col-12 col-md-auto ms-md-auto">
+                <div class="form-label small mb-1 invisible d-none d-md-block" aria-hidden="true" data-testid="cms-media-filters-spacer">&nbsp;</div>
+                <div class="btn-group" role="group" aria-label="Display" data-testid="cms-media-views">
+                                                                    <a class="btn btn-secondary text-nowrap"
+                           href="/admin/cms/media?edit_language_id=2"
+                           aria-current="true" data-testid="cms-media-view-grid">
+                            <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>Grid
+                        </a>
+                                                                    <a class="btn btn-outline-secondary text-nowrap"
+                           href="/admin/cms/media?view=list&amp;edit_language_id=2"
+                            data-testid="cms-media-view-list">
+                            <i class="bi bi-list-ul me-1" aria-hidden="true"></i>List
+                        </a>
+                                    </div>
+            </div>
+                                        <div class="col-12 form-text mt-0" id="cms-media-tag-hint" data-testid="cms-media-tag-hint">No tag yet. Add one from a media sheet or with “Add a tag” below.</div>
+                    </form>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <p class="text-body-secondary small mb-0" data-testid="cms-media-count">                4 image(s)                · 1 video(s)                · <a class="link-warning" href="/admin/cms/media?edit_language_id=2&amp;filter=to-describe">1 still to describe</a></p>
+                            <a class="btn btn-sm btn-warning" data-testid="cms-media-describe-start"
+                   href="/admin/cms/media/describe?edit_language_id=2">
+                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Describe them one by one
+                </a>
+                    </div>
+    
+                    <form method="post" id="cms-media-bulk" data-cms-media-bulk data-testid="cms-media-bulk"
+              class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 border rounded bg-body-tertiary sticky-top"
+              action="/admin/cms/media/bulk?edit_language_id=2">
+            <input type="hidden" name="_token" value="TOKEN">
+            <div class="form-check mb-0 me-2">
+                <input class="form-check-input" type="checkbox" id="cms-media-select-all" data-cms-media-select-all hidden>
+                <label class="form-check-label small" for="cms-media-select-all" data-cms-media-selected hidden>Select the page</label>
+            </div>
+            <label class="visually-hidden" for="cms-media-bulk-action">With the selected files</label>
+            <select class="form-select form-select-sm w-auto" id="cms-media-bulk-action" name="action">
+                <option value="">With the selected files…</option>
+                <option value="tag-add">Add a tag</option>
+                <option value="tag-remove">Remove a tag</option>
+                <option value="decorative">Mark decorative</option>
+                <option value="not-decorative">Mark not decorative</option>
+                <option value="delete">Delete the unused ones</option>
+            </select>
+            <label class="visually-hidden" for="cms-media-bulk-tag">Tag</label>
+            <input class="form-control form-control-sm w-auto" id="cms-media-bulk-tag" name="tag" list="cms-media-bulk-tags"
+                   placeholder="Tag" data-cms-media-bulk-tag>
+            <datalist id="cms-media-bulk-tags">
+                            </datalist>
+            <button type="submit" class="btn btn-sm btn-primary" data-cms-media-bulk-apply>Apply</button>
+        </form>
+
+        <dialog class="border-0 rounded shadow p-0" data-cms-media-bulk-dialog aria-labelledby="cms-media-bulk-title"
+                style="width: min(480px, calc(100vw - 32px))">
+            <div class="p-4">
+                <h2 class="h5" id="cms-media-bulk-title">Delete the selected files for good?</h2>
+                <p class="text-body-secondary">Their files are removed. An image a page or an item still shows is kept.</p>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary" data-cms-media-bulk-cancel>Cancel</button>
+                    <button type="button" class="btn btn-danger" data-cms-media-bulk-confirm>Delete the unused ones</button>
+                </div>
+            </div>
+        </dialog>
+
+                <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-6 g-3">
+                            <div class="col">
+                    <div class="card h-100 position-relative" data-testid="cms-media-card-@VIDEO@">
+                        <input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
+                               type="checkbox" form="cms-media-bulk" name="images[]" value="@VIDEO@"
+                               data-cms-media-select aria-label="Select bytes-video.mp4">
+                                                                                                <a href="/admin/cms/media/@VIDEO@?edit_language_id=2"
+                           class="ratio ratio-4x3 bg-body-secondary rounded-top overflow-hidden"
+                                                      title="140 B · MP4">
+                                                                                        <video src="/video-library/@VIDEO@.mp4" preload="metadata" muted playsinline
+                                       style="object-fit: scale-down"></video>
+                                                    </a>
+                        <div class="card-body p-2 small">
+                            <a class="d-block text-truncate fw-medium text-decoration-none"
+                               href="/admin/cms/media/@VIDEO@?edit_language_id=2"
+                               title="bytes-video.mp4">bytes-video.mp4</a>
+
+
+                                                            <span class="badge text-bg-light"><i class="bi bi-camera-video me-1" aria-hidden="true"></i>Video</span>
+                                                            
+                            
+                                                                                </div>
+                        <div class="card-footer bg-transparent py-2 text-muted small">
+                                                            Not used yet
+                                                    </div>
+                    </div>
+                </div>
+                            <div class="col">
+                    <div class="card h-100 position-relative" data-testid="cms-media-card-@ICON@">
+                        <input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
+                               type="checkbox" form="cms-media-bulk" name="images[]" value="@ICON@"
+                               data-cms-media-select aria-label="Select Bytes icon">
+                                                                            <span class="badge text-bg-dark position-absolute top-0 end-0 m-2 shadow-sm" style="z-index: 2" data-testid="cms-media-icon-badge">
+                                Icon
+                            </span>
+                                                                        <a href="/admin/cms/media/@ICON@?edit_language_id=2"
+                           class="ratio ratio-4x3 bg-body-secondary rounded-top overflow-hidden"
+                                                      title="800 × 600 · 1000 B · SVG">
+                                                                                        <img src="/image-library/@ICON@/full/max/0/default.svg" alt="" loading="lazy" decoding="async"
+                                     style="object-fit: scale-down">
+                                                    </a>
+                        <div class="card-body p-2 small">
+                            <a class="d-block text-truncate fw-medium text-decoration-none"
+                               href="/admin/cms/media/@ICON@?edit_language_id=2"
+                               title="Bytes icon">Bytes icon</a>
+
+
+                                                            <span class="badge text-bg-light">Decorative</span>
+                            
+                                                            <span class="badge text-bg-light font-monospace" data-testid="cms-media-icon-name" title="Icon name">cms:bytes-icon</span>
+                            
+                                                                                </div>
+                        <div class="card-footer bg-transparent py-2 text-muted small">
+                                                            Not used yet
+                                                    </div>
+                    </div>
+                </div>
+                            <div class="col">
+                    <div class="card h-100 position-relative" data-testid="cms-media-card-@DECORATIVE@">
+                        <input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
+                               type="checkbox" form="cms-media-bulk" name="images[]" value="@DECORATIVE@"
+                               data-cms-media-select aria-label="Select Bytes decorative">
+                                                                                                <a href="/admin/cms/media/@DECORATIVE@?edit_language_id=2"
+                           class="ratio ratio-4x3 bg-body-secondary rounded-top overflow-hidden"
+                                                      title="800 × 600 · 1000 B · JPG">
+                                                                                        <img src="/image-library/@DECORATIVE@/full/320,!/0/default.jpg" alt="" loading="lazy" decoding="async"
+                                     style="object-fit: scale-down">
+                                                    </a>
+                        <div class="card-body p-2 small">
+                            <a class="d-block text-truncate fw-medium text-decoration-none"
+                               href="/admin/cms/media/@DECORATIVE@?edit_language_id=2"
+                               title="Bytes decorative">Bytes decorative</a>
+
+
+                                                            <span class="badge text-bg-light">Decorative</span>
+                            
+                            
+                                                                                </div>
+                        <div class="card-footer bg-transparent py-2 text-muted small">
+                                                            Not used yet
+                                                    </div>
+                    </div>
+                </div>
+                            <div class="col">
+                    <div class="card h-100 position-relative" data-testid="cms-media-card-@UNDESCRIBED@">
+                        <input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
+                               type="checkbox" form="cms-media-bulk" name="images[]" value="@UNDESCRIBED@"
+                               data-cms-media-select aria-label="Select Bytes undescribed">
+                                                                                                <a href="/admin/cms/media/@UNDESCRIBED@?edit_language_id=2"
+                           class="ratio ratio-4x3 bg-body-secondary rounded-top overflow-hidden"
+                                                      title="800 × 600 · 1000 B · JPG">
+                                                                                        <img src="/image-library/@UNDESCRIBED@/full/320,!/0/default.jpg" alt="" loading="lazy" decoding="async"
+                                     style="object-fit: scale-down">
+                                                    </a>
+                        <div class="card-body p-2 small">
+                            <a class="d-block text-truncate fw-medium text-decoration-none"
+                               href="/admin/cms/media/@UNDESCRIBED@?edit_language_id=2"
+                               title="Bytes undescribed">Bytes undescribed</a>
+
+
+                                                            <span class="badge text-bg-warning">
+                                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+                                    No alternative text
+                                </span>
+                            
+                            
+                                                                                </div>
+                        <div class="card-footer bg-transparent py-2 text-muted small">
+                                                            Not used yet
+                                                    </div>
+                    </div>
+                </div>
+                            <div class="col">
+                    <div class="card h-100 position-relative" data-testid="cms-media-card-@DESCRIBED@">
+                        <input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
+                               type="checkbox" form="cms-media-bulk" name="images[]" value="@DESCRIBED@"
+                               data-cms-media-select aria-label="Select Bytes described">
+                                                                                                <a href="/admin/cms/media/@DESCRIBED@?edit_language_id=2"
+                           class="ratio ratio-4x3 bg-body-secondary rounded-top overflow-hidden"
+                                                      title="800 × 600 · 1000 B · JPG">
+                                                                                        <img src="/image-library/@DESCRIBED@/full/320,!/0/default.jpg" alt="" loading="lazy" decoding="async"
+                                     style="object-fit: scale-down">
+                                                    </a>
+                        <div class="card-body p-2 small">
+                            <a class="d-block text-truncate fw-medium text-decoration-none"
+                               href="/admin/cms/media/@DESCRIBED@?edit_language_id=2"
+                               title="Bytes described">Bytes described</a>
+
+
+                            
+                            
+                                                                                </div>
+                        <div class="card-footer bg-transparent py-2 text-muted small">
+                                                            Not used yet
+                                                    </div>
+                    </div>
+                </div>
+                    </div>
+        
+                <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-upload.js?v=VERSION" defer></script>
+    <script src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/media-list.js?v=VERSION" defer></script>
+                        
+                    </main>

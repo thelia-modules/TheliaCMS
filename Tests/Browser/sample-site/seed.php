@@ -45,6 +45,21 @@ declare(strict_types=1);
  */
 
 use App\Kernel;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Menu\Admin\MenuItemData;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
+use OpenStudio\CmsBundle\Menu\MenuTree;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -55,26 +70,14 @@ use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\SiteDocument;
+use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Install\MenuSeeder;
-use TheliaCMS\Menu\Admin\MenuItemData;
-use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Menu\MenuTree;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 if (!is_file('vendor/autoload.php') || !is_file('.env')) {
     fwrite(\STDERR, "Run it from the root of the Thelia install.\n");
@@ -110,12 +113,12 @@ $held = static function (string $public, string $property) use ($container): obj
     return (new ReflectionProperty($holder, $property))->getValue($holder);
 };
 
-$pages = $held(TheliaCMS\Page\Admin\CmsPageAdminController::class, 'writer');
-$media = $held(TheliaCMS\Media\Admin\CmsMediaAdminController::class, 'writer');
-$tags = $held(TheliaCMS\Page\Admin\CmsTagAdminController::class, 'writer');
-$types = $held(TheliaCMS\Settings\Admin\PageTypeAdminController::class, 'writer');
-$typeList = $held(TheliaCMS\Settings\Admin\PageTypeAdminController::class, 'pageTypes');
-$menus = $held(TheliaCMS\Menu\Admin\CmsMenuAdminController::class, 'writer');
+$pages = $held(OpenStudio\CmsBundle\Page\Admin\CmsPageAdminController::class, 'writer');
+$media = $held(OpenStudio\CmsBundle\Media\Admin\CmsMediaAdminController::class, 'writer');
+$tags = $held(OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController::class, 'writer');
+$types = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'writer');
+$typeList = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'pageTypes');
+$menus = $held(OpenStudio\CmsBundle\Menu\Admin\CmsMenuAdminController::class, 'writer');
 
 // Rendering reads the request (address of the shop, language): one made up, as on the command line,
 // at the address DDEV gives the host, or else at the DEFAULT_URI of its .env.
@@ -216,7 +219,7 @@ if (null === $typeList->modelOf('news')) {
         .'<h2>En pratique</h2>'
         .'<p>Comment participer, s’inscrire ou en savoir plus.</p>'
     ));
-    $manifest['models'][] = (int) $model->getId();
+    $manifest['models'][] = $model;
 }
 
 // --- Tags -------------------------------------------------------------------
@@ -574,7 +577,7 @@ $page = static function (string $title, array $options = []) use ($pages, $image
         ->setTagId(null === ($options['tag'] ?? null) ? null : $tagIds[$options['tag']])
         ->setImageId($imageId);
 
-    $pages->saveDraft($row, 'fr_FR', new PageDraft(title: $title, fields: $options['fields'] ?? null));
+    SavedDraft::of($pages, $row, 'fr_FR', new PageDraft(title: $title, fields: $options['fields'] ?? null));
 
     $body = '<p>'.htmlspecialchars($options['intro'] ?? $paragraphs[$random->getInt(0, count($paragraphs) - 1)]).'</p>';
 
@@ -626,7 +629,7 @@ $page = static function (string $title, array $options = []) use ($pages, $image
 
     if ($options['english'] ?? false) {
         $englishTitle = 'EN · '.$title;
-        $pages->saveDraft($row, 'en_US', new PageDraft(title: $englishTitle));
+        SavedDraft::of($pages, $row, 'en_US', new PageDraft(title: $englishTitle));
 
         // The structure of the French version, in English.
         $englishDocument = match (true) {
@@ -869,7 +872,7 @@ $homeId = (int) TheliaCMS\TheliaCMS::getConfigValue('home_page_id');
 $home = $homeId > 0 ? TheliaCMS\Model\CmsPageQuery::create()->findPk($homeId) : null;
 
 if (null !== $home) {
-    $addresses = new CmsUrlService();
+    $addresses = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows());
     $homeTexts = [
         'fr_FR' => ['Le magazine du vélo au quotidien', 'Essais de matériel, conseils d’atelier, portraits et itinéraires : ce que nous roulons, testons et racontons depuis 2021.', 'Dernières actualités', 'Nos rubriques', [['Matériel', 'Essais et comparatifs de vélos et d’équipement.'], ['Conseils', 'Entretien, entraînement et sécurité, pas à pas.'], ['Portraits', 'Celles et ceux qui font vivre le vélo.']]],
         'en_US' => ['The everyday cycling magazine', 'Gear tests, workshop advice, portraits and routes: what we ride, test and tell about since 2021.', 'Latest news', 'Our rubrics', [['Gear', 'Tests and comparisons of bikes and equipment.'], ['Advice', 'Maintenance, training and safety, step by step.'], ['Portraits', 'The people who keep cycling alive.']]],
@@ -886,7 +889,7 @@ if (null !== $home) {
         $links = [];
 
         foreach ([$gear, $advice, $portraits] as $rank => $rubricPage) {
-            $slug = $addresses->slugOf($rubricPage, $locale) ?? $addresses->slugOf($rubricPage, 'fr_FR');
+            $slug = $addresses->slugOf((int) $rubricPage->getId(), $locale) ?? $addresses->slugOf((int) $rubricPage->getId(), 'fr_FR');
             $links[] = '<a href="/'.$html((string) $slug).'">'.$html($columns[$rank][0]).'</a>';
         }
 
