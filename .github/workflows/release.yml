@@ -1,13 +1,15 @@
 name: "Auto Release"
+# The 2.x line: fixes only, released from this branch while sites still run 2.x. Version 3 and later
+# are released from main. The shared workflow refuses a version below the greatest tag of the
+# repository, so this line calls its own copy (auto_release_line.yml), which compares a version with
+# the tags of its own major version only.
 on:
   push:
-    branches: [ master, main ]
+    branches: [ 2.x ]
 jobs:
   release:
     # Tagging and releasing write to the repository: the reusable workflow
     # asks the calling job for this permission.
     permissions:
       contents: write
-    # Pinned to a commit: a change to the shared workflow reaches the releases
-    # of the module only when this line moves. 7a1e1ac is its main on 20 October 2026.
-    uses: thelia-modules/ReusableWorkflow/.github/workflows/auto_release.yml@7a1e1ac15f525b9cd3cf5777126d6a327d7a5868
+    uses: ./.github/workflows/auto_release_line.yml
