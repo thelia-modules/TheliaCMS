@@ -172,6 +172,10 @@ final class ToolkitLinkTest extends TestCase
 
     private static function access(bool $granted): ShowcaseAccessInterface
     {
+        if (!interface_exists(ShowcaseAccessInterface::class)) {
+            self::markTestSkipped('The component showcase is not installed.');
+        }
+
         return new readonly class($granted) implements ShowcaseAccessInterface {
             public function __construct(private bool $granted)
             {

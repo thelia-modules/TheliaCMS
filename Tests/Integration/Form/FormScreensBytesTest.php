@@ -198,7 +198,7 @@ final class FormScreensBytesTest extends AdminScreenTestCase
             self::markTestSkipped('recorded');
         }
 
-        self::assertSame($this->withTheLocaleParameter((string) file_get_contents($file)), $actual);
+        self::assertSame(self::withoutTheMarginOfTheLanguageSwitcher($this->withTheLocaleParameter((string) file_get_contents($file))), self::withoutTheMarginOfTheLanguageSwitcher($actual));
     }
 
     /**

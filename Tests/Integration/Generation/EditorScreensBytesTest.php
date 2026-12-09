@@ -270,13 +270,14 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
     }
 
     /**
-     * The Symfony-version detail of the choice labels, and the scripts other modules hang at the foot of a page once
-     * one of their hooks was loaded earlier in the same process (TheliaBlocks, TheliaLibrary): they depend on the order
-     * of the suite, not on the screens. Applied to the screen AND to the recorded bytes.
+     * The Symfony-version detail of the choice labels, the Thelia-version margin of the language switcher, and the
+     * scripts other modules hang at the foot of a page once one of their hooks was loaded earlier in the same process
+     * (TheliaBlocks, TheliaLibrary): they depend on the versions and the order of the suite, not on the screens.
+     * Applied to the screen AND to the recorded bytes.
      */
     private static function clean(string $html): string
     {
-        $html = self::withoutTheRequiredClassOfChoiceLabels($html);
+        $html = self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($html));
 
         return (string) preg_replace('#(/TheliaCMS/assets/[^"]*"[^>]*></script>)\s*(?:<script\b(?![^>]*TheliaCMS).*?</script>\s*)*(</body>)#s', "$1\n    $2", $html);
     }

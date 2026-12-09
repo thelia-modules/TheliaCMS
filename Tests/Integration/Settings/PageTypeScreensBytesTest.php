@@ -123,7 +123,7 @@ final class PageTypeScreensBytesTest extends AdminScreenTestCase
             return;
         }
 
-        self::assertSame((string) file_get_contents($file), $this->asBeforeTheLocale($actual));
+        self::assertSame(self::withoutTheMarginOfTheLanguageSwitcher((string) file_get_contents($file)), self::withoutTheMarginOfTheLanguageSwitcher($this->asBeforeTheLocale($actual)));
     }
 
     /**

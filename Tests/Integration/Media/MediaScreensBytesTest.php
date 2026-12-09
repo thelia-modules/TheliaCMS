@@ -249,6 +249,6 @@ final class MediaScreensBytesTest extends AdminScreenTestCase
             return;
         }
 
-        self::assertSame(self::withoutTheRequiredClassOfChoiceLabels((string) file_get_contents($file)), self::withoutTheRequiredClassOfChoiceLabels($actual));
+        self::assertSame(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels((string) file_get_contents($file))), self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($actual)));
     }
 }
