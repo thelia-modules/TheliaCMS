@@ -36,6 +36,7 @@ use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Content\Site\SitePropRows;
+use TheliaCMS\Generation\Admin\DetachedSession;
 use TheliaCMS\Generation\Admin\GenerationStream;
 use TheliaCMS\Generation\Admin\PreviewWidths;
 use TheliaCMS\Generation\Admin\TypedComponentProps;
@@ -131,11 +132,11 @@ final readonly class CmsSiteComponentController
         set_time_limit(0);
 
         if (str_contains((string) $request->headers->get('Accept'), 'text/event-stream')) {
-            return $this->stream($generation);
+            return $this->stream($request, $generation);
         }
 
         try {
-            $result = $this->generator->generate($generation);
+            $result = DetachedSession::run($request, fn () => $this->generator->generate($generation));
         } catch (GenerationException $exception) {
             if (null === $exception->logId) {
                 $this->support->flash($request, 'danger', $exception->getMessage());
@@ -154,7 +155,7 @@ final readonly class CmsSiteComponentController
      * same events as a page being written, then the address of the
      * candidate, where the outcome is read from the ledger.
      */
-    private function stream(ComponentRequest $generation): StreamedResponse
+    private function stream(Request $request, ComponentRequest $generation): StreamedResponse
     {
         $events = new GenerationStream(
             fn (string $message, array $parameters): string => $this->support->translate($message, $parameters),
@@ -164,7 +165,7 @@ final readonly class CmsSiteComponentController
             ],
         );
 
-        return new StreamedResponse(function () use ($events, $generation): void {
+        return new StreamedResponse(function () use ($request, $events, $generation): void {
             // The editor closing the tab must not kill a call the site pays
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
@@ -172,7 +173,7 @@ final readonly class CmsSiteComponentController
             $events->start($this->support->translate('The generator is reading the request.'));
 
             try {
-                $result = $this->generator->generate($generation, $events);
+                $result = DetachedSession::run($request, fn () => $this->generator->generate($generation, $events));
             } catch (GenerationException $exception) {
                 $events->error($exception->getMessage(), null === $exception->logId ? null : $this->urls->generate('admin.cms.components.site.candidate', ['id' => $exception->logId]));
 

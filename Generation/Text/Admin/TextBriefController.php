@@ -20,6 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
+use TheliaCMS\Generation\Admin\DetachedSession;
 use TheliaCMS\Generation\Brief;
 use TheliaCMS\Generation\GenerationException;
 use TheliaCMS\Generation\GenerationRefusedException;
@@ -129,7 +130,7 @@ final readonly class TextBriefController
         ));
 
         try {
-            $result = $this->generator->generate(new TextRequest($generation, $field, $current));
+            $result = DetachedSession::run($request, fn () => $this->generator->generate(new TextRequest($generation, $field, $current)));
         } catch (GenerationUnavailableException $exception) {
             return [Response::HTTP_SERVICE_UNAVAILABLE, ['error' => $exception->getMessage()]];
         } catch (GenerationRefusedException|InvalidGenerationException $exception) {
