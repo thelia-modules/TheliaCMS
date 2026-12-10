@@ -1,0 +1,187 @@
+name: Auto Release
+
+# The release of a maintenance line (the branch 2.x). A copy of auto_release.yml of
+# thelia-modules/ReusableWorkflow at 7a1e1ac15f525b9cd3cf5777126d6a327d7a5868, with one rule changed:
+# the version to tag must be above the greatest tag of its own major version, the one the branch
+# names (2.x: 2.*), not above every tag of the repository. Once 3.0.0 is released from main, the
+# shared rule would refuse every 2.x release. Everything else is the shared workflow at that commit.
+#
+# Called on every push to the branch of the line. Tags and releases the <version> of
+# Config/module.xml when that version has no tag yet, on the pushed commit.
+#
+# A version already tagged is never released again: a push that changes what the module ships
+# without moving <version> to a new version publishes nothing, and this workflow fails to say so.
+# The pull request has to bump Config/module.xml itself, to a version nobody tagged meanwhile
+# (two pull requests aiming at the same version: the second takes the next one).
+#
+# A version to tag must be a valid semantic version (https://semver.org) of the major version of
+# the branch, strictly greater than the greatest tag of that major version, or the run fails and
+# tags nothing. A version
+# with a hyphen (1.2.0-beta1) is published as a pre-release.
+
+on:
+  workflow_call:
+
+# Tagging and releasing write to the repository; nothing else is needed. The calling job
+# (release.yml of the module) must grant at least these permissions.
+permissions:
+  contents: write
+
+# Two pushes in a row: the second run waits for the first one, then sees its tag.
+concurrency:
+  group: auto-release-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  auto_release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Read the module version
+        id: version
+        shell: bash
+        run: |
+          version=$(tr -d '\r' < Config/module.xml | sed -n 's:.*<version>[[:space:]]*\([^<[:space:]]*\)[[:space:]]*</version>.*:\1:p' | head -n 1)
+          if [ -z "$version" ]; then
+            echo "::error file=Config/module.xml::no <version> in Config/module.xml"
+            exit 1
+          fi
+          echo "module version $version, pushed commit $GITHUB_SHA"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check if tag already exists
+        id: tag_check
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${VERSION}" > /dev/null; then
+            echo "tag '${VERSION}' already exists on origin — skipping tag/release"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag '${VERSION}' missing — will create"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check that the tagged version holds everything that ships
+        # The version is tagged already. Anything that ships and changed since that tag is on
+        # main and in no release: say it, the next pull request must bump Config/module.xml.
+        if: steps.tag_check.outputs.exists == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          not_shipped='^(.*\.md|docs/.*|\.github/.*|Tests/.*|tests/.*|phpunit[^/]*\.xml(\.dist)?|\.gitignore|\.gitattributes|\.editorconfig|\.scrutinizer\.yml|LICENSE.*|COPYING.*|phpstan[^/]*\.neon(\.dist)?|rector\.php|\.php-cs-fixer[^/]*)$'
+          git fetch --quiet --force origin "refs/tags/${VERSION}:refs/tags/${VERSION}"
+          unreleased=$(git diff --name-only "refs/tags/${VERSION}" "$GITHUB_SHA" | grep -Ev "$not_shipped" || true)
+          if [ -n "$unreleased" ]; then
+            echo "Changed since tag ${VERSION} and released nowhere:"
+            echo "$unreleased"
+            echo "::error file=Config/module.xml::<version> is still ${VERSION}, already tagged on $(git rev-parse --short "refs/tags/${VERSION}^{commit}"): the changes pushed since then are not released. Bump Config/module.xml to the next version."
+            exit 1
+          fi
+          echo "Nothing that ships changed since tag ${VERSION}."
+
+      - name: Check that the version is a semantic version above every tag of its major version
+        # Nothing is tagged or published when the version is malformed, is not of the major version
+        # the branch names (2.x releases 2.* only), or does not move past the greatest tag of that
+        # major version: the tags of a later one (3.x, released from main) do not count.
+        if: steps.tag_check.outputs.exists != 'true'
+        id: semver
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git tag --list > "$RUNNER_TEMP/tags.txt"
+          python3 - "$VERSION" "$RUNNER_TEMP/tags.txt" "$GITHUB_REF_NAME" <<'PY'
+          import re, sys
+          SEMVER = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$')
+
+          def key(version):
+              major, minor, patch, pre = SEMVER.match(version).groups()
+              core = (int(major), int(minor), int(patch))
+              if pre is None:
+                  return core, (1,)
+              parts = tuple((0, int(p), '') if p.isdigit() else (1, 0, p) for p in pre.split('.'))
+              return core, (0, parts)
+
+          def fail(message):
+              print(f'::error file=Config/module.xml::{message}')
+              sys.exit(1)
+
+          version, branch = sys.argv[1], sys.argv[3]
+          if not SEMVER.match(version):
+              fail(f'<version> "{version}" is not a valid semantic version (expected MAJOR.MINOR.PATCH, optionally -prerelease, no leading v): nothing is tagged')
+          line = re.fullmatch(r'(0|[1-9]\d*)\.x', branch)
+          if line is None:
+              fail(f'the branch "{branch}" names no major version (expected N.x): nothing is tagged')
+          major = SEMVER.match(version).group(1)
+          if major != line.group(1):
+              fail(f'<version> {version} is not a {line.group(1)}.* version: the branch {branch} releases {line.group(1)}.* only, nothing is tagged')
+          tags = [t for t in open(sys.argv[2]).read().split() if SEMVER.match(t) and SEMVER.match(t).group(1) == major]
+          if tags:
+              greatest = max(tags, key=key)
+              print(f'greatest existing tag of {branch}: {greatest}')
+              if not key(version) > key(greatest):
+                  fail(f'<version> {version} is not strictly greater than the existing tag {greatest}: nothing is tagged. Take a version above {greatest}')
+          else:
+              print(f'no semantic-version tag of {branch} yet')
+          print(f'version {version} is valid and above every tag of {branch}')
+          PY
+          case "$VERSION" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT"; echo "hyphen in the version: published as a pre-release" ;;
+            *)   echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Check that the pushed commit is still the tip of the branch
+        # A later push holds this commit and tags its own head: tagging this one would publish a
+        # version without what came after it.
+        if: steps.tag_check.outputs.exists != 'true'
+        id: tip
+        shell: bash
+        run: |
+          tip=$(git ls-remote origin "refs/heads/${GITHUB_REF_NAME}" | cut -f1)
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::warning::${GITHUB_REF_NAME} moved to ${tip} since this push: the run of the later push tags it"
+            echo "is_tip=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_tip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: rickstaa/action-create-tag@a1c7777fcb2fee4f19b0f283ba888afa11678b72 # v1.7.2
+        if: steps.tag_check.outputs.exists != 'true' && steps.tip.outputs.is_tip == 'true'
+        id: "tag_create"
+        with:
+          tag: ${{ steps.version.outputs.version }}
+          tag_exists_error: false
+          commit_sha: ${{ github.sha }}
+
+      - name: Create Release
+        if: steps.tag_check.outputs.exists != 'true' && steps.tip.outputs.is_tip == 'true'
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
+        with:
+          tag: ${{ steps.version.outputs.version }}
+          prerelease: ${{ steps.semver.outputs.prerelease }}
+          skipIfReleaseExists: true
+
+      - name: Check the tag against the pushed commit and the tip of the branch
+        if: steps.tag_check.outputs.exists != 'true' && steps.tip.outputs.is_tip == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git fetch --quiet --force origin "refs/tags/${VERSION}:refs/tags/${VERSION}"
+          tagged=$(git rev-parse "refs/tags/${VERSION}^{commit}")
+          tip=$(git ls-remote origin "refs/heads/${GITHUB_REF_NAME}" | cut -f1)
+          echo "tag ${VERSION}: ${tagged}, pushed: ${GITHUB_SHA}, ${GITHUB_REF_NAME}: ${tip}"
+          if [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::tag ${VERSION} points to ${tagged}, not to the pushed commit ${GITHUB_SHA}"
+            exit 1
+          fi
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::error::${GITHUB_REF_NAME} moved to ${tip} while ${VERSION} was tagged on ${GITHUB_SHA}: what came after is not in ${VERSION}, bump Config/module.xml"
+            exit 1
+          fi
