@@ -256,6 +256,39 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertSame(GenerationLog::STATUS_INVALID, $this->lastStatus($page));
     }
 
+    public function testADocumentWithoutASectionIsSentBackForABrief(): void
+    {
+        $page = $this->createPage('Page vide', published: false);
+        $this->api
+            ->answer(FakeAiGateway::response('{"version":1,"sections":[]}'))
+            ->answer(FakeAiGateway::response(self::document([
+                ['id' => 'intro', 'component' => 'cms:richtext', 'props' => ['html' => '<p>La crème du quotidien.</p>']],
+            ])));
+
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Un article sur la crème.')));
+
+        self::assertSame(['intro'], array_map(static fn ($section) => $section->id, $result->document->sections), 'The page is the one of the second answer.');
+        self::assertCount(2, $this->api->requests, 'The empty document was sent back once.');
+        $correction = $this->api->requests[1]->messages[\count($this->api->requests[1]->messages) - 1]->content;
+        self::assertStringContainsString(PageGenerator::EMPTY_DOCUMENT, $correction);
+    }
+
+    public function testADocumentWithoutASectionThreeTimesFailsTheBrief(): void
+    {
+        $page = $this->createPage('Page toujours vide', published: false);
+        $empty = '{"version":1,"sections":[]}';
+        $this->api->answer(FakeAiGateway::response($empty))->answer(FakeAiGateway::response($empty))->answer(FakeAiGateway::response($empty));
+
+        try {
+            $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Un article sur la crème.')));
+            self::fail('A brief answered by no section is not a page written.');
+        } catch (InvalidGenerationException $exception) {
+            self::assertSame([PageGenerator::EMPTY_DOCUMENT], $exception->problems);
+        }
+
+        self::assertSame(GenerationLog::STATUS_INVALID, $this->lastStatus($page));
+    }
+
     public function testARefusalOfTheModelIsSaidAndLogged(): void
     {
         $page = $this->createPage('Page refusée', published: false);
