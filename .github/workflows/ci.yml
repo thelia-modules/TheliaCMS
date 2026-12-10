@@ -183,6 +183,28 @@ jobs:
           fi
           composer require --no-update --no-scripts --no-audit "${themes[@]}" "${deps[@]}"
 
+      - name: Ignore the advisories the module ignores
+        # Composer refuses to install a version an advisory names, and reads
+        # only the config of the root package: Thelia takes the advisories the
+        # module ignores, with their reason (config.policy of its composer.json).
+        run: |
+          # shellcheck disable=SC2016
+          php -r '
+            $module = json_decode(file_get_contents("local/modules/TheliaCMS/composer.json"), false, 512, JSON_THROW_ON_ERROR);
+            $ignored = (array) ($module->config->policy->advisories->{"ignore-id"} ?? []);
+            if ([] === $ignored) {
+                echo "The module ignores no advisory", PHP_EOL;
+                exit;
+            }
+            $composer = json_decode(file_get_contents("composer.json"), false, 512, JSON_THROW_ON_ERROR);
+            $composer->config ??= new stdClass();
+            $composer->config->policy ??= new stdClass();
+            $composer->config->policy->advisories ??= new stdClass();
+            $composer->config->policy->advisories->{"ignore-id"} = (object) [...(array) ($composer->config->policy->advisories->{"ignore-id"} ?? []), ...$ignored];
+            file_put_contents("composer.json", json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL);
+            echo "Advisories ignored: ", implode(", ", array_keys($ignored)), PHP_EOL;
+          '
+
       - name: Locate the Composer download cache
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
