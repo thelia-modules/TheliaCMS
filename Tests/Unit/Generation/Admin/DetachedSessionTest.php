@@ -56,12 +56,15 @@ final class DetachedSessionTest extends TestCase
         [$request] = $this->requestClosedBeforeTheStream();
         $session = $request->getSession();
 
+        $failure = null;
+
         try {
             DetachedSession::run($request, static fn (): never => throw new \RuntimeException('the model failed'));
-            self::fail('The failure of the call goes through.');
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $exception) {
+            $failure = $exception;
         }
 
+        self::assertInstanceOf(\RuntimeException::class, $failure, 'The failure of the call goes through.');
         self::assertSame($session, $request->getSession());
     }
 
