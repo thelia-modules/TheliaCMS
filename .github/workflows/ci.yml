@@ -183,6 +183,13 @@ jobs:
           fi
           composer require --no-update --no-scripts --no-audit "${themes[@]}" "${deps[@]}"
 
+      - name: Install without blocking the versions an advisory names
+        # thelia/core holds api-platform/* on 4.3, whose advisories are fixed
+        # in 4.4 only, and Composer refuses a version an advisory names: none
+        # of 4.3 would install. An install for the tests is never deployed; the
+        # audit job still resolves the module with the blocking on.
+        run: composer config --no-plugins --json policy.advisories.block false
+
       - name: Locate the Composer download cache
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
