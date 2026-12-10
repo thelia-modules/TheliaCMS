@@ -7,6 +7,14 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- **A brief answered without a section is no longer a page written.** The model
+  could answer a brief with a document holding no section: the history said
+  "Written" and the page stayed empty. The answer is now sent back like any
+  document that cannot be stored, and the brief fails if the model still
+  writes no section after the corrections.
+
 ## [2.43.2] - 2026-12-08
 
 ### Fixed
