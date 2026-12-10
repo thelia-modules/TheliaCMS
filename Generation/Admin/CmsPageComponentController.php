@@ -129,11 +129,11 @@ final readonly class CmsPageComponentController
         set_time_limit(0);
 
         if (str_contains((string) $request->headers->get('Accept'), 'text/event-stream')) {
-            return $this->stream($generation, $screen);
+            return $this->stream($request, $generation, $screen);
         }
 
         try {
-            $result = $this->generator->generate($generation);
+            $result = DetachedSession::run($request, fn () => $this->generator->generate($generation));
         } catch (GenerationException $exception) {
             if (null === $exception->logId) {
                 $this->support->flash($request, 'danger', $exception->getMessage());
@@ -218,7 +218,7 @@ final readonly class CmsPageComponentController
      * same events as a page being written, then the address of the screen
      * with the candidate, where the outcome is read from the ledger.
      */
-    private function stream(ComponentRequest $generation, string $screen): StreamedResponse
+    private function stream(Request $request, ComponentRequest $generation, string $screen): StreamedResponse
     {
         $events = new GenerationStream(
             fn (string $message, array $parameters): string => $this->support->translate($message, $parameters),
@@ -228,7 +228,7 @@ final readonly class CmsPageComponentController
             ],
         );
 
-        return new StreamedResponse(function () use ($events, $generation, $screen): void {
+        return new StreamedResponse(function () use ($request, $events, $generation, $screen): void {
             // The editor closing the tab must not kill a call the site pays
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
@@ -236,7 +236,7 @@ final readonly class CmsPageComponentController
             $events->start($this->support->translate('The generator is reading the request.'));
 
             try {
-                $result = $this->generator->generate($generation, $events);
+                $result = DetachedSession::run($request, fn () => $this->generator->generate($generation, $events));
             } catch (GenerationException $exception) {
                 $events->error($exception->getMessage(), null === $exception->logId ? null : self::withCandidate($screen, $exception->logId));
 

@@ -74,11 +74,11 @@ final readonly class GenerationRunner
         set_time_limit(0);
 
         if (self::wantsAStream($request)) {
-            return $this->stream($generation, $save, $screenUrl);
+            return $this->stream($request, $generation, $save, $screenUrl);
         }
 
         try {
-            $result = $this->generator->generate($generation);
+            $result = DetachedSession::run($request, fn () => $this->generator->generate($generation));
             $header = $save($result->document, $result->provenance, $result->alongside());
         } catch (GenerationException $exception) {
             if (null === $exception->logId) {
@@ -122,11 +122,11 @@ final readonly class GenerationRunner
     /**
      * @param \Closure(Document, AiProvenance|null, Alongside): (HeaderOutcome|null) $save
      */
-    private function stream(GenerationRequest $generation, \Closure $save, string $screenUrl): StreamedResponse
+    private function stream(Request $request, GenerationRequest $generation, \Closure $save, string $screenUrl): StreamedResponse
     {
         $events = new GenerationStream(fn (string $message, array $parameters): string => $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME));
 
-        $response = new StreamedResponse(function () use ($events, $generation, $save, $screenUrl): void {
+        $response = new StreamedResponse(function () use ($request, $events, $generation, $save, $screenUrl): void {
             // The editor closing the tab must not kill a call the site pays
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
@@ -134,7 +134,7 @@ final readonly class GenerationRunner
             $events->start($this->translator->trans('The generator is reading the brief.', [], TheliaCMS::DOMAIN_NAME));
 
             try {
-                $result = $this->generator->generate($generation, $events);
+                $result = DetachedSession::run($request, fn () => $this->generator->generate($generation, $events));
                 $header = $save($result->document, $result->provenance, $result->alongside());
             } catch (GenerationException $exception) {
                 $events->error($exception->getMessage(), null === $exception->logId ? null : self::withOutcome($screenUrl, $exception->logId));
