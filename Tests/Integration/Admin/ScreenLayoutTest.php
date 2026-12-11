@@ -64,13 +64,13 @@ final class ScreenLayoutTest extends AdminScreenTestCase
     {
         $screen = $this->screen('/admin/folders');
 
-        self::assertSame(1, $screen->filterXPath('//*[@data-testid="bo-nav-cms"]/a[contains(concat(" ", normalize-space(@class), " "), " active ")]')->count(), 'The folders are reached from the CMS section: it shows where the editor is.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="bo-nav-cms"]/button[contains(concat(" ", normalize-space(@class), " "), " active ")]')->count(), 'The folders are reached from the CMS section: it shows where the editor is.');
     }
 
     public function testTheSectionIsNotOpenOnAnotherScreenOfTheShop(): void
     {
         $screen = $this->screen('/admin');
 
-        self::assertSame(0, $screen->filterXPath('//*[@data-testid="bo-nav-cms"]/a[contains(concat(" ", normalize-space(@class), " "), " active ")]')->count());
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="bo-nav-cms"]/button[contains(concat(" ", normalize-space(@class), " "), " active ")]')->count());
     }
 }
