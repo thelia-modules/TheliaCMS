@@ -7,6 +7,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- The CMS section of the back-office menu opens with a button, like the sections of the theme: a screen reader announces it as a control that expands a list, not as a link.
+
 ## [3.1.0] - 2026-12-10
 
 The content screen written as a conversation, with `openstudio/cms-bundle` 1.1.0.

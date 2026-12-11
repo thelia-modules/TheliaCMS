@@ -2,12 +2,13 @@
    class names mirror the theme's own sections so it does not read as bolted on. #}
 {# `order` rather than a theme override: the sidebar is a flex column, and on a
    showcase site this section belongs at the top of it. #}
+{# The section opens with a button, like those of the theme: it opens a list, it leads nowhere. #}
 <li class="nav-item" data-testid="bo-nav-cms"{% if is_first %} style="order: -1"{% endif %}>
-    <a href="#bo-nav-cms-collapse" data-bs-toggle="collapse" aria-expanded="{{ is_active ? 'true' : 'false' }}" class="nav-link bo-side-nav__toggle {{ is_active ? 'active' : '' }}">
+    <button type="button" data-bs-toggle="collapse" data-bs-target="#bo-nav-cms-collapse" aria-controls="bo-nav-cms-collapse" aria-expanded="{{ is_active ? 'true' : 'false' }}" class="nav-link bo-side-nav__toggle w-100 text-start {{ is_active ? 'active' : '' }}">
         <i class="bi bi-layout-text-window me-2" aria-hidden="true"></i>
         {{ section_label }}
         <i class="bi bi-chevron-right ms-auto bo-side-nav__chevron" aria-hidden="true"></i>
-    </a>
+    </button>
     <ul class="nav flex-column collapse {{ is_active ? 'show' : '' }}" id="bo-nav-cms-collapse">
 {% for entry in entries_before_folders %}
                     <li class="nav-item">
