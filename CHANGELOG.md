@@ -29,6 +29,9 @@ The content screen written as a conversation, with `openstudio/cms-bundle` 1.1.0
 - Requires `openstudio/cms-bundle` `^1.1.0`: the thread of a page, a back office that no longer waits for a call to the
   model, and a brief answered without a section sent back to the model (see the CHANGELOG of the bundle). The bundle 1.1.0
   refuses a module before 3.1.0, whose ledger lacks the two columns.
+- Requires `thelia/core` `^3.4.2`: Composer refuses 3.4.0, named by the advisory `PKSA-52xt-ph4s-d3kw` (fixed in 3.4.1),
+  and 3.4.1 still holds API Platform on 4.3, whose advisories are fixed in 4.4 only. 3.4.2 accepts API Platform 4.4.11, so
+  the module no longer ignores the advisories `PKSA-8n97-592t-zqn7` and `PKSA-ynkn-ffpp-t7kj`.
 
 ## [3.0.0] - 2026-12-09
 

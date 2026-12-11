@@ -48,7 +48,7 @@ php Thelia cache:clear
 
 `dev-main` works too, and is what to use to follow the branch.
 
-The module needs Thelia 3.4.0 or later. Composer pulls in TheliaLibrary.
+The module needs Thelia 3.4.2 or later. Composer pulls in TheliaLibrary.
 Nothing has to be built: the module ships no compiled asset beyond its
 stylesheet. The generator goes through the AI layer of Thelia: the provider,
 the key, the model and the budget are set in the AI settings of Thelia, never
