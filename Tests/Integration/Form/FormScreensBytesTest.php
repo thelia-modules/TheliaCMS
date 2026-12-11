@@ -31,6 +31,9 @@ final class FormScreensBytesTest extends AdminScreenTestCase
 {
     use ReadsStoredForms;
 
+    /** The theme marks <main> as the target of its skip link from 3.5: the screens compare without it. */
+    private const string SKIP_LINK_TARGET = ' id="bo-main-content" tabindex="-1"';
+
     private const string FIXTURES = __DIR__.'/../../Fixtures/admin-screens/';
 
     /** @var array{form: int, fields: list<int>, answers: list<int>} the ids of the records of the test, filled by fixtures() */
@@ -178,7 +181,7 @@ final class FormScreensBytesTest extends AdminScreenTestCase
 
         foreach (['#<title>.*?</title>#s', '#<body[^>]*>#', '#<main\b.*?</main>#s'] as $pattern) {
             if (1 === preg_match($pattern, $html, $found)) {
-                $parts[] = $found[0];
+                $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
             }
         }
 

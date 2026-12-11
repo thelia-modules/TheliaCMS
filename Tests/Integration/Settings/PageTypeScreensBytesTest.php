@@ -27,6 +27,9 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
  */
 final class PageTypeScreensBytesTest extends AdminScreenTestCase
 {
+    /** The theme marks <main> as the target of its skip link from 3.5: the screens compare without it. */
+    private const string SKIP_LINK_TARGET = ' id="bo-main-content" tabindex="-1"';
+
     private const string FIXTURES = __DIR__.'/../../Fixtures/admin-screens/';
 
     private const string FULL = 'bytes-recipe';
@@ -96,7 +99,7 @@ final class PageTypeScreensBytesTest extends AdminScreenTestCase
 
         foreach (['#<title>.*?</title>#s', '#<body[^>]*>#', '#<main\b.*?</main>#s'] as $pattern) {
             if (1 === preg_match($pattern, $html, $found)) {
-                $parts[] = $found[0];
+                $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
             }
         }
 
