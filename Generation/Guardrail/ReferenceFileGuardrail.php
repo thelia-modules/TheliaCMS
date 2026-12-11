@@ -119,7 +119,7 @@ final readonly class ReferenceFileGuardrail implements AiGuardrailInterface, AiG
         }
 
         try {
-            $verdict = $this->judge->judge($request->usageId, self::isFirstTurn($request), self::requestOf($request), $documents, $request->correlationId);
+            $verdict = $this->judge->judge($request->usageId, self::awaitsTheModel($request), self::requestOf($request), $documents, $request->correlationId);
         } catch (GatewayRefusal $refusal) {
             // Goes up as the exception of the host it came from.
             throw $refusal->getPrevious() ?? $refusal;
@@ -134,31 +134,31 @@ final readonly class ReferenceFileGuardrail implements AiGuardrailInterface, AiG
     }
 
     /**
-     * A request the model has not answered yet: no message of the assistant.
+     * A request the model has yet to answer: its last message is the user's
+     * (ReferenceFileJudge::awaitsTheModel()).
      */
-    private static function isFirstTurn(AiRequest $request): bool
+    private static function awaitsTheModel(AiRequest $request): bool
     {
-        foreach ($request->messages as $message) {
-            if (AiMessageRole::Assistant === $message->role) {
-                return false;
-            }
-        }
+        $last = $request->messages[\count($request->messages) - 1] ?? null;
 
-        return true;
+        return null !== $last && AiMessageRole::User === $last->role;
     }
 
     /**
-     * What the editor asked: the first message of the user, which the
-     * generator writes from the site, the page and the brief.
+     * What the editor asked: the last message of the user, which the
+     * generator writes from the site, the page and the brief, after the
+     * earlier turns of the thread of the page.
      */
     private static function requestOf(AiRequest $request): string
     {
+        $asked = '(no request)';
+
         foreach ($request->messages as $message) {
             if (AiMessageRole::User === $message->role && '' !== trim($message->content)) {
-                return $message->content;
+                $asked = $message->content;
             }
         }
 
-        return '(no request)';
+        return $asked;
     }
 }

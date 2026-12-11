@@ -732,7 +732,9 @@
         carry no foreign key: a generation for a page the site later deleted
         is still a cost. `log_id` is the row of `ai_usage_log` of the core that
         holds the last request of the call, and carries no foreign key either:
-        the core may purge its log.
+        the core may purge its log. `reply` is what the model told the editor
+        for a turn of the thread of a page (ADR 23), `changed_sections` the
+        ids of the sections the turn changed (JSON).
     -->
     <table name="cms_page_generation" namespace="TheliaCMS\Model">
         <column autoIncrement="true" name="id" primaryKey="true" required="true" type="INTEGER"/>
@@ -766,6 +768,8 @@
         <column name="tools" type="CLOB"/>
         <column name="created_by" type="INTEGER"/>
         <column name="running_claim" type="TINYINT"/>
+        <column name="reply" type="LONGVARCHAR"/>
+        <column name="changed_sections" type="CLOB"/>
 
         <index name="idx_cms_page_generation_target">
             <index-column name="target_type"/>
