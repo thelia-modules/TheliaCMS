@@ -79,7 +79,6 @@
 </script>
 
 === layout.head.bottom
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"http://localhost/#business","name":"","description":"","url":"http://localhost/","address":{"@type":"PostalAddress","streetAddress":"","addressLocality":null,"postalCode":null,"addressCountry":"FR"}}</script>
 <script>head();</script><link rel="stylesheet" href="/cms/blocks.css?v=431cc8b192d3"><link rel="stylesheet" href="/cms/site-components.css?v=6ef00315c6e5"><link rel="stylesheet" href="/cms/site-styles.css?v=e2b1c582e741">
 === layout.body.top
 <template data-cms-consent="analytics"><noscript>top</noscript></template>

@@ -187,19 +187,22 @@ final class ContentScreenTest extends AdminScreenTestCase
         self::assertSame(1, $screen->filter('[data-testid="cms-content-frame"]')->count(), 'The draft is previewed in the theme.');
         self::assertSame(['hero', 'faq'], $screen->filter('[data-testid="cms-content-sections"] li[data-section]')->each(static fn (Crawler $item): string => (string) $item->attr('data-section')));
         self::assertStringContainsString('Nos services', $screen->filter('[data-testid="cms-content-sections"] li[data-section]')->first()->text(), 'A section is quoted by its title.');
-        self::assertSame(1, $screen->filter('[data-testid="cms-content-history"] tbody tr')->count(), 'The history lists the call.');
-        self::assertSame(2, $screen->filter('form[data-cms-generate] input[name$="[section]"]')->count(), 'Every section has its rewrite form.');
+        self::assertSame(1, $screen->filter('[data-testid="cms-content-thread"] .cms-thread__ask')->count(), 'The thread opens on the brief.');
+        self::assertSame(1, $screen->filter('[data-testid="cms-content-thread"] .cms-thread__reply')->count(), 'What came of it follows.');
+        self::assertSame(['hero', 'faq'], $screen->filter('[data-testid="cms-content-thread"] .cms-thread__changed [data-cms-show-section]')->each(static fn (Crawler $button): string => (string) $button->attr('data-cms-show-section')), 'A brief changed every section.');
+        self::assertSame(2, $screen->filter('[data-testid="cms-content-sections"] form[data-cms-generate] input[name$="[section]"]')->count(), 'Every section has its rewrite form.');
+        self::assertSame(1, $screen->filter('[data-testid="cms-content-change"] input[name="cms_change[section]"][disabled]')->count(), 'The input of the thread aims at a section only once one is picked.');
         self::assertSame(1, $screen->filter('dialog#cms-section-rewrite-hero form[data-cms-generate]')->count(), 'The rewrite form of a section is in a dialog.');
         self::assertSame('cms-section-rewrite-hero', $screen->filter('[data-testid="cms-section-rewrite-open-hero"]')->attr('commandfor'), 'Its button opens that dialog.');
         self::assertSame('Une page qui présente nos services de conseil.', $screen->filter('[data-testid="cms-content-brief-dialog"] textarea')->text(), 'The brief is back in its form, in a dialog, to be corrected rather than typed again.');
         self::assertSame('Une page qui présente nos services de conseil.', $screen->filter('[data-testid="cms-content-brief-recall"]')->text(), 'The screen recalls the brief in a few lines.');
-        self::assertStringContainsString('direct', $screen->filter('[data-testid="cms-content-brief"] .cms-content__brief-meta')->text());
+        self::assertStringContainsString('direct', $screen->filter('[data-testid="cms-content-thread"] .cms-thread__ask--brief')->text());
         self::assertSame('cms-content-brief-dialog', $screen->filter('[data-testid="cms-content-brief-open"]')->attr('commandfor'));
         self::assertSame('direct', $screen->filter('[data-testid="cms-content-brief"] input[name="cms_brief[tone]"]')->attr('value'));
         self::assertSame('{"text":"Une page qui présente nos services de conseil.","tone":"direct","audience":null}', CmsPageGenerationQuery::create()->filterByTargetId($page->getId())->findOne()?->getBrief());
     }
 
-    public function testTheHistoryListsTheWebPagesACallRead(): void
+    public function testTheThreadListsTheWebPagesACallRead(): void
     {
         $page = $this->createPage('Notre histoire', published: false);
         $url = $this->url($page->getId());
@@ -221,7 +224,7 @@ final class ContentScreenTest extends AdminScreenTestCase
         self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
         self::assertStringContainsString('Fondée en 1987 à Lyon.', $this->api->requests[1]->untrustedContents[0]->content, 'The page read reaches the model as data.');
 
-        $pages = $this->screen((string) $this->client->getResponse()->headers->get('Location'))->filter('[data-testid="cms-content-history-pages"]');
+        $pages = $this->screen((string) $this->client->getResponse()->headers->get('Location'))->filter('[data-testid^="cms-thread-pages-"]');
 
         self::assertSame(1, $pages->count(), 'The call lists the pages it read.');
         self::assertStringContainsString('2 web page(s) read', $pages->filter('summary')->text());
@@ -412,7 +415,7 @@ final class ContentScreenTest extends AdminScreenTestCase
         self::assertStringContainsString('<h2>Refused</h2>', (string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftHtml(), 'The draft was left as it was.');
     }
 
-    public function testTheHistoryLineSaysWhatTheCallNeeded(): void
+    public function testTheThreadSaysWhatTheCallNeeded(): void
     {
         $page = $this->createPage('Details', published: false);
         $unknown = self::document([['id' => 'x', 'component' => 'Cms:Nothing', 'props' => []]]);
@@ -425,13 +428,13 @@ final class ContentScreenTest extends AdminScreenTestCase
         $form['cms_brief[text]'] = 'A page with details.';
         $this->send('POST', $form->getUri(), $form->getPhpValues());
 
-        $line = $this->screen($this->url($page->getId()))->filter('[data-testid="cms-content-history-details"]');
+        $line = $this->screen($this->url($page->getId()))->filter('[data-testid^="cms-thread-cost-"]');
 
         self::assertSame(1, $line->count());
-        self::assertMatchesRegularExpression('/^1 correction\(s\), search_pages ×2$/', trim($line->text()));
+        self::assertMatchesRegularExpression('/ · 1 correction\(s\), search_pages ×2$/', trim($line->text()));
     }
 
-    public function testARunningCallAndAnInterruptedOneHaveTheirOwnLabelsInTheHistory(): void
+    public function testARunningCallAndAnInterruptedOneSayWhatBecameOfThemInTheThread(): void
     {
         $page = $this->createPage('Labels', published: false);
         $log = $this->getService(GenerationLog::class);
@@ -441,9 +444,12 @@ final class ContentScreenTest extends AdminScreenTestCase
         $dead = $log->begin($request, 'prompt');
         CmsPageGenerationQuery::create()->filterById($dead)->update(['UpdatedAt' => date('Y-m-d H:i:s', time() - 3600)]);
 
-        $badges = $this->screen($this->url($page->getId()))->filter('[data-testid="cms-content-history"] tbody .badge')->each(static fn (Crawler $badge): string => trim($badge->text()));
+        $replies = $this->screen($this->url($page->getId()))->filter('[data-testid="cms-content-thread"] [data-testid^="cms-thread-reply-"]');
 
-        self::assertSame(['Interrupted', 'Running'], $badges, 'The latest call first: the one that died, then the one still running.');
+        self::assertSame(2, $replies->count());
+        self::assertStringContainsString('Still being written', $replies->eq(0)->text(), 'The oldest first: the call still running.');
+        self::assertSame('status', $replies->eq(0)->attr('role'));
+        self::assertStringContainsString('interrupted before it ended', $replies->eq(1)->text(), 'Then the one that died.');
     }
 
     public function testACutAnswerAskedAgainIsAnEventOfTheStream(): void
@@ -525,7 +531,7 @@ final class ContentScreenTest extends AdminScreenTestCase
         self::assertStringContainsString($missing, $warning->text());
         self::assertSame('true', $warning->attr('data-cms-toast-permanent-value'), 'A list of what is missing stays until it is closed.');
         self::assertSame(0, $screen->filter('[data-testid="cms-builder-flash-success"]')->count());
-        self::assertStringContainsString('2 thing(s) of the brief left out', $screen->filter('[data-testid="cms-content-history-left-out"] summary')->text(), 'The history keeps it once the notice is gone.');
+        self::assertStringContainsString('2 thing(s) of the request left out', $screen->filter('[data-testid^="cms-thread-left-out-"] summary')->text(), 'The thread keeps it once the notice is gone.');
         self::assertStringContainsString('"left_out":{"type":"array"', json_encode($this->api->requests[0]->outputSchema?->schema, \JSON_THROW_ON_ERROR), 'The model is given where to say it.');
     }
 

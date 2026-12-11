@@ -1,7 +1,7 @@
 <title>Edit content - Thelia</title>
 <body class="bg-body-secondary" data-testid="cms-page-content" data-controller="bootstrap-bridge bo-post-link">
                                 <div class="cms-content" data-cms-content data-cms-draft-version="3" data-cms-picker-locale="en_US"
-         data-cms-content-labels="{&quot;working&quot;:&quot;Writing\u2026&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;,&quot;network&quot;:&quot;The generator could not be reached. Check the connection and try again.&quot;,&quot;leaving&quot;:&quot;A generation is running. Leaving the screen does not stop it, but you will not see it finish.&quot;,&quot;close&quot;:&quot;Close&quot;,&quot;remove&quot;:&quot;Remove this section from the draft? Its text is lost unless the draft is written again.&quot;,&quot;add&quot;:&quot;Add a section&quot;,&quot;edit&quot;:&quot;Edit&quot;,&quot;delete&quot;:&quot;Delete&quot;,&quot;restore&quot;:&quot;Put this draft back? The current draft is kept in its place.&quot;,&quot;discard&quot;:&quot;Leave without saving? What you typed is lost.&quot;,&quot;unsent&quot;:&quot;Changes typed in a form are not saved.&quot;,&quot;save&quot;:&quot;Save&quot;,&quot;cancel&quot;:&quot;Cancel&quot;,&quot;inline&quot;:&quot;Double-click to edit this text where it stands&quot;,&quot;ratios&quot;:&quot;Proportions&quot;,&quot;imageRatio&quot;:&quot;Ratio of the image&quot;,&quot;kept&quot;:&quot;Centre %x% % \/ %y% %, zoom %zoom% %&quot;,&quot;keptCentre&quot;:&quot;Centre %x% % \/ %y% %&quot;,&quot;framing&quot;:&quot;Kept part of the picture&quot;,&quot;iconChoose&quot;:&quot;Choose an icon&quot;,&quot;iconSearch&quot;:&quot;Search an icon&quot;,&quot;iconTheme&quot;:&quot;Theme&quot;,&quot;iconCms&quot;:&quot;CMS&quot;,&quot;iconNone&quot;:&quot;No icon&quot;,&quot;iconEmpty&quot;:&quot;No icon matches.&quot;,&quot;emptyImage&quot;:&quot;No picture chosen yet&quot;,&quot;emptySection&quot;:&quot;Nothing to show yet&quot;}">
+         data-cms-content-labels="{&quot;working&quot;:&quot;Writing\u2026&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;,&quot;network&quot;:&quot;The generator could not be reached. Check the connection and try again.&quot;,&quot;leaving&quot;:&quot;A generation is running. Leaving the screen does not stop it, but you will not see it finish.&quot;,&quot;close&quot;:&quot;Close&quot;,&quot;remove&quot;:&quot;Remove this section from the draft? Its text is lost unless the draft is written again.&quot;,&quot;add&quot;:&quot;Add a section&quot;,&quot;edit&quot;:&quot;Edit&quot;,&quot;delete&quot;:&quot;Delete&quot;,&quot;restore&quot;:&quot;Put this draft back? The current draft is kept in its place.&quot;,&quot;discard&quot;:&quot;Leave without saving? What you typed is lost.&quot;,&quot;unsent&quot;:&quot;Changes typed in a form are not saved.&quot;,&quot;save&quot;:&quot;Save&quot;,&quot;cancel&quot;:&quot;Cancel&quot;,&quot;inline&quot;:&quot;Double-click to edit this text where it stands&quot;,&quot;ratios&quot;:&quot;Proportions&quot;,&quot;imageRatio&quot;:&quot;Ratio of the image&quot;,&quot;kept&quot;:&quot;Centre %x% % \/ %y% %, zoom %zoom% %&quot;,&quot;keptCentre&quot;:&quot;Centre %x% % \/ %y% %&quot;,&quot;framing&quot;:&quot;Kept part of the picture&quot;,&quot;iconChoose&quot;:&quot;Choose an icon&quot;,&quot;iconSearch&quot;:&quot;Search an icon&quot;,&quot;iconTheme&quot;:&quot;Theme&quot;,&quot;iconCms&quot;:&quot;CMS&quot;,&quot;iconNone&quot;:&quot;No icon&quot;,&quot;iconEmpty&quot;:&quot;No icon matches.&quot;,&quot;emptyImage&quot;:&quot;No picture chosen yet&quot;,&quot;emptySection&quot;:&quot;Nothing to show yet&quot;,&quot;ask&quot;:&quot;Ask about it&quot;,&quot;aimed&quot;:&quot;Section: %section%&quot;}">
         <header class="cms-content__bar">
             <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@PAGE@?edit_language_id=2" data-testid="cms-content-back">
                 Back to settings
@@ -145,136 +145,148 @@
 
 
         <div class="cms-content__stage">
-            <aside class="cms-content__panel" aria-label="Writing the content">
-                                <div class="cms-content__panel-top mb-2">
-                                            <p class="small mb-0 ms-auto">
-                            <a href="/admin/cms/documentation#content" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
-                                <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
-                            </a>
-                        </p>
-                                    </div>
-                
-                
-                                
-                                
-                                                <section class="cms-content__section" data-testid="cms-content-brief">
-                                                                        <button type="button" class="btn btn-sm btn-outline-primary" command="show-modal" commandfor="cms-content-brief-dialog" data-cms-dialog-open data-testid="cms-content-brief-open">
-                                <i class="bi bi-stars" aria-hidden="true"></i> Write it again from a brief
-                            </button>
-                                                                        <dialog class="cms-content__edit" id="cms-content-brief-dialog" aria-labelledby="cms-content-brief-title" data-testid="cms-content-brief-dialog">
-                            <div class="cms-content__add-head">
-                                <h2 class="cms-content__heading mb-0" id="cms-content-brief-title">Write it again from a brief</h2>
-                                <form method="dialog">
-                                    <button type="submit" class="btn-close" aria-label="Close"></button>
-                                </form>
-                            </div>
-                                                                                                                    <div class="alert alert-warning small" role="note" data-testid="cms-content-brief-replaces">
-                            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-                            <strong>The draft and its 2 section(s) will be replaced.</strong>
-                            Writing from a brief starts the page over: nothing of the current draft is kept. To change parts of it, ask for a change or edit its sections.
-                        </div>
-                                                                                                    <form name="cms_brief" method="post" action="/admin/cms/pages/@PAGE@/content/generate?edit_language_id=2" data-cms-generate="" novalidate="novalidate" data-cms-confirm="Replace the whole draft? Its 2 section(s) will be lost." enctype="multipart/form-data">
-                        <input type="hidden" name="draft_version" value="3">
+                                                            <aside class="cms-content__panel cms-content__panel--split" aria-label="Writing the content" data-cms-panel>
+                <div class="cms-content__panel-head">
+                                        <div class="cms-content__panel-top mb-2">
+                                                    <p class="small mb-0 ms-auto">
+                                <a href="/admin/cms/documentation#content" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
+                                    <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+                                </a>
+                            </p>
+                                            </div>
+                    <div class="cms-content__tabs" role="tablist" aria-label="The panel">
+                                                    <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-thread" aria-controls="cms-content-pane-thread" aria-selected="true" data-cms-tab="thread" data-testid="cms-content-tab-thread">
+                                <i class="bi bi-chat-left-text" aria-hidden="true"></i> Writing                            </button>
+                                                    <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-sections" aria-controls="cms-content-pane-sections" aria-selected="false" tabindex="-1" data-cms-tab="sections" data-testid="cms-content-tab-sections">
+                                <i class="bi bi-list-ol" aria-hidden="true"></i> Sections <span class="cms-content__tab-count">2</span>                            </button>
+                                                    <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-drafts" aria-controls="cms-content-pane-drafts" aria-selected="false" tabindex="-1" data-cms-tab="drafts" data-testid="cms-content-tab-drafts">
+                                <i class="bi bi-clock-history" aria-hidden="true"></i> Drafts                            </button>
+                                            </div>
+                </div>
 
-                        <input type="hidden" name="_token" value="TOKEN">
-                        <div class="mb-3"><label for="cms_brief_text" class="form-label required">
+                <div class="cms-content__panel-body" data-cms-panel-body>
+                    
+                    
+                                        
+                                        
+                    
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-thread" aria-labelledby="cms-content-tab-thread" data-cms-pane="thread" data-testid="cms-content-thread">
+                            <ol class="cms-thread" data-cms-thread>
+                    <li class="cms-thread__start" data-testid="cms-thread-start">
+                <span>This draft was not written from a brief: a brief writes it again and starts a thread.</span>
+                                    <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" command="show-modal" commandfor="cms-content-brief-dialog" data-cms-dialog-open data-testid="cms-content-brief-open">
+                        <i class="bi bi-stars" aria-hidden="true"></i> New brief
+                    </button>
+                            </li>
+                                            <li class="cms-thread__note" data-testid="cms-thread-turn-ROW">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    <span>
+                        Admin Test changed by hand:
+                                    <button type="button" class="cms-thread__section" data-cms-show-section="intro" title="Bytes intro A text, corrected.">Bytes intro A text, corrected.</button>
+    
+                        · <time datetime="DATE">DATE</time>
+                    </span>
+                </li>
+                                </ol>
+
+        <div data-testid="cms-content-brief">
+    <dialog class="cms-content__edit" id="cms-content-brief-dialog" aria-labelledby="cms-content-brief-title" data-testid="cms-content-brief-dialog">
+        <div class="cms-content__add-head">
+            <h2 class="cms-content__heading mb-0" id="cms-content-brief-title">Write it again from a brief</h2>
+            <form method="dialog">
+                <button type="submit" class="btn-close" aria-label="Close"></button>
+            </form>
+        </div>
+                                                                                                                <div class="alert alert-warning small" role="note" data-testid="cms-content-brief-replaces">
+                                <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                                <strong>The draft and its 2 section(s) will be replaced.</strong>
+                                Writing from a brief starts the page over: nothing of the current draft is kept. To change parts of it, ask for a change or edit its sections.
+                            </div>
+                                                                                                                        <form name="cms_brief" method="post" action="/admin/cms/pages/@PAGE@/content/generate?edit_language_id=2" data-cms-generate="" novalidate="novalidate" data-cms-confirm="Replace the whole draft? Its 2 section(s) will be lost." enctype="multipart/form-data">
+                            <input type="hidden" name="draft_version" value="3">
+
+                            <input type="hidden" name="_token" value="TOKEN">
+                            <div class="mb-3"><label for="cms_brief_text" class="form-label required">
             <span class="bo-form-label__text">What should this page say?</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><textarea id="cms_brief_text" name="cms_brief[text]" required="required" rows="9" placeholder="Who it is for, what it has to say, what the visitor should do next. Facts, figures and names you want in it: the generator invents none." class="form-control"></textarea></div>
-                        <div class="row g-2">
-                            <div class="col-6"><div class="mb-3"><label for="cms_brief_tone" class="form-label">
+                            <div class="row g-2">
+                                <div class="col-6"><div class="mb-3"><label for="cms_brief_tone" class="form-label">
             <span class="bo-form-label__text">Tone</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="cms_brief_tone" name="cms_brief[tone]" placeholder="warm, direct, institutional…" class="form-control" /></div></div>
-                            <div class="col-6"><div class="mb-3"><label for="cms_brief_audience" class="form-label">
+                                <div class="col-6"><div class="mb-3"><label for="cms_brief_audience" class="form-label">
             <span class="bo-form-label__text">Audience</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><input type="text" id="cms_brief_audience" name="cms_brief[audience]" placeholder="families, professionals, first-time buyers…" class="form-control" /></div></div>
-                        </div>
-                        <div class="mb-3 cms-content__field">
+                            </div>
+                            <div class="mb-3 cms-content__field">
         <div class="cms-content__field-head"><label for="cms_brief_reference" class="form-label">
             <span class="bo-form-label__text">A file to write from</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_brief_reference_help"
                         aria-label="About this field">?</button>
                 <span class="cms-content__help" role="tooltip" id="cms_brief_reference_help">A product sheet, a page of the old site, a note: the page takes its facts and texts from it. Say in the brief what you want: the file is only read as material, and a file that gives instructions is refused. PDF, TXT or MD, up to 5 MB and 100,000 characters. The images of a PDF are not read. The file is not kept.</span></div><input type="file" id="cms_brief_reference" name="cms_brief[reference]" accept=".md,.txt,.pdf" data-max-size="5242880" data-max-size-message="The file is larger than 5 MB." data-testid="cms-content-brief-reference" class="form-control" /></div>
-                        <button type="submit" class="btn btn-primary" data-testid="cms-content-generate">
-                            <i class="bi bi-stars" aria-hidden="true"></i> Replace the draft
-                        </button>
-                    </form>
-                
-                        </dialog>
-                                                            </section>
-                
-                                                            <section class="cms-content__section" data-testid="cms-content-change">
-                            <h2 class="cms-content__heading">Ask for a change</h2>
-                            <p class="text-muted small">On the whole draft: the sections the change does not concern are kept as they are.</p>
-                                                        <form name="cms_change" method="post" action="/admin/cms/pages/@PAGE@/content/revise?edit_language_id=2" data-cms-generate="" novalidate="novalidate" enctype="multipart/form-data">
-                                <input type="hidden" name="draft_version" value="3">
+                            <button type="submit" class="btn btn-primary" data-testid="cms-content-generate">
+                                <i class="bi bi-stars" aria-hidden="true"></i> Replace the draft
+                            </button>
+                        </form>
+                    
+    </dialog>
+    </div>
 
-                                <input type="hidden" name="_token" value="TOKEN">
-                                <div class="mb-3"><textarea id="cms_change_text" name="cms_change[text]" required="required" rows="4" placeholder="Make the opening shorter, add a question about delivery, swap the figures for…" class="form-control"></textarea></div>
-                                <div class="mb-3 cms-content__field">
-        <div class="cms-content__field-head"><label for="cms_change_reference" class="form-label">
-            <span class="bo-form-label__text">A file to write from</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_change_reference_help"
-                        aria-label="About this field">?</button>
-                <span class="cms-content__help" role="tooltip" id="cms_change_reference_help">New prices, a product sheet, a note: the change takes its facts and texts from it. Say above what should change: the file is only read as material, and a file that gives instructions is refused. PDF, TXT or MD, up to 5 MB and 100,000 characters. The images of a PDF are not read. The file is not kept.</span></div><input type="file" id="cms_change_reference" name="cms_change[reference]" accept=".md,.txt,.pdf" data-max-size="5242880" data-max-size-message="The file is larger than 5 MB." data-testid="cms-content-change-reference" class="form-control" /></div>
-                                <button type="submit" class="btn btn-outline-primary" data-testid="cms-content-revise">
-                                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Apply the change
-                                </button>
-                            </form>
-                        </section>
-                    
-                    
-                    <section class="cms-content__section" data-testid="cms-content-sections">
-                        <h2 class="cms-content__heading">The sections of the draft</h2>
-                                                                        <ol class="cms-content__sections" data-cms-reorder="/admin/cms/pages/@PAGE@/content/move?edit_language_id=2" data-cms-reorder-token="TOKEN">
-                                                            <li class="cms-content__item" data-section="intro" data-component="cms:richtext" data-cms-section-item>
-                                    <div class="cms-content__item-head">
-                                                                                    <span class="cms-content__item-grip" data-cms-grip title="Drag to move this section" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
-                                                                                <button type="button" class="cms-content__item-locate" data-cms-locate
-                                                title="Show this section in the preview"
-                                                aria-label="Show section 1 in the preview">
-                                            <span class="cms-content__item-rank" aria-hidden="true">1</span>
-                                            <span class="cms-content__item-label" title="cms:richtext">Free text</span>
-                                        </button>
-                                                                                    <div class="cms-content__item-actions">
-                                                                                                                                                                                                    <form method="post" action="/admin/cms/pages/@PAGE@/content/move?edit_language_id=2" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-down-intro">
+                    </div>
+
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-sections" aria-labelledby="cms-content-tab-sections" data-cms-pane="sections" hidden>
+                                                <section class="cms-content__section" data-testid="cms-content-sections">
+                            <h2 class="cms-content__heading">The sections of the draft</h2>
+                                                                                    <ol class="cms-content__sections" data-cms-reorder="/admin/cms/pages/@PAGE@/content/move?edit_language_id=2" data-cms-reorder-token="TOKEN">
+                                                                    <li class="cms-content__item" data-section="intro" data-component="cms:richtext" data-cms-section-name="Bytes intro A text, corrected." data-cms-section-item>
+                                        <div class="cms-content__item-head">
+                                                                                            <span class="cms-content__item-grip" data-cms-grip title="Drag to move this section" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+                                                                                        <button type="button" class="cms-content__item-locate" data-cms-locate
+                                                    title="Show this section in the preview"
+                                                    aria-label="Show section 1 in the preview">
+                                                <span class="cms-content__item-rank" aria-hidden="true">1</span>
+                                                <span class="cms-content__item-label" title="cms:richtext">Free text</span>
+                                            </button>
+                                                                                            <div class="cms-content__item-actions">
+                                                                                                                                                                                                                    <form method="post" action="/admin/cms/pages/@PAGE@/content/move?edit_language_id=2" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-down-intro">
+                                                            <input type="hidden" name="_token" value="TOKEN">
+                                                            <input type="hidden" name="draft_version" value="3">
+
+                                                            <input type="hidden" name="section" value="intro">
+                                                            <input type="hidden" name="direction" value="down">
+                                                            <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Move this section down" aria-label="Move section 1 down">
+                                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                                                                                                                                                                                    <form method="post" action="/admin/cms/pages/@PAGE@/content/duplicate?edit_language_id=2" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-intro">
+                                                            <input type="hidden" name="_token" value="TOKEN">
+                                                            <input type="hidden" name="draft_version" value="3">
+
+                                                            <input type="hidden" name="section" value="intro">
+                                                            <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Duplicate this section" aria-label="Duplicate section 1">
+                                                                <i class="bi bi-copy" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                                                                        <form method="post" action="/admin/cms/pages/@PAGE@/content/remove?edit_language_id=2" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-intro">
                                                         <input type="hidden" name="_token" value="TOKEN">
                                                         <input type="hidden" name="draft_version" value="3">
 
                                                         <input type="hidden" name="section" value="intro">
-                                                        <input type="hidden" name="direction" value="down">
-                                                        <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Move this section down" aria-label="Move section 1 down">
-                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove this section" aria-label="Remove section 1">
+                                                            <i class="bi bi-trash" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
-                                                                                                                                                                                                    <form method="post" action="/admin/cms/pages/@PAGE@/content/duplicate?edit_language_id=2" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-intro">
-                                                        <input type="hidden" name="_token" value="TOKEN">
-                                                        <input type="hidden" name="draft_version" value="3">
-
-                                                        <input type="hidden" name="section" value="intro">
-                                                        <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Duplicate this section" aria-label="Duplicate section 1">
-                                                            <i class="bi bi-copy" aria-hidden="true"></i>
-                                                        </button>
+                                                </div>
+                                                                                    </div>
+                                                                                    <p class="cms-content__item-excerpt">Bytes intro A text, corrected.</p>
+                                                                                                                                                                    <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-edit-intro" data-cms-edit-open data-testid="cms-section-edit-open-intro">
+                                                Edit by hand
+                                            </button>
+                                            <dialog class="cms-content__edit" id="cms-section-edit-intro" aria-labelledby="cms-section-edit-title-intro" data-cms-edit data-testid="cms-section-edit-intro">
+                                                <div class="cms-content__add-head">
+                                                    <h2 class="cms-content__heading mb-0" id="cms-section-edit-title-intro">
+                                                        1. Free text
+                                                    </h2>
+                                                    <form method="dialog">
+                                                        <button type="submit" class="btn-close" aria-label="Close"></button>
                                                     </form>
-                                                                                                <form method="post" action="/admin/cms/pages/@PAGE@/content/remove?edit_language_id=2" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-intro">
-                                                    <input type="hidden" name="_token" value="TOKEN">
-                                                    <input type="hidden" name="draft_version" value="3">
-
-                                                    <input type="hidden" name="section" value="intro">
-                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove this section" aria-label="Remove section 1">
-                                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                                                            </div>
-                                                                            <p class="cms-content__item-excerpt">Bytes introA text, corrected.</p>
-                                                                                                                                                    <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-edit-intro" data-cms-edit-open data-testid="cms-section-edit-open-intro">
-                                            Edit by hand
-                                        </button>
-                                        <dialog class="cms-content__edit" id="cms-section-edit-intro" aria-labelledby="cms-section-edit-title-intro" data-cms-edit data-testid="cms-section-edit-intro">
-                                            <div class="cms-content__add-head">
-                                                <h2 class="cms-content__heading mb-0" id="cms-section-edit-title-intro">
-                                                    1. Free text
-                                                </h2>
-                                                <form method="dialog">
-                                                    <button type="submit" class="btn-close" aria-label="Close"></button>
-                                                </form>
-                                            </div>
-                                            
+                                                </div>
+                                                
 
 
 
@@ -472,90 +484,90 @@
     </div>
 </form>
 
-                                        </dialog>
-                                                                                                                <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-rewrite-intro" data-cms-dialog-open data-testid="cms-section-rewrite-open-intro">
-                                            Rewrite this section
-                                        </button>
-                                        <dialog class="cms-content__edit" id="cms-section-rewrite-intro" aria-labelledby="cms-section-rewrite-title-intro" data-cms-rewrite data-testid="cms-section-rewrite-intro">
-                                            <div class="cms-content__add-head">
-                                                <h2 class="cms-content__heading mb-0" id="cms-section-rewrite-title-intro">
-                                                    1. Free text
-                                                </h2>
-                                                <form method="dialog">
-                                                    <button type="submit" class="btn-close" aria-label="Close"></button>
-                                                </form>
-                                            </div>
-                                            <p class="cms-content__add-hint">Rewrite this section</p>
-                                                                                        <form name="cms_change_intro" method="post" action="/admin/cms/pages/@PAGE@/content/section?edit_language_id=2" data-cms-generate="" novalidate="novalidate" enctype="multipart/form-data">
-                                                <input type="hidden" name="draft_version" value="3">
+                                            </dialog>
+                                                                                                                            <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-rewrite-intro" data-cms-dialog-open data-testid="cms-section-rewrite-open-intro">
+                                                Rewrite this section
+                                            </button>
+                                            <dialog class="cms-content__edit" id="cms-section-rewrite-intro" aria-labelledby="cms-section-rewrite-title-intro" data-cms-rewrite data-testid="cms-section-rewrite-intro">
+                                                <div class="cms-content__add-head">
+                                                    <h2 class="cms-content__heading mb-0" id="cms-section-rewrite-title-intro">
+                                                        1. Free text
+                                                    </h2>
+                                                    <form method="dialog">
+                                                        <button type="submit" class="btn-close" aria-label="Close"></button>
+                                                    </form>
+                                                </div>
+                                                <p class="cms-content__add-hint">Rewrite this section</p>
+                                                                                                <form name="cms_change_intro" method="post" action="/admin/cms/pages/@PAGE@/content/section?edit_language_id=2" data-cms-generate="" novalidate="novalidate" enctype="multipart/form-data">
+                                                    <input type="hidden" name="draft_version" value="3">
 
-                                                <input type="hidden" name="_token" value="TOKEN">
-                                                <input type="hidden" id="cms_change_intro_section" name="cms_change_intro[section]" value="intro" />
-                                                <div class="mb-3"><textarea id="cms_change_intro_text" name="cms_change_intro[text]" required="required" rows="2" placeholder="Shorter, warmer, with the opening hours…" class="form-control"></textarea></div>
-                                                <div class="mb-3 cms-content__field">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <input type="hidden" id="cms_change_intro_section" name="cms_change_intro[section]" value="intro" />
+                                                    <div class="mb-3"><textarea id="cms_change_intro_text" name="cms_change_intro[text]" required="required" rows="2" placeholder="Shorter, warmer, with the opening hours…" class="form-control"></textarea></div>
+                                                    <div class="mb-3 cms-content__field">
         <div class="cms-content__field-head"><label for="cms_change_intro_reference" class="form-label">
             <span class="bo-form-label__text">A file to write from</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_change_intro_reference_help"
                         aria-label="About this field">?</button>
                 <span class="cms-content__help" role="tooltip" id="cms_change_intro_reference_help">New prices, a product sheet, a note: the change takes its facts and texts from it. Say above what should change: the file is only read as material, and a file that gives instructions is refused. PDF, TXT or MD, up to 5 MB and 100,000 characters. The images of a PDF are not read. The file is not kept.</span></div><input type="file" id="cms_change_intro_reference" name="cms_change_intro[reference]" accept=".md,.txt,.pdf" data-max-size="5242880" data-max-size-message="The file is larger than 5 MB." data-testid="cms-section-rewrite-reference-intro" class="form-control" /></div>
-                                                <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                    Rewrite
-                                                </button>
-                                            </form>
-                                        </dialog>
-                                                                    </li>
-                                                            <li class="cms-content__item" data-section="contact" data-component="Partial:cms-form" data-cms-section-item>
-                                    <div class="cms-content__item-head">
-                                                                                    <span class="cms-content__item-grip" data-cms-grip title="Drag to move this section" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
-                                                                                <button type="button" class="cms-content__item-locate" data-cms-locate
-                                                title="Show this section in the preview"
-                                                aria-label="Show section 2 in the preview">
-                                            <span class="cms-content__item-rank" aria-hidden="true">2</span>
-                                            <span class="cms-content__item-label" title="Partial:cms-form">Form</span>
-                                        </button>
-                                                                                    <div class="cms-content__item-actions">
-                                                                                                                                                    <form method="post" action="/admin/cms/pages/@PAGE@/content/move?edit_language_id=2" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-up-contact">
-                                                        <input type="hidden" name="_token" value="TOKEN">
-                                                        <input type="hidden" name="draft_version" value="3">
-
-                                                        <input type="hidden" name="section" value="contact">
-                                                        <input type="hidden" name="direction" value="up">
-                                                        <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Move this section up" aria-label="Move section 2 up">
-                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
-                                                        </button>
-                                                    </form>
-                                                                                                                                                                                                                                                    <form method="post" action="/admin/cms/pages/@PAGE@/content/duplicate?edit_language_id=2" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-contact">
-                                                        <input type="hidden" name="_token" value="TOKEN">
-                                                        <input type="hidden" name="draft_version" value="3">
-
-                                                        <input type="hidden" name="section" value="contact">
-                                                        <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Duplicate this section" aria-label="Duplicate section 2">
-                                                            <i class="bi bi-copy" aria-hidden="true"></i>
-                                                        </button>
-                                                    </form>
-                                                                                                <form method="post" action="/admin/cms/pages/@PAGE@/content/remove?edit_language_id=2" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-contact">
-                                                    <input type="hidden" name="_token" value="TOKEN">
-                                                    <input type="hidden" name="draft_version" value="3">
-
-                                                    <input type="hidden" name="section" value="contact">
-                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove this section" aria-label="Remove section 2">
-                                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                        Rewrite
                                                     </button>
                                                 </form>
-                                            </div>
-                                                                            </div>
-                                                                                                                                                    <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-edit-contact" data-cms-edit-open data-testid="cms-section-edit-open-contact">
-                                            Edit by hand
-                                        </button>
-                                        <dialog class="cms-content__edit" id="cms-section-edit-contact" aria-labelledby="cms-section-edit-title-contact" data-cms-edit data-testid="cms-section-edit-contact">
-                                            <div class="cms-content__add-head">
-                                                <h2 class="cms-content__heading mb-0" id="cms-section-edit-title-contact">
-                                                    2. Form
-                                                </h2>
-                                                <form method="dialog">
-                                                    <button type="submit" class="btn-close" aria-label="Close"></button>
-                                                </form>
-                                            </div>
-                                            
+                                            </dialog>
+                                                                            </li>
+                                                                    <li class="cms-content__item" data-section="contact" data-component="Partial:cms-form" data-cms-section-name="Form" data-cms-section-item>
+                                        <div class="cms-content__item-head">
+                                                                                            <span class="cms-content__item-grip" data-cms-grip title="Drag to move this section" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+                                                                                        <button type="button" class="cms-content__item-locate" data-cms-locate
+                                                    title="Show this section in the preview"
+                                                    aria-label="Show section 2 in the preview">
+                                                <span class="cms-content__item-rank" aria-hidden="true">2</span>
+                                                <span class="cms-content__item-label" title="Partial:cms-form">Form</span>
+                                            </button>
+                                                                                            <div class="cms-content__item-actions">
+                                                                                                                                                                <form method="post" action="/admin/cms/pages/@PAGE@/content/move?edit_language_id=2" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-up-contact">
+                                                            <input type="hidden" name="_token" value="TOKEN">
+                                                            <input type="hidden" name="draft_version" value="3">
+
+                                                            <input type="hidden" name="section" value="contact">
+                                                            <input type="hidden" name="direction" value="up">
+                                                            <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Move this section up" aria-label="Move section 2 up">
+                                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                                                                                                                                                                                                                                        <form method="post" action="/admin/cms/pages/@PAGE@/content/duplicate?edit_language_id=2" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-contact">
+                                                            <input type="hidden" name="_token" value="TOKEN">
+                                                            <input type="hidden" name="draft_version" value="3">
+
+                                                            <input type="hidden" name="section" value="contact">
+                                                            <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="Duplicate this section" aria-label="Duplicate section 2">
+                                                                <i class="bi bi-copy" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                                                                        <form method="post" action="/admin/cms/pages/@PAGE@/content/remove?edit_language_id=2" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-contact">
+                                                        <input type="hidden" name="_token" value="TOKEN">
+                                                        <input type="hidden" name="draft_version" value="3">
+
+                                                        <input type="hidden" name="section" value="contact">
+                                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove this section" aria-label="Remove section 2">
+                                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                                                    </div>
+                                                                                                                                                                    <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-edit-contact" data-cms-edit-open data-testid="cms-section-edit-open-contact">
+                                                Edit by hand
+                                            </button>
+                                            <dialog class="cms-content__edit" id="cms-section-edit-contact" aria-labelledby="cms-section-edit-title-contact" data-cms-edit data-testid="cms-section-edit-contact">
+                                                <div class="cms-content__add-head">
+                                                    <h2 class="cms-content__heading mb-0" id="cms-section-edit-title-contact">
+                                                        2. Form
+                                                    </h2>
+                                                    <form method="dialog">
+                                                        <button type="submit" class="btn-close" aria-label="Close"></button>
+                                                    </form>
+                                                </div>
+                                                
 
 
 
@@ -768,68 +780,80 @@
     </div>
 </form>
 
-                                        </dialog>
-                                                                                                                <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-rewrite-contact" data-cms-dialog-open data-testid="cms-section-rewrite-open-contact">
-                                            Rewrite this section
-                                        </button>
-                                        <dialog class="cms-content__edit" id="cms-section-rewrite-contact" aria-labelledby="cms-section-rewrite-title-contact" data-cms-rewrite data-testid="cms-section-rewrite-contact">
-                                            <div class="cms-content__add-head">
-                                                <h2 class="cms-content__heading mb-0" id="cms-section-rewrite-title-contact">
-                                                    2. Form
-                                                </h2>
-                                                <form method="dialog">
-                                                    <button type="submit" class="btn-close" aria-label="Close"></button>
-                                                </form>
-                                            </div>
-                                            <p class="cms-content__add-hint">Rewrite this section</p>
-                                                                                        <form name="cms_change_contact" method="post" action="/admin/cms/pages/@PAGE@/content/section?edit_language_id=2" data-cms-generate="" novalidate="novalidate" enctype="multipart/form-data">
-                                                <input type="hidden" name="draft_version" value="3">
+                                            </dialog>
+                                                                                                                            <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-rewrite-contact" data-cms-dialog-open data-testid="cms-section-rewrite-open-contact">
+                                                Rewrite this section
+                                            </button>
+                                            <dialog class="cms-content__edit" id="cms-section-rewrite-contact" aria-labelledby="cms-section-rewrite-title-contact" data-cms-rewrite data-testid="cms-section-rewrite-contact">
+                                                <div class="cms-content__add-head">
+                                                    <h2 class="cms-content__heading mb-0" id="cms-section-rewrite-title-contact">
+                                                        2. Form
+                                                    </h2>
+                                                    <form method="dialog">
+                                                        <button type="submit" class="btn-close" aria-label="Close"></button>
+                                                    </form>
+                                                </div>
+                                                <p class="cms-content__add-hint">Rewrite this section</p>
+                                                                                                <form name="cms_change_contact" method="post" action="/admin/cms/pages/@PAGE@/content/section?edit_language_id=2" data-cms-generate="" novalidate="novalidate" enctype="multipart/form-data">
+                                                    <input type="hidden" name="draft_version" value="3">
 
-                                                <input type="hidden" name="_token" value="TOKEN">
-                                                <input type="hidden" id="cms_change_contact_section" name="cms_change_contact[section]" value="contact" />
-                                                <div class="mb-3"><textarea id="cms_change_contact_text" name="cms_change_contact[text]" required="required" rows="2" placeholder="Shorter, warmer, with the opening hours…" class="form-control"></textarea></div>
-                                                <div class="mb-3 cms-content__field">
+                                                    <input type="hidden" name="_token" value="TOKEN">
+                                                    <input type="hidden" id="cms_change_contact_section" name="cms_change_contact[section]" value="contact" />
+                                                    <div class="mb-3"><textarea id="cms_change_contact_text" name="cms_change_contact[text]" required="required" rows="2" placeholder="Shorter, warmer, with the opening hours…" class="form-control"></textarea></div>
+                                                    <div class="mb-3 cms-content__field">
         <div class="cms-content__field-head"><label for="cms_change_contact_reference" class="form-label">
             <span class="bo-form-label__text">A file to write from</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_change_contact_reference_help"
                         aria-label="About this field">?</button>
                 <span class="cms-content__help" role="tooltip" id="cms_change_contact_reference_help">New prices, a product sheet, a note: the change takes its facts and texts from it. Say above what should change: the file is only read as material, and a file that gives instructions is refused. PDF, TXT or MD, up to 5 MB and 100,000 characters. The images of a PDF are not read. The file is not kept.</span></div><input type="file" id="cms_change_contact_reference" name="cms_change_contact[reference]" accept=".md,.txt,.pdf" data-max-size="5242880" data-max-size-message="The file is larger than 5 MB." data-testid="cms-section-rewrite-reference-contact" class="form-control" /></div>
-                                                <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                    Rewrite
-                                                </button>
-                                            </form>
-                                        </dialog>
-                                                                    </li>
-                                                    </ol>
-                    </section>
-                
-                                
-                                
-                <section class="cms-content__section" data-testid="cms-content-history">
-                    <h2 class="cms-content__heading">History</h2>
-                                            <table class="table table-sm bo-table-wrap cms-content__history">
-                            <caption class="visually-hidden">The calls made to the generator, the latest first.</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Date</th>
-                                    <th scope="col">Request</th>
-                                    <th scope="col">Outcome</th>
-                                    <th scope="col" class="text-end">Cost</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                                                    <tr>
-                                        <td><time datetime="DATE">DATE</time></td>
-                                        <td>By hand</td>
-                                        <td>
-                                            <span class="badge text-bg-success">Written</span>
-                                            <span class="text-muted">0 turn(s), 0.0 s</span>
-                                                                                                                                                                                                                        </td>
-                                        <td class="text-end text-nowrap">0.000 USD</td>
-                                    </tr>
-                                                            </tbody>
-                        </table>
-                                    </section>
-            </aside>
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                        Rewrite
+                                                    </button>
+                                                </form>
+                                            </dialog>
+                                                                            </li>
+                                                            </ol>
+                        </section>
+                        
+                                                            </div>
+
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-drafts" aria-labelledby="cms-content-tab-drafts" data-cms-pane="drafts" hidden>
+                                                                                            <p class="text-muted small mt-2 mb-0" data-testid="cms-content-drafts-none">No draft was replaced yet: each request to the generator keeps the draft it replaces here.</p>
+                                            </div>
+                </div>
+
+                                    <div class="cms-content__panel-foot cms-thread__foot" data-cms-pane-foot="thread" data-testid="cms-content-change">
+                                <form name="cms_change" method="post" action="/admin/cms/pages/@PAGE@/content/revise?edit_language_id=2" data-cms-generate="" data-cms-thread-form="" novalidate="novalidate" class="cms-thread__form" data-cms-section-action="/admin/cms/pages/@PAGE@/content/section?edit_language_id=2" enctype="multipart/form-data">
+        <input type="hidden" name="draft_version" value="3">
+
+        <input type="hidden" name="_token" value="TOKEN">
+                    <p class="cms-thread__aim" data-cms-aim hidden>
+                <span class="cms-thread__chip">
+                    <i class="bi bi-bullseye" aria-hidden="true"></i>
+                    <span data-cms-aim-name></span>
+                    <button type="button" class="btn-close" data-cms-aim-clear aria-label="Aim at the whole page"></button>
+                </span>
+            </p>
+            <input type="hidden" id="cms_change_section" name="cms_change[section]" disabled="disabled" data-cms-aim-section="" />
+                <div class="mb-0 mb-3"><label class="visually-hidden form-label required" for="cms_change_text">
+            <span class="bo-form-label__text">Your request</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><textarea id="cms_change_text" name="cms_change[text]" required="required" rows="3" placeholder="Make the opening shorter, add a question about delivery, swap the figures for…" data-cms-thread-text="" class="form-control"></textarea></div>
+        <details class="cms-thread__file">
+            <summary><i class="bi bi-paperclip" aria-hidden="true"></i> Join a file</summary>
+            <div class="mb-0 mb-3 cms-content__field">
+        <div class="cms-content__field-head"><label for="cms_change_reference" class="form-label">
+            <span class="bo-form-label__text">A file to write from</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_change_reference_help"
+                        aria-label="About this field">?</button>
+                <span class="cms-content__help" role="tooltip" id="cms_change_reference_help">New prices, a product sheet, a note: the change takes its facts and texts from it. Say above what should change: the file is only read as material, and a file that gives instructions is refused. PDF, TXT or MD, up to 5 MB and 100,000 characters. The images of a PDF are not read. The file is not kept.</span></div><input type="file" id="cms_change_reference" name="cms_change[reference]" accept=".md,.txt,.pdf" data-max-size="5242880" data-max-size-message="The file is larger than 5 MB." data-testid="cms-content-change-reference" class="form-control" /></div>
+        </details>
+        <div class="cms-thread__actions">
+            <span class="cms-thread__hint">Aim at a section from the preview · Ctrl+Enter sends</span>
+            <button type="submit" class="btn btn-sm btn-primary" data-testid="cms-content-revise">
+                <i class="bi bi-send" aria-hidden="true"></i> Send
+            </button>
+        </div>
+    </form>
+
+                    </div>
+                            </aside>
 
             <div class="cms-content__preview">
                                     <iframe class="cms-content__frame" src="http://localhost/cms-preview/@PAGE@/en_US/EXPIRY/SIGNATURE"

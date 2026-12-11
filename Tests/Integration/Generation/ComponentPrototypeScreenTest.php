@@ -149,6 +149,9 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
 
         $manual = CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetType('page')->filterByTargetId($page->getId())->filterByLocale($this->locale())->count();
         self::assertSame(1, $manual, 'The section added is told in the history of this page, in this language.');
+        $added = CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetType('page')->filterByTargetId($page->getId())->findOne();
+        self::assertMatchesRegularExpression('/^\["[a-z0-9_-]+"\]$/', (string) $added?->getChangedSections(), 'The turn names the section it added.');
+        self::assertStringContainsString(json_decode((string) $added?->getChangedSections(), true, 2, \JSON_THROW_ON_ERROR)[0], (string) $added?->getPrompt());
         self::assertSame(0, CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetId($other->getId())->count(), 'Not in the history of another page.');
 
         $document = json_decode((string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftDocument(), true);

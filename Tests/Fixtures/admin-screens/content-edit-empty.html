@@ -1,7 +1,7 @@
 <title>Edit content - Thelia</title>
 <body class="bg-body-secondary" data-testid="cms-page-content" data-controller="bootstrap-bridge bo-post-link">
                                 <div class="cms-content" data-cms-content data-cms-draft-version="0" data-cms-picker-locale="en_US"
-         data-cms-content-labels="{&quot;working&quot;:&quot;Writing\u2026&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;,&quot;network&quot;:&quot;The generator could not be reached. Check the connection and try again.&quot;,&quot;leaving&quot;:&quot;A generation is running. Leaving the screen does not stop it, but you will not see it finish.&quot;,&quot;close&quot;:&quot;Close&quot;,&quot;remove&quot;:&quot;Remove this section from the draft? Its text is lost unless the draft is written again.&quot;,&quot;add&quot;:&quot;Add a section&quot;,&quot;edit&quot;:&quot;Edit&quot;,&quot;delete&quot;:&quot;Delete&quot;,&quot;restore&quot;:&quot;Put this draft back? The current draft is kept in its place.&quot;,&quot;discard&quot;:&quot;Leave without saving? What you typed is lost.&quot;,&quot;unsent&quot;:&quot;Changes typed in a form are not saved.&quot;,&quot;save&quot;:&quot;Save&quot;,&quot;cancel&quot;:&quot;Cancel&quot;,&quot;inline&quot;:&quot;Double-click to edit this text where it stands&quot;,&quot;ratios&quot;:&quot;Proportions&quot;,&quot;imageRatio&quot;:&quot;Ratio of the image&quot;,&quot;kept&quot;:&quot;Centre %x% % \/ %y% %, zoom %zoom% %&quot;,&quot;keptCentre&quot;:&quot;Centre %x% % \/ %y% %&quot;,&quot;framing&quot;:&quot;Kept part of the picture&quot;,&quot;iconChoose&quot;:&quot;Choose an icon&quot;,&quot;iconSearch&quot;:&quot;Search an icon&quot;,&quot;iconTheme&quot;:&quot;Theme&quot;,&quot;iconCms&quot;:&quot;CMS&quot;,&quot;iconNone&quot;:&quot;No icon&quot;,&quot;iconEmpty&quot;:&quot;No icon matches.&quot;,&quot;emptyImage&quot;:&quot;No picture chosen yet&quot;,&quot;emptySection&quot;:&quot;Nothing to show yet&quot;}">
+         data-cms-content-labels="{&quot;working&quot;:&quot;Writing\u2026&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;,&quot;network&quot;:&quot;The generator could not be reached. Check the connection and try again.&quot;,&quot;leaving&quot;:&quot;A generation is running. Leaving the screen does not stop it, but you will not see it finish.&quot;,&quot;close&quot;:&quot;Close&quot;,&quot;remove&quot;:&quot;Remove this section from the draft? Its text is lost unless the draft is written again.&quot;,&quot;add&quot;:&quot;Add a section&quot;,&quot;edit&quot;:&quot;Edit&quot;,&quot;delete&quot;:&quot;Delete&quot;,&quot;restore&quot;:&quot;Put this draft back? The current draft is kept in its place.&quot;,&quot;discard&quot;:&quot;Leave without saving? What you typed is lost.&quot;,&quot;unsent&quot;:&quot;Changes typed in a form are not saved.&quot;,&quot;save&quot;:&quot;Save&quot;,&quot;cancel&quot;:&quot;Cancel&quot;,&quot;inline&quot;:&quot;Double-click to edit this text where it stands&quot;,&quot;ratios&quot;:&quot;Proportions&quot;,&quot;imageRatio&quot;:&quot;Ratio of the image&quot;,&quot;kept&quot;:&quot;Centre %x% % \/ %y% %, zoom %zoom% %&quot;,&quot;keptCentre&quot;:&quot;Centre %x% % \/ %y% %&quot;,&quot;framing&quot;:&quot;Kept part of the picture&quot;,&quot;iconChoose&quot;:&quot;Choose an icon&quot;,&quot;iconSearch&quot;:&quot;Search an icon&quot;,&quot;iconTheme&quot;:&quot;Theme&quot;,&quot;iconCms&quot;:&quot;CMS&quot;,&quot;iconNone&quot;:&quot;No icon&quot;,&quot;iconEmpty&quot;:&quot;No icon matches.&quot;,&quot;emptyImage&quot;:&quot;No picture chosen yet&quot;,&quot;emptySection&quot;:&quot;Nothing to show yet&quot;,&quot;ask&quot;:&quot;Ask about it&quot;,&quot;aimed&quot;:&quot;Section: %section%&quot;}">
         <header class="cms-content__bar">
             <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@EMPTY@?edit_language_id=2" data-testid="cms-content-back">
                 Back to settings
@@ -145,27 +145,53 @@
 
 
         <div class="cms-content__stage">
-            <aside class="cms-content__panel" aria-label="Writing the content">
-                                <div class="cms-content__panel-top mb-2">
-                                            <p class="small mb-0 ms-auto">
-                            <a href="/admin/cms/documentation#content" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
-                                <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
-                            </a>
-                        </p>
-                                    </div>
-                
-                
-                                
-                                
-                                
-                
-                                
-                                
-                <section class="cms-content__section" data-testid="cms-content-history">
-                    <h2 class="cms-content__heading">History</h2>
-                                            <p class="text-muted small mb-0">Nothing was asked of the generator for this language yet.</p>
-                                    </section>
-            </aside>
+                                                            <aside class="cms-content__panel cms-content__panel--split" aria-label="Writing the content" data-cms-panel>
+                <div class="cms-content__panel-head">
+                                        <div class="cms-content__panel-top mb-2">
+                                                    <p class="small mb-0 ms-auto">
+                                <a href="/admin/cms/documentation#content" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
+                                    <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
+                                </a>
+                            </p>
+                                            </div>
+                    <div class="cms-content__tabs" role="tablist" aria-label="The panel">
+                                                    <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-thread" aria-controls="cms-content-pane-thread" aria-selected="true" data-cms-tab="thread" data-testid="cms-content-tab-thread">
+                                <i class="bi bi-chat-left-text" aria-hidden="true"></i> Writing                            </button>
+                                                    <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-sections" aria-controls="cms-content-pane-sections" aria-selected="false" tabindex="-1" data-cms-tab="sections" data-testid="cms-content-tab-sections">
+                                <i class="bi bi-list-ol" aria-hidden="true"></i> Sections                            </button>
+                                                    <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-drafts" aria-controls="cms-content-pane-drafts" aria-selected="false" tabindex="-1" data-cms-tab="drafts" data-testid="cms-content-tab-drafts">
+                                <i class="bi bi-clock-history" aria-hidden="true"></i> Drafts                            </button>
+                                            </div>
+                </div>
+
+                <div class="cms-content__panel-body" data-cms-panel-body>
+                    
+                    
+                                        
+                                        
+                    
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-thread" aria-labelledby="cms-content-tab-thread" data-cms-pane="thread" data-testid="cms-content-thread">
+                            <ol class="cms-thread" data-cms-thread>
+                    <li class="cms-thread__start" data-testid="cms-thread-start">
+                <span>This draft was not written from a brief: a brief writes it again and starts a thread.</span>
+                            </li>
+                                    <li class="text-muted small">Nothing was asked of the generator for this language yet.</li>
+            </ol>
+
+
+                    </div>
+
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-sections" aria-labelledby="cms-content-tab-sections" data-cms-pane="sections" hidden>
+                                                    <p class="text-muted small mt-2 mb-0" data-testid="cms-content-sections-none">The draft has no section yet.</p>
+                        
+                                                            </div>
+
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-drafts" aria-labelledby="cms-content-tab-drafts" data-cms-pane="drafts" hidden>
+                                                                                            <p class="text-muted small mt-2 mb-0" data-testid="cms-content-drafts-none">No draft was replaced yet: each request to the generator keeps the draft it replaces here.</p>
+                                            </div>
+                </div>
+
+                            </aside>
 
             <div class="cms-content__preview">
                                     <div class="cms-content__empty" data-testid="cms-content-empty">

@@ -5,7 +5,7 @@
     "description": "All-in-one CMS for Thelia 3: page tree, pages written from a brief through the AI layer of Thelia, menus, forms and media.",
     "require": {
         "php": ">=8.3",
-        "openstudio/cms-bundle": "^1.0.2",
+        "openstudio/cms-bundle": "^1.1.0",
         "symfony/clock": "^7.4|^8.0",
         "thelia/core": "^3.4",
         "thelia/installer": "~1.6",
@@ -53,5 +53,15 @@
         "stan": "PHPStan at level 5 against the baseline, over the module and its tests; needs the Propel models built by php bin/test-prepare. The bundle is analysed on its own.",
         "cs": "Checks the code style of the module against the rules of the Thelia core.",
         "cs:fix": "Applies the code style of the Thelia core."
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-8n97-592t-zqn7": "thelia/core requires api-platform/symfony ^4.3 and conflicts with 4.4, the only line fixed. Remove once thelia/core accepts 4.4.",
+                    "PKSA-ynkn-ffpp-t7kj": "thelia/core requires api-platform/symfony ^4.3 and conflicts with 4.4, the only line fixed. Remove once thelia/core accepts 4.4."
+                }
+            }
+        }
     }
 }

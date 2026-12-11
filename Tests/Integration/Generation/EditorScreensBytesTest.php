@@ -198,6 +198,8 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
         $html = (string) preg_replace('/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d/', 'DATE', $html);
         $html = (string) preg_replace('/\b\d{4}-\d\d-\d\d( \d\d:\d\d(:\d\d)?)?\b/', 'DATE', $html);
         $html = (string) preg_replace('/\b\d\d\/\d\d\/\d{4}( \d\d:\d\d(:\d\d)?)?/', 'DATE', $html);
+        // The rows of the ledger a turn of the thread is read from: their ids follow the suite, not the screens.
+        $html = (string) preg_replace('/(data-testid="cms-thread-(?:turn|reply|changed|cost|left-out|pages)-)\d+"/', '$1ROW"', $html);
 
         // How many pages of the database hold a component is the database's, not the screens' to print.
         $html = (string) preg_replace('#<script src="[^"]*linked-pages\.js[^"]*" defer></script>\n?#', '', $html);

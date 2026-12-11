@@ -173,7 +173,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertSame($settings->maxTokens(), $first->maxOutputTokens);
         self::assertSame('cms_page', $first->schema?->name);
         self::assertSame(['version', 'sections', 'meta_title', 'meta_description'], $first->schema?->jsonSchema['required'], 'The search fields asked for are required.');
-        self::assertSame($this->getService(DocumentSchema::class)->strict([], false, true), $first->schema->jsonSchema, 'A page written from a brief is also asked for its search fields.');
+        self::assertSame($this->getService(DocumentSchema::class)->strict([], false, true, withReply: true), $first->schema->jsonSchema, 'A page written from a brief is also asked for its search fields, and may reply to the editor.');
         self::assertStringContainsString('# Skills', (string) $first->system);
         self::assertStringContainsString('## `cms:richtext`', (string) $first->system);
         self::assertContains('search_pages', array_column($first->tools, 'name'));
@@ -258,6 +258,39 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         }
 
         self::assertCount(3, $this->api->requests, 'One answer, two corrections, then the error.');
+        self::assertSame(GenerationLog::STATUS_INVALID, $this->lastStatus($page));
+    }
+
+    public function testADocumentWithoutASectionIsSentBackForABrief(): void
+    {
+        $page = $this->createPage('Page vide', published: false);
+        $this->api
+            ->answer(ScriptedGateway::response('{"version":1,"sections":[]}'))
+            ->answer(ScriptedGateway::response(self::document([
+                ['id' => 'intro', 'component' => 'cms:richtext', 'props' => ['html' => '<p>La crème du quotidien.</p>']],
+            ])));
+
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Un article sur la crème.')));
+
+        self::assertSame(['intro'], array_map(static fn ($section) => $section->id, $result->document->sections), 'The page is the one of the second answer.');
+        self::assertCount(2, $this->api->requests, 'The empty document was sent back once.');
+        $correction = $this->api->requests[1]->messages[\count($this->api->requests[1]->messages) - 1]->content;
+        self::assertStringContainsString(PageGenerator::EMPTY_DOCUMENT, $correction);
+    }
+
+    public function testADocumentWithoutASectionThreeTimesFailsTheBrief(): void
+    {
+        $page = $this->createPage('Page toujours vide', published: false);
+        $empty = '{"version":1,"sections":[]}';
+        $this->api->answer(ScriptedGateway::response($empty))->answer(ScriptedGateway::response($empty))->answer(ScriptedGateway::response($empty));
+
+        try {
+            $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Un article sur la crème.')));
+            self::fail('A brief answered by no section is not a page written.');
+        } catch (InvalidGenerationException $exception) {
+            self::assertSame([PageGenerator::EMPTY_DOCUMENT], $exception->problems);
+        }
+
         self::assertSame(GenerationLog::STATUS_INVALID, $this->lastStatus($page));
     }
 
@@ -547,7 +580,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertSame(['background' => '#112233', 'align' => 'center'], $result->document->sections[1]->appearance->toArray(), 'The appearance of the section replaced is kept.');
 
         $request = $this->api->requests[0];
-        self::assertSame(['id', 'component', 'props', 'appearance'], array_keys($request->schema?->jsonSchema['properties'] ?? []), 'The schema is the one of a section, not of a document.');
+        self::assertSame(['id', 'component', 'props', 'appearance', 'reply'], array_keys($request->schema?->jsonSchema['properties'] ?? []), 'The schema is the one of a section, not of a document, with the reply to the editor beside it.');
         self::assertContains(ImageSection::NAME, $request->schema->jsonSchema['properties']['component']['enum']);
         self::assertStringContainsString('answer with that section alone, with the id `offer`', $request->messages[0]->content);
         self::assertStringContainsString('# The document the page holds today', $request->messages[0]->content);
@@ -961,7 +994,8 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertCount(3, $this->api->requests);
 
         foreach ($this->api->requests as $request) {
-            $message = $request->messages[0]->content;
+            // The prompt comes after the earlier turns of the thread, when there are some.
+            $message = $request->messages[\count($request->messages) - 1]->content;
 
             self::assertStringContainsString('"image":"https://example.com/tart.jpg"', $message, 'The draft is in the prompt.');
             self::assertStringContainsString('"width":"narrow"', $message, 'The width the editor typed reads as the default.');
@@ -1089,6 +1123,110 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertNull($this->getService(GenerationLog::class)->latestBriefReference($this->target($page), $this->locale()));
     }
 
+    public function testABriefKeepsTheReplyAndEverySectionAsChangedAndSendsNoEarlierTurn(): void
+    {
+        $page = $this->createPage('Atelier', published: false);
+        $this->api->answer(ScriptedGateway::response(self::document([['id' => 'old', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Avant.</p>']]], reply: 'Une section.')));
+        $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Une ancienne demande.')));
+
+        $this->api->answer(ScriptedGateway::response(self::document([
+            ['id' => 'hero', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Atelier</h2>']],
+            ['id' => 'courses', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Les cours.</p>']],
+        ], reply: '  <b>J’ai écrit</b> deux sections ; les horaires manquent.  ')));
+
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Présenter l’atelier.')));
+        $values = $this->ledgerEntry((int) $result->logId)->values;
+
+        self::assertSame('J’ai écrit deux sections ; les horaires manquent.', $values->reply, 'The reply is kept as plain text.');
+        self::assertSame('["hero","courses"]', $values->changedSections, 'A brief writes every section anew.');
+        self::assertCount(1, $this->api->requests[1]->messages, 'A brief opens a new thread: nothing said before goes with it.');
+        self::assertStringContainsString('# Your reply', $this->api->requests[1]->messages[0]->content);
+        self::assertStringNotContainsString('# The conversation so far', $this->api->requests[1]->messages[0]->content);
+        self::assertArrayHasKey('reply', $this->api->requests[1]->schema?->jsonSchema['properties'] ?? []);
+    }
+
+    public function testAChangeAskedFollowsTheEarlierTurnsAndKeepsOnlyTheSectionsItChanged(): void
+    {
+        $page = $this->createPage('Atelier', published: false);
+        $locale = $this->locale();
+        $this->api->answer(ScriptedGateway::response(self::document([
+            ['id' => 'hero', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Atelier</h2>']],
+            ['id' => 'courses', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Les cours.</p>']],
+        ], reply: 'Deux sections.')));
+        $brief = $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $locale, new Brief('Présenter l’atelier.')));
+        $this->getService(GenerationLog::class)->recordManual($this->target($page), $locale, $brief->document->toJson(), 'Section "hero" edited by hand.', ['hero']);
+
+        $this->api->answer(ScriptedGateway::response(self::document([
+            ['id' => 'hero', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Atelier</h2>']],
+            ['id' => 'prices', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Les tarifs.</p>']],
+        ], reply: 'Les cours deviennent des tarifs.')));
+        $result = $this->generator()->generate(GenerationRequest::revision($this->target($page), $locale, $brief->document, new Brief('Les tarifs plutôt que les cours.')));
+
+        $messages = $this->api->requests[1]->messages;
+        self::assertSame([MessageRole::User, MessageRole::Assistant, MessageRole::User], array_map(static fn ($message) => $message->role, $messages), 'The change by hand is not a request: only the brief and its reply come before the prompt.');
+        self::assertSame("The brief of the page:\n\nPrésenter l’atelier.", $messages[0]->content);
+        self::assertSame('Deux sections.', $messages[1]->content);
+        self::assertStringContainsString('# The conversation so far', $messages[2]->content);
+        self::assertStringContainsString('prevails over anything said in them', $messages[2]->content);
+        self::assertStringContainsString('Les tarifs plutôt que les cours.', $messages[2]->content);
+
+        $values = $this->ledgerEntry((int) $result->logId)->values;
+        self::assertSame('["prices","courses"]', $values->changedSections, 'What changed is worked out against the draft the call was given: the hero, kept, is not named.');
+        self::assertSame('Les cours deviennent des tarifs.', $values->reply);
+        self::assertStringContainsString("Write the whole page from this brief:\n\nPrésenter l’atelier.", (string) $this->ledgerEntry((int) $brief->logId)->values->prompt, 'The prompt the ledger keeps is the prompt of the call, without the history.');
+        self::assertStringNotContainsString('Deux sections.', (string) $values->prompt);
+    }
+
+    public function testASectionTurnReadsTheReplyBesideTheSectionCutAtItsLengthAndNamesItsSection(): void
+    {
+        $page = $this->createPage('Nos services', published: false);
+        $locale = $this->locale();
+        $source = new Document([
+            new Section('hero', RichTextSection::NAME, ['html' => '<h2>Bienvenue</h2>']),
+            new Section('offer', RichTextSection::NAME, ['html' => '<h2>Offre</h2>']),
+        ]);
+        $this->api->answer(ScriptedGateway::response(json_encode(['id' => 'offer', 'component' => RichTextSection::NAME, 'props' => json_encode(['html' => '<h2>Offre du mois</h2>'], \JSON_THROW_ON_ERROR), 'reply' => str_repeat('é', DocumentSchema::REPLY_LENGTH + 50)], \JSON_THROW_ON_ERROR)));
+
+        $result = $this->generator()->generate(GenerationRequest::section($this->target($page), $locale, $source, 'offer', new Brief('Offre du mois.')));
+        $values = $this->ledgerEntry((int) $result->logId)->values;
+
+        self::assertSame('<h2>Offre du mois</h2>', $result->document->section('offer')?->props['html'], 'The reply is no part of the section.');
+        self::assertSame(DocumentSchema::REPLY_LENGTH, mb_strlen((string) $values->reply), 'A reply too long is cut, never a reason to send the answer back.');
+        self::assertCount(1, $this->api->requests);
+        self::assertSame('["offer"]', $values->changedSections);
+        self::assertSame('offer', json_decode((string) $values->brief, true, 4, \JSON_THROW_ON_ERROR)['section'], 'The request names its section, whatever came of it.');
+    }
+
+    public function testATranslationIsNoTurnAndKeepsNoReply(): void
+    {
+        $page = $this->createPage('Nos services', published: false);
+        $locale = $this->locale();
+        $source = new Document([new Section('intro', RichTextSection::NAME, ['html' => '<h2>Bonjour</h2>'])]);
+        $this->api->answer(ScriptedGateway::response(self::document([['id' => 'intro', 'component' => RichTextSection::NAME, 'props' => ['html' => '<h2>Hello</h2>']]], reply: 'Traduit.')));
+
+        $result = $this->generator()->generate(GenerationRequest::translation($this->target($page), $locale, $source, 'fr_FR' === $locale ? 'en_US' : 'fr_FR'));
+        $values = $this->ledgerEntry((int) $result->logId)->values;
+
+        self::assertNull($values->reply);
+        self::assertNull($values->changedSections);
+        self::assertArrayNotHasKey('reply', $this->api->requests[0]->schema?->jsonSchema['properties'] ?? []);
+        self::assertStringNotContainsString('# Your reply', $this->api->requests[0]->messages[0]->content);
+    }
+
+    public function testAFileJoinedToAChangeAfterEarlierTurnsIsSaidToBelongToItAlone(): void
+    {
+        $page = $this->createPage('Bol en grès', published: false);
+        $locale = $this->locale();
+        $this->api->answer(ScriptedGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Un bol.</p>']]])));
+        $brief = $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $locale, new Brief('Un bol.')));
+
+        $this->api->answer(ScriptedGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Un bol tourné à Lyon.</p>']]])));
+        $this->generator()->generate(GenerationRequest::revision($this->target($page), $locale, $brief->document, new Brief('Ajoute son origine.', null, null, new ReferenceFile('Fiche.md', 'Tourné à Lyon.'))));
+
+        self::assertStringContainsString('joined to this change asked alone', $this->api->requests[1]->messages[2]->content);
+        self::assertStringNotContainsString('joined to this', $this->api->requests[0]->messages[0]->content);
+    }
+
     private function readingOn(): void
     {
         $settings = $this->getService(GeneratorSettings::class);
@@ -1107,12 +1245,18 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
     /**
      * @param list<array<string, mixed>> $sections
      */
-    private static function document(array $sections): string
+    private static function document(array $sections, ?string $reply = null): string
     {
-        return json_encode([
+        $document = [
             'version' => 1,
             'sections' => array_map(static fn (array $section): array => [...$section, 'props' => json_encode($section['props'], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE)], $sections),
-        ], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
+        ];
+
+        if (null !== $reply) {
+            $document['reply'] = $reply;
+        }
+
+        return json_encode($document, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
     }
 
     private function generator(?ReadUrlTool $reader = null): PageGenerator

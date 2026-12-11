@@ -18,6 +18,9 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
@@ -213,6 +216,21 @@ final class ContentScreenContractTest extends AdminScreenTestCase
     protected function startWithTheGeneratorServed(): void
     {
         // Thelia serves the routes of the generator whatever the state of the AI.
+    }
+
+    protected function generationHistory(): GenerationHistory
+    {
+        return $this->getService(GenerationHistory::class);
+    }
+
+    protected function generationTargets(): GenerationTargets
+    {
+        return $this->getService(GenerationTargets::class);
+    }
+
+    protected function generationLedger(): GenerationLedger
+    {
+        return $this->getService(GenerationLedger::class);
     }
 
     protected function pageWriter(): CmsPageWriter

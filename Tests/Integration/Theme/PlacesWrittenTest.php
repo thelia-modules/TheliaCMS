@@ -42,8 +42,11 @@ use TwigEngine\Service\ThemeHookRenderer;
 
 /**
  * What each of the nine places of the theme prints on Thelia, every writer
- * writing, through the renderer of Thelia itself: byte for byte what it printed
- * before the places were written by the core.
+ * of the module writing, through the writers the renderer of Thelia holds:
+ * byte for byte what it printed before the places were written by the core.
+ * The writers of other modules on the same place (SEOne, HeaderHighlights) are
+ * left out: the renderer calls the writers in the order their modules were
+ * registered, which changes from one release of Thelia to the next.
  *
  * The expected text is `Tests/Fixtures/places/nine-places.txt`, recorded on
  * `main` before the lot (`PLACES_RECORD=<file>` records instead of comparing).
@@ -113,7 +116,7 @@ final class PlacesWrittenTest extends CmsIntegrationTestCase
         $printed = '';
 
         foreach (self::PLACES as $place => $parameters) {
-            $written = $this->normalized($this->renderer()->render($place, 'LOCALE' === ($parameters['lang'] ?? null) ? ['context' => 'content', 'lang' => $this->locale()] : $parameters));
+            $written = $this->normalized($this->writtenByTheModule($place, 'LOCALE' === ($parameters['lang'] ?? null) ? ['context' => 'content', 'lang' => $this->locale()] : $parameters));
             $printed .= "=== {$place}\n".('sitemap.urls' === $place ? $this->entriesOfThePageMadeHere($written) : $written)."\n";
         }
 
@@ -136,6 +139,26 @@ final class PlacesWrittenTest extends CmsIntegrationTestCase
     private function renderer(): ThemeHookRenderer
     {
         return $this->getService(ThemeHookRenderer::class);
+    }
+
+    /**
+     * What the writers of the module print on the place, in the order of the renderer, without the writers of other
+     * modules. A writer that fails fails the test, where the renderer would log it and go on.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    private function writtenByTheModule(string $place, array $parameters): string
+    {
+        $handlers = (new \ReflectionProperty(ThemeHookRenderer::class, 'handlers'))->getValue($this->renderer());
+        $written = '';
+
+        foreach ($handlers as $handler) {
+            if ($handler->supports($place) && (str_starts_with($handler::class, 'TheliaCMS\\') || str_starts_with($handler::class, 'OpenStudio\\CmsBundle\\'))) {
+                $written .= $handler->render($place, $parameters);
+            }
+        }
+
+        return $written;
     }
 
     /**
@@ -170,9 +193,6 @@ final class PlacesWrittenTest extends CmsIntegrationTestCase
     {
         $text = preg_replace('#<lastmod>[^<]*</lastmod>#', '<lastmod>DATE</lastmod>', $text) ?? $text;
         $text = preg_replace('#/pages/\d+/#', '/pages/ID/', $text) ?? $text;
-        // SEOne 1.9.0 writes `layout.head.bottom` first and prints an empty line for the site verification codes it does
-        // not have (`templates/theme-hook/head-bottom.html.twig`): no place of the module starts with an empty line.
-        $text = preg_replace('#\A\n+#', '', $text) ?? $text;
 
         return preg_replace('#<loc>https?://[^/<]+#', '<loc>https://HOST', $text) ?? $text;
     }

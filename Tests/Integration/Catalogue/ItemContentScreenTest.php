@@ -196,6 +196,58 @@ final class ItemContentScreenTest extends AdminScreenTestCase
         self::assertStringNotContainsString('# The page', $prompt, 'An item is not a page of the CMS.');
     }
 
+    public function testTheThreadOfAnItemTakesATurnAimedAtASectionAfterItsBrief(): void
+    {
+        $content = $this->content();
+        $id = (int) $content->getId();
+
+        $this->api->answer(FakeAiGateway::response(json_encode(['version' => 1, 'reply' => 'Deux sections : les questions, puis le contact.', 'sections' => [
+            ['id' => 'faq', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Questions</h2><p>Sur devis, longuement.</p>']],
+            ['id' => 'contact', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Contact</h2><p>Par courriel.</p>']],
+        ]], \JSON_THROW_ON_ERROR)));
+        $brief = $this->screen($this->url($content))->filter('[data-testid="cms-content-brief"] form[data-cms-generate]');
+        self::assertSame(1, $brief->count(), 'An item with no brief opens on the empty thread, whose input is the brief.');
+        $form = $brief->form();
+        $form['cms_brief[text]'] = 'Les questions fréquentes, puis le contact.';
+        self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
+
+        $thread = $this->screen($this->url($content))->filter('[data-testid="cms-content-thread"]');
+        self::assertStringContainsString('Les questions fréquentes, puis le contact.', $thread->filter('[data-testid="cms-content-brief-recall"]')->text(), 'The brief opens the thread of the item.');
+        self::assertStringContainsString('Deux sections : les questions, puis le contact.', $thread->filter('[data-testid^="cms-thread-reply-"]')->text(), 'The reply of the model is shown under it.');
+        self::assertSame(2, $thread->filter('[data-testid^="cms-thread-changed-"] .cms-thread__section')->count(), 'The two sections the brief wrote.');
+
+        $this->api->answer(FakeAiGateway::response(json_encode(['id' => 'faq', 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Questions</h2><p>Sur devis.</p>'], \JSON_THROW_ON_ERROR), 'reply' => 'Plus court.'], \JSON_THROW_ON_ERROR)));
+        $node = $this->screen($this->url($content))->filter('[data-testid="cms-content-change"] form');
+        $aimed = (string) $node->attr('data-cms-section-action');
+        self::assertStringEndsWith(\sprintf('/admin/cms/catalogue/content/%d/content/section', $id), (string) parse_url($aimed, \PHP_URL_PATH), 'The input of an item knows the route of a section of the item.');
+
+        // What the script does once a section is aimed at.
+        $form = $node->form();
+        $form['cms_change[text]'] = 'Plus court, comme je disais.';
+        $parameters = $form->getPhpValues();
+        self::assertIsArray($parameters['cms_change']);
+        $parameters['cms_change']['section'] = 'faq';
+        self::assertSame(302, $this->send('POST', $aimed, $parameters));
+
+        $row = CmsItemContentQuery::create()->filterByItemType('content')->filterByItemId($id)->filterByLocale($this->locale())->findOne();
+        self::assertStringContainsString('<p>Sur devis.</p>', (string) $row?->getDraftHtml());
+        self::assertStringContainsString('<p>Par courriel.</p>', (string) $row?->getDraftHtml(), 'The other section is kept as it was.');
+
+        $messages = $this->api->requests[1]->messages;
+        $earlier = implode("\n", array_map(static fn ($message): string => (string) $message->content, \array_slice($messages, 0, -1)));
+        self::assertStringContainsString('Les questions fréquentes, puis le contact.', $earlier, 'The brief goes to the model before the turn.');
+        self::assertStringContainsString('Deux sections : les questions, puis le contact.', $earlier, 'And the reply it gave.');
+
+        $thread = $this->screen($this->url($content))->filter('[data-testid="cms-content-thread"]');
+        $turns = $thread->filter('[data-testid^="cms-thread-turn-"]');
+        self::assertCount(2, $turns, 'The brief, then the turn aimed at a section.');
+        self::assertStringContainsString('Plus court, comme je disais.', $turns->last()->text());
+        self::assertStringContainsString('Questions', $turns->last()->filter('.cms-thread__chip')->text(), 'The turn names the section it was aimed at.');
+        $reply = $thread->filter('[data-testid^="cms-thread-reply-"]')->last();
+        self::assertStringContainsString('Plus court.', $reply->text());
+        self::assertSame(['faq'], $reply->filter('[data-cms-show-section]')->each(static fn ($button): string => (string) $button->attr('data-cms-show-section')), 'The turn changed that section alone.');
+    }
+
     public function testTheDraftOfAnItemABriefReplacesIsKeptAndCanBePutBack(): void
     {
         $content = $this->content();
