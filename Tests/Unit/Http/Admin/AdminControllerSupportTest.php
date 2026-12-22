@@ -181,6 +181,8 @@ final class AdminControllerSupportTest extends TestCase
                 new SecurityContext($requests),
                 (new \ReflectionClass(TokenProvider::class))->newInstanceWithoutConstructor(),
                 $urls,
+                $requests,
+                'thelia.token_provider',
             ),
             $urls,
         );
