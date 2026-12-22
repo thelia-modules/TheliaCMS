@@ -29,6 +29,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Thelia\Core\HttpFoundation\Request as TheliaRequest;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\SharedCache\SharedCacheMode;
+use Thelia\Core\TheliaKernel;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -143,9 +144,10 @@ final class PageServingTest extends CmsIntegrationTestCase
         }
     }
 
+    /** Since 3.4.4 Thelia opens the session on its first write; before, it opened one for every visitor. */
     protected function sharesAVisitorWithNoSession(): bool
     {
-        return false;
+        return version_compare(TheliaKernel::THELIA_VERSION, '3.4.4', '>=');
     }
 
     protected function sessionCookie(): string
