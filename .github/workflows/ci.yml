@@ -200,6 +200,11 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Install Composer dependencies
+        # The floor of the module is an old release: Composer refuses it once an
+        # advisory names it, and this job only checks that the module runs on it.
+        # Every other job keeps the refusal, and the manifest job audits.
+        env:
+          COMPOSER_NO_SECURITY_BLOCKING: ${{ matrix.thelia == '3.4.2' && '1' || '0' }}
         run: composer update --no-progress --prefer-dist --optimize-autoloader
 
       - name: Build the test database
