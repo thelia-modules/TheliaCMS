@@ -152,7 +152,13 @@ final class PageServingTest extends CmsIntegrationTestCase
 
     protected function sessionCookie(): string
     {
-        return 'PHPSESSID=abc';
+        return $this->sessionName().'=abc';
+    }
+
+    /** The sessions of the test environment do not have the name PHP gives by default. */
+    private function sessionName(): string
+    {
+        return (new MockArraySessionStorage())->getName();
     }
 
     protected function settingStore(): SettingStore
@@ -193,7 +199,7 @@ final class PageServingTest extends CmsIntegrationTestCase
      */
     private function handle(string $method, string $uri, array $server = []): Response
     {
-        $request = Request::create('http://localhost'.$uri, $method, [], isset($server['HTTP_COOKIE']) ? ['PHPSESSID' => 'abc'] : [], [], $server);
+        $request = Request::create('http://localhost'.$uri, $method, [], isset($server['HTTP_COOKIE']) ? [$this->sessionName() => 'abc'] : [], [], $server);
 
         return self::$kernel->handle($request, HttpKernelInterface::MAIN_REQUEST, true);
     }
