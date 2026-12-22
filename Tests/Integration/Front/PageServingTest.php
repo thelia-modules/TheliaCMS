@@ -29,6 +29,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Thelia\Core\HttpFoundation\Request as TheliaRequest;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\SharedCache\SharedCacheMode;
+use Thelia\Core\TheliaKernel;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -143,14 +144,21 @@ final class PageServingTest extends CmsIntegrationTestCase
         }
     }
 
+    /** Since 3.4.4 Thelia opens the session on its first write; before, it opened one for every visitor. */
     protected function sharesAVisitorWithNoSession(): bool
     {
-        return false;
+        return version_compare(TheliaKernel::THELIA_VERSION, '3.4.4', '>=');
     }
 
     protected function sessionCookie(): string
     {
-        return 'PHPSESSID=abc';
+        return $this->sessionName().'=abc';
+    }
+
+    /** The sessions of the test environment do not have the name PHP gives by default. */
+    private function sessionName(): string
+    {
+        return (new MockArraySessionStorage())->getName();
     }
 
     protected function settingStore(): SettingStore
@@ -191,7 +199,7 @@ final class PageServingTest extends CmsIntegrationTestCase
      */
     private function handle(string $method, string $uri, array $server = []): Response
     {
-        $request = Request::create('http://localhost'.$uri, $method, [], isset($server['HTTP_COOKIE']) ? ['PHPSESSID' => 'abc'] : [], [], $server);
+        $request = Request::create('http://localhost'.$uri, $method, [], isset($server['HTTP_COOKIE']) ? [$this->sessionName() => 'abc'] : [], [], $server);
 
         return self::$kernel->handle($request, HttpKernelInterface::MAIN_REQUEST, true);
     }

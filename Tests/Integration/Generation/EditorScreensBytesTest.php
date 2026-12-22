@@ -277,12 +277,14 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
     /**
      * The Symfony-version detail of the choice labels, the Thelia-version margin of the language switcher, and the
      * scripts other modules hang at the foot of a page once one of their hooks was loaded earlier in the same process
-     * (TheliaBlocks, TheliaLibrary): they depend on the versions and the order of the suite, not on the screens.
+     * (TheliaBlocks, TheliaLibrary): they depend on the versions and the order of the suite, not on the screens. The
+     * settings the Tiptap module prints for its editor follow its own version (labels and image upload from 1.2.0).
      * Applied to the screen AND to the recorded bytes.
      */
     private static function clean(string $html): string
     {
         $html = self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($html));
+        $html = (string) preg_replace('#(<script id="tiptap-editor-config"[^>]*>).*?(</script>)#s', '$1$2', $html);
 
         return (string) preg_replace('#(/TheliaCMS/assets/[^"]*"[^>]*></script>)\s*(?:<script\b(?![^>]*TheliaCMS).*?</script>\s*)*(</body>)#s', "$1\n    $2", $html);
     }

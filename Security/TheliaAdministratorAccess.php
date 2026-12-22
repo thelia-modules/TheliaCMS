@@ -16,7 +16,9 @@ namespace TheliaCMS\Security;
 
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Exception\TokenAuthenticationException;
@@ -35,6 +37,9 @@ final readonly class TheliaAdministratorAccess implements AdministratorAccess
         private SecurityContext $securityContext,
         private TokenProvider $tokens,
         private UrlGeneratorInterface $urls,
+        private RequestStack $requests,
+        #[Autowire(param: 'thelia.token_id')]
+        private string $tokenName,
     ) {
     }
 
@@ -66,6 +71,16 @@ final readonly class TheliaAdministratorAccess implements AdministratorAccess
 
     public function writeToken(): string
     {
+        // Up to Thelia 3.4, assignToken() draws a new token without reading
+        // the one of the session, which revokes the one the layout has just
+        // given to the scripts of the screen.
+        $request = $this->requests->getMainRequest();
+        $stored = true === $request?->hasSession() ? $request->getSession()->get($this->tokenName) : null;
+
+        if (\is_string($stored) && '' !== $stored) {
+            return $stored;
+        }
+
         return $this->tokens->assignToken() ?? throw new \LogicException('The token provider of the back office gives a token.');
     }
 
