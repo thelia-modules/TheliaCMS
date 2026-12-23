@@ -58,7 +58,7 @@ final class PackageManifestsTest extends TestCase
             ],
             $mappings,
         );
-        self::assertSame('1.1.x-dev', $bundle['extra']['branch-alias']['dev-main']);
+        self::assertSame('1.2.x-dev', $bundle['extra']['branch-alias']['dev-main']);
 
         foreach (['require', 'suggest'] as $section) {
             foreach (array_keys($bundle[$section]) as $package) {

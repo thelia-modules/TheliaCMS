@@ -29,7 +29,6 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Thelia\Core\HttpFoundation\Request as TheliaRequest;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\SharedCache\SharedCacheMode;
-use Thelia\Core\TheliaKernel;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -144,21 +143,16 @@ final class PageServingTest extends CmsIntegrationTestCase
         }
     }
 
-    /** Since 3.4.4 Thelia opens the session on its first write; before, it opened one for every visitor. */
+    /** Since 3.4.5, Thelia opens the session on the first write, not for every visitor. */
     protected function sharesAVisitorWithNoSession(): bool
     {
-        return version_compare(TheliaKernel::THELIA_VERSION, '3.4.4', '>=');
+        return true;
     }
 
     protected function sessionCookie(): string
     {
-        return $this->sessionName().'=abc';
-    }
-
-    /** The sessions of the test environment do not have the name PHP gives by default. */
-    private function sessionName(): string
-    {
-        return (new MockArraySessionStorage())->getName();
+        // The name of the session in the test environment (mock_file storage): under another name, the cookie is no session.
+        return 'MOCKSESSID=abc';
     }
 
     protected function settingStore(): SettingStore
@@ -199,7 +193,14 @@ final class PageServingTest extends CmsIntegrationTestCase
      */
     private function handle(string $method, string $uri, array $server = []): Response
     {
-        $request = Request::create('http://localhost'.$uri, $method, [], isset($server['HTTP_COOKIE']) ? [$this->sessionName() => 'abc'] : [], [], $server);
+        $cookies = [];
+
+        if (isset($server['HTTP_COOKIE'])) {
+            [$name, $value] = explode('=', $server['HTTP_COOKIE'], 2);
+            $cookies[$name] = $value;
+        }
+
+        $request = Request::create('http://localhost'.$uri, $method, [], $cookies, [], $server);
 
         return self::$kernel->handle($request, HttpKernelInterface::MAIN_REQUEST, true);
     }

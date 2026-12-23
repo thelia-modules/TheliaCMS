@@ -22,14 +22,17 @@ use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\StalePages;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Domain\Ai\AiRequest;
@@ -265,6 +268,68 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $screen = $this->screen($this->pageUrl($page, $target));
         self::assertSame(1, $screen->filter('[data-testid="cms-content-translation-ok"]')->count());
         self::assertSame(0, $screen->filter('[data-testid="cms-content-translation-stale"]')->count());
+    }
+
+    public function testAChangedSourceOffersTheRewriteOnceWhileItIsTheOnlyLanguage(): void
+    {
+        $page = $this->pageWithASource('Nos tarifs');
+        $target = $this->otherLanguage();
+        $this->translatePage($page, $target);
+        $this->saveSource($page, [$this->intro('Nos tarifs, revus')]);
+
+        $screen = $this->screen($this->pageUrl($page, $target));
+        self::assertSame(1, $screen->filter('[data-testid="cms-content-retranslate"]')->count());
+        self::assertSame(0, $screen->filter('[data-testid="cms-content-rewrite"]')->count(), 'The notice offers the only source already.');
+    }
+
+    public function testTheLanguageToWriteAgainFromIsChosenAmongSeveralTheOneFollowedFirst(): void
+    {
+        $page = $this->pageWithASource('Nos tarifs');
+        $target = $this->otherLanguage();
+        $this->translatePage($page, $target);
+        $third = LangQuery::create()->filterByActive(true)->filterById([Lang::getDefaultLanguage()->getId(), $target->getId()], Criteria::NOT_IN)->orderById()->findOne();
+        self::assertInstanceOf(Lang::class, $third, 'The shop of the tests has a third active language.');
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $third->getLocale(), new Document([$this->intro('Nuestros precios')]));
+        $this->saveSource($page, [$this->intro('Nos tarifs, revus')]);
+
+        $screen = $this->screen($this->pageUrl($page, $target));
+        self::assertSame(1, $screen->filter('[data-testid="cms-content-retranslate"]')->count(), 'The notice keeps its own button.');
+        $form = $screen->filter('[data-testid="cms-content-rewrite"] form')->form();
+        self::assertInstanceOf(ChoiceFormField::class, $form['cms_translate[source]']);
+        self::assertSame($this->locale(), $form['cms_translate[source]']->getValue(), 'The language followed is picked by default.');
+        self::assertEqualsCanonicalizing([$this->locale(), $third->getLocale()], $form['cms_translate[source]']->availableOptionValues());
+
+        $form->setValues(['cms_translate[source]' => $third->getLocale()]);
+        $this->api->answer(FakeAiGateway::response(json_encode(['version' => 1, 'sections' => [
+            ['id' => 'intro', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>From the third</h2><p>Advice.</p>']],
+        ]], \JSON_THROW_ON_ERROR)));
+        self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
+
+        self::assertStringContainsString('Nuestros precios', $this->api->requests[1]->messages[0]->content, 'Written from the language chosen.');
+        self::assertStringContainsString('From the third', (string) $this->content($page, $target)?->getDraftHtml());
+        self::assertSame($third->getLocale(), $this->pageLink($page, $target->getLocale())?->sourceLocale, 'Which is the one followed from now on.');
+    }
+
+    public function testTheRewriteSaysThatTheTranslatedFieldsAreReplacedWhereTheTypeHasSome(): void
+    {
+        $types = $this->getService(PageTypeWriter::class);
+        $types->add('rewrite-fields');
+        $types->describe('rewrite-fields', $this->locale(), 'Recette', null, new Brief('Une recette.'));
+        $types->saveField('rewrite-fields', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
+        $page = $this->pageWithASource('Tarte');
+        $page->setPageType('rewrite-fields')->save();
+        $target = $this->otherLanguage();
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $target->getLocale(), new Document([$this->intro('Pie')]));
+        $notice = '[data-testid="cms-content-rewrite-fields"]';
+
+        $screen = $this->screen($this->pageUrl($page, $target));
+        self::assertSame(1, $screen->filter('[data-testid="cms-content-rewrite"]')->count());
+        self::assertSame(0, $screen->filter($notice)->count(), 'A field shared by the languages is not written by a translation.');
+
+        $types->saveField('rewrite-fields', null, $this->locale(), ['code' => 'tip', 'kind' => 'text', 'label' => 'Astuce', 'translated' => true]);
+        $screen = $this->screen($this->pageUrl($page, $target));
+        self::assertSame(1, $screen->filter($notice)->count());
+        self::assertStringContainsString($screen->filter($notice)->text(), (string) $screen->filter('[data-testid="cms-content-rewrite"] form')->attr('data-cms-confirm'), 'The confirmation says it too.');
     }
 
     public function testMarkingATranslationUpToDateAsksNothingOfTheGeneratorAndLeavesItAsItIs(): void

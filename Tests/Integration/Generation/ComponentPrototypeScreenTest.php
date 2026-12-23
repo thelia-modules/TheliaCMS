@@ -230,6 +230,23 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
         self::assertMatchesRegularExpression('#/content\?.*component=\d+$#', $events[2]['data']['redirect']);
     }
 
+    public function testAStreamReadsTheSessionToItsLastEvent(): void
+    {
+        $page = $this->createPage('Nos formules', published: false);
+        $this->api
+            ->answer(FakeAiGateway::response(ComponentPrompt::json(PriceTable::component())))
+            ->answer(FakeAiGateway::response(finishReason: \Thelia\Domain\Ai\AiFinishReason::ContentFilter));
+        $token = $this->tokenOfTheForm($this->screen($this->url($page)), $this->generateUrl($page));
+        $this->closeTheSessionOnceStreamed();
+
+        foreach (['done', 'error'] as $end) {
+            $this->client->request('POST', $this->generateUrl($page), ['_token' => $token, 'request' => 'Un tableau de prix.'], [], [...self::XHR, 'HTTP_ACCEPT' => 'text/event-stream']);
+            $names = array_column(self::events((string) $this->client->getInternalResponse()->getContent()), 'event');
+
+            self::assertSame($end, end($names), 'The translator reads the language of the session after the events of the call.');
+        }
+    }
+
     public function testACallThatFailsIsShownOnTheScreenWithWhatWentWrong(): void
     {
         $page = $this->createPage('Nos formules', published: false);

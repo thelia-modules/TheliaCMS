@@ -24,9 +24,6 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
  */
 final class TagScreenBytesTest extends AdminScreenTestCase
 {
-    /** The theme marks <main> as the target of its skip link from 3.5: the screens compare without it. */
-    private const string SKIP_LINK_TARGET = ' id="bo-main-content" tabindex="-1"';
-
     private const string FIXTURES = __DIR__.'/../../Fixtures/admin-screens/';
 
     public function testTheTagsListIsPrintedAsBefore(): void
@@ -103,7 +100,7 @@ final class TagScreenBytesTest extends AdminScreenTestCase
 
         foreach (['#<title>.*?</title>#s', '#<body[^>]*>#', '#<main\b.*?</main>#s', '#<li class="nav-item" data-testid="bo-nav-cms".*?\n</li>#s'] as $pattern) {
             if (1 === preg_match($pattern, $html, $found)) {
-                $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
+                $parts[] = $found[0];
             }
         }
 
@@ -123,6 +120,6 @@ final class TagScreenBytesTest extends AdminScreenTestCase
             self::markTestSkipped('recorded');
         }
 
-        self::assertSame((string) file_get_contents($file), $actual);
+        self::assertSame(self::withoutTheSkipLinkTargetOfTheMain((string) file_get_contents($file)), self::withoutTheSkipLinkTargetOfTheMain($actual));
     }
 }

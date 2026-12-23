@@ -31,9 +31,6 @@ final class FormScreensBytesTest extends AdminScreenTestCase
 {
     use ReadsStoredForms;
 
-    /** The theme marks <main> as the target of its skip link from 3.5: the screens compare without it. */
-    private const string SKIP_LINK_TARGET = ' id="bo-main-content" tabindex="-1"';
-
     private const string FIXTURES = __DIR__.'/../../Fixtures/admin-screens/';
 
     /** @var array{form: int, fields: list<int>, answers: list<int>} the ids of the records of the test, filled by fixtures() */
@@ -181,7 +178,7 @@ final class FormScreensBytesTest extends AdminScreenTestCase
 
         foreach (['#<title>.*?</title>#s', '#<body[^>]*>#', '#<main\b.*?</main>#s'] as $pattern) {
             if (1 === preg_match($pattern, $html, $found)) {
-                $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
+                $parts[] = $found[0];
             }
         }
 
@@ -201,20 +198,19 @@ final class FormScreensBytesTest extends AdminScreenTestCase
             self::markTestSkipped('recorded');
         }
 
-        self::assertSame(self::withoutTheMarginOfTheLanguageSwitcher($this->withTheLocaleParameter((string) file_get_contents($file))), self::withoutTheMarginOfTheLanguageSwitcher($actual));
+        self::assertSame(self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher($this->withTheLocaleParameter((string) file_get_contents($file)))), self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher($actual)));
     }
 
     /**
      * The one difference the move to the core makes: the links name the language by its locale (`edit_locale=en_US`)
-     * where `main` named it by its id (`edit_language_id=2`), except the links of the switcher of the back office, which
-     * is its own component and names the language by id as before. The recording is read with the parameter renamed, so any
-     * other byte that changed fails.
+     * where `main` named it by its id (`edit_language_id=2`), the links of the language switcher included. The recording
+     * is read with the parameter renamed, so any other byte that changed fails.
      */
     private function withTheLocaleParameter(string $recorded): string
     {
         $locale = static fn (string $id): string => (string) LangQuery::create()->findPk((int) $id)?->getLocale();
         $recorded = (string) preg_replace_callback('/name="edit_language_id" value="(\d+)"/', static fn (array $found): string => 'name="edit_locale" value="'.$locale($found[1]).'"', $recorded);
 
-        return (string) preg_replace_callback('/edit_language_id=(\d+)(?!"\n\s+title="Edit information)/', static fn (array $found): string => 'edit_locale='.$locale($found[1]), $recorded);
+        return (string) preg_replace_callback('/edit_language_id=(\d+)/', static fn (array $found): string => 'edit_locale='.$locale($found[1]), $recorded);
     }
 }

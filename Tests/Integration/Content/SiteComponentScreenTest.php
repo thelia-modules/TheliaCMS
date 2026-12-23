@@ -405,6 +405,20 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         self::assertMatchesRegularExpression('#/admin/cms/components/site/candidates/\d+$#', $events[4]['data']['redirect']);
     }
 
+    public function testAStreamReadsTheSessionToItsLastEvent(): void
+    {
+        $this->api->answer(self::answer(PriceTable::component()))->answer(FakeAiGateway::response(finishReason: AiFinishReason::ContentFilter));
+        $token = $this->tokenOfTheForm($this->screen(self::NEW), self::GENERATE);
+        $this->closeTheSessionOnceStreamed();
+
+        foreach (['done', 'error'] as $end) {
+            $this->client->request('POST', self::GENERATE, ['_token' => $token, 'request' => 'Un tableau de prix.'], [], [...self::XHR, 'HTTP_ACCEPT' => 'text/event-stream']);
+            $names = array_column(self::events((string) $this->client->getInternalResponse()->getContent()), 'event');
+
+            self::assertSame($end, end($names), 'The translator reads the language of the session after the events of the call.');
+        }
+    }
+
     public function testACallThatFailsIsShownWithWhatWentWrong(): void
     {
         $this->api->answer(FakeAiGateway::response(finishReason: AiFinishReason::ContentFilter));

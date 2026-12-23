@@ -114,6 +114,10 @@
                    data-testid="cms-page-draft-preview-btn">
                     <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Preview the draft
                 </a>
+                                                                                        <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/documentation#content" target="_blank" rel="noopener"
+                       title="Help on this screen" aria-label="Help on this screen" data-testid="cms-documentation-link">
+                        <i class="bi bi-question-circle" aria-hidden="true"></i>
+                    </a>
                             </div>
         </header>
 
@@ -130,13 +134,6 @@
         <div class="cms-content__stage">
                                                             <aside class="cms-content__panel cms-content__panel--split" aria-label="Writing the content" data-cms-panel>
                 <div class="cms-content__panel-head">
-                                        <div class="cms-content__panel-top mb-2">
-                                                    <p class="small mb-0 ms-auto">
-                                <a href="/admin/cms/documentation#content" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
-                                    <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Help on this screen
-                                </a>
-                            </p>
-                                            </div>
                     <div class="cms-content__tabs" role="tablist" aria-label="The panel">
                                                     <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-thread" aria-controls="cms-content-pane-thread" aria-selected="true" data-cms-tab="thread" data-testid="cms-content-tab-thread">
                                 <i class="bi bi-chat-left-text" aria-hidden="true"></i> Writing                            </button>
@@ -590,6 +587,21 @@
                                             </button>
                                         </form>
                                     </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:ProductCard:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="1">
+
+                                            <input type="hidden" name="component" value="Organisms:ProductCard:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:ProductCard:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Product card</span>
+                                                    <span class="cms-content__add-description">One product with its picture, name and price.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
                                                             </ul>
                                                     <h3 class="cms-content__add-family">Reviews and reassurance</h3>
                             <ul class="cms-content__add-list">
@@ -638,6 +650,36 @@
                                             </button>
                                         </form>
                                     </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Molecules:Reinsurance:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="1">
+
+                                            <input type="hidden" name="component" value="Molecules:Reinsurance:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Molecules:Reinsurance:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Reassurance line</span>
+                                                    <span class="cms-content__add-description">Up to six short points side by side.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Molecules:Rating:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="1">
+
+                                            <input type="hidden" name="component" value="Molecules:Rating:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Molecules:Rating:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-star-half"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Rating</span>
+                                                    <span class="cms-content__add-description">Stars, average score and number of reviews.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
                                                             </ul>
                                                     <h3 class="cms-content__add-family">Content of the site</h3>
                             <ul class="cms-content__add-list">
@@ -652,6 +694,36 @@
                                                 <span class="cms-content__add-text">
                                                     <span class="cms-content__add-label">Article card</span>
                                                     <span class="cms-content__add-description">A news item as a card: title, date, excerpt and link.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:SimilarContent:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="1">
+
+                                            <input type="hidden" name="component" value="Layouts:SimilarContent:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Layouts:SimilarContent:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-collection"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Latest contents</span>
+                                                    <span class="cms-content__add-description">The latest contents of a folder, in a slider.</span>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                                                    <li>
+                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:SimilarContentCard:Base">
+                                            <input type="hidden" name="_token" value="TOKEN">
+                                            <input type="hidden" name="draft_version" value="1">
+
+                                            <input type="hidden" name="component" value="Organisms:SimilarContentCard:Base">
+                                            <button type="submit" class="cms-content__add-choice" title="Organisms:SimilarContentCard:Base">
+                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-card-image"></i></span>
+                                                <span class="cms-content__add-text">
+                                                    <span class="cms-content__add-label">Content card</span>
+                                                    <span class="cms-content__add-description">One content with its picture, title and date.</span>
                                                 </span>
                                             </button>
                                         </form>
@@ -682,84 +754,6 @@
                                                 <span class="cms-content__add-text">
                                                     <span class="cms-content__add-label">List of pages</span>
                                                     <span class="cms-content__add-description">The pages of a template, or the pages under a page, listed as they are on every visit.</span>
-                                                </span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                                            </ul>
-                                                    <h3 class="cms-content__add-family">Other components</h3>
-                            <ul class="cms-content__add-list">
-                                                                    <li>
-                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Layouts:SimilarContent:Base">
-                                            <input type="hidden" name="_token" value="TOKEN">
-                                            <input type="hidden" name="draft_version" value="1">
-
-                                            <input type="hidden" name="component" value="Layouts:SimilarContent:Base">
-                                            <button type="submit" class="cms-content__add-choice" title="Layouts:SimilarContent:Base">
-                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
-                                                <span class="cms-content__add-text">
-                                                    <span class="cms-content__add-label">SimilarContent Base</span>
-                                                    <span class="cms-content__add-description">The latest contents of a folder under a heading, in a slider: picture, title and date of each.</span>
-                                                </span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                                                    <li>
-                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Molecules:Reinsurance:Base">
-                                            <input type="hidden" name="_token" value="TOKEN">
-                                            <input type="hidden" name="draft_version" value="1">
-
-                                            <input type="hidden" name="component" value="Molecules:Reinsurance:Base">
-                                            <button type="submit" class="cms-content__add-choice" title="Molecules:Reinsurance:Base">
-                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
-                                                <span class="cms-content__add-text">
-                                                    <span class="cms-content__add-label">Reinsurance Base</span>
-                                                    <span class="cms-content__add-description">The &quot;Reinsurance Base&quot; component of the theme, as it is used on the rest of the site.</span>
-                                                </span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                                                    <li>
-                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Molecules:Rating:Base">
-                                            <input type="hidden" name="_token" value="TOKEN">
-                                            <input type="hidden" name="draft_version" value="1">
-
-                                            <input type="hidden" name="component" value="Molecules:Rating:Base">
-                                            <button type="submit" class="cms-content__add-choice" title="Molecules:Rating:Base">
-                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
-                                                <span class="cms-content__add-text">
-                                                    <span class="cms-content__add-label">Rating Base</span>
-                                                    <span class="cms-content__add-description">The &quot;Rating Base&quot; component of the theme, as it is used on the rest of the site.</span>
-                                                </span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                                                    <li>
-                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:SimilarContentCard:Base">
-                                            <input type="hidden" name="_token" value="TOKEN">
-                                            <input type="hidden" name="draft_version" value="1">
-
-                                            <input type="hidden" name="component" value="Organisms:SimilarContentCard:Base">
-                                            <button type="submit" class="cms-content__add-choice" title="Organisms:SimilarContentCard:Base">
-                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
-                                                <span class="cms-content__add-text">
-                                                    <span class="cms-content__add-label">SimilarContentCard Base</span>
-                                                    <span class="cms-content__add-description">The &quot;SimilarContentCard Base&quot; component of the theme, as it is used on the rest of the site.</span>
-                                                </span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                                                    <li>
-                                        <form method="post" action="/admin/cms/pages/@ZONE@/content/add?edit_language_id=2" data-cms-add data-testid="cms-content-add-Organisms:ProductCard:Base">
-                                            <input type="hidden" name="_token" value="TOKEN">
-                                            <input type="hidden" name="draft_version" value="1">
-
-                                            <input type="hidden" name="component" value="Organisms:ProductCard:Base">
-                                            <button type="submit" class="cms-content__add-choice" title="Organisms:ProductCard:Base">
-                                                <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-puzzle"></i></span>
-                                                <span class="cms-content__add-text">
-                                                    <span class="cms-content__add-label">ProductCard Base</span>
-                                                    <span class="cms-content__add-description">One product as a card: its picture, its name, its price and its badges (new, sale, pre-order).</span>
                                                 </span>
                                             </button>
                                         </form>
