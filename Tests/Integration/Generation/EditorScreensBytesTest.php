@@ -46,9 +46,6 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
  */
 final class EditorScreensBytesTest extends AdminScreenTestCase
 {
-    /** The theme marks <main> as the target of its skip link from 3.5: the screens compare without it. */
-    private const string SKIP_LINK_TARGET = ' id="bo-main-content" tabindex="-1"';
-
     private const string FIXTURES = __DIR__.'/../../Fixtures/admin-screens/';
 
     private const string COMPONENT = 'cms:richtext';
@@ -258,35 +255,47 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
         $parts = [];
 
         if (1 === preg_match('#<title>.*?</title>#s', $html, $found)) {
-            $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
+            $parts[] = $found[0];
         }
 
         if (str_contains($html, '<main')) {
             foreach (['#<body[^>]*>#', '#<main\b.*?</main>#s'] as $pattern) {
                 if (1 === preg_match($pattern, $html, $found)) {
-                    $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
+                    $parts[] = $found[0];
                 }
             }
         } elseif (1 === preg_match('#<body\b.*</body>#s', $html, $found)) {
-            $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
+            $parts[] = $found[0];
         }
 
         return implode("\n", $parts);
     }
 
     /**
-     * The Symfony-version detail of the choice labels, the Thelia-version margin of the language switcher, and the
-     * scripts other modules hang at the foot of a page once one of their hooks was loaded earlier in the same process
-     * (TheliaBlocks, TheliaLibrary): they depend on the versions and the order of the suite, not on the screens. The
-     * settings the Tiptap module prints for its editor follow its own version (labels and image upload from 1.2.0).
+     * The Symfony-version detail of the choice labels, the Thelia-version margin of the language switcher and skip link
+     * target of the layout, and the scripts other modules hang at the foot of a page once one of their hooks was loaded
+     * earlier in the same process (TheliaBlocks, TheliaLibrary): they depend on the versions and the order of the suite,
+     * not on the screens.
      * Applied to the screen AND to the recorded bytes.
      */
     private static function clean(string $html): string
     {
-        $html = self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($html));
-        $html = (string) preg_replace('#(<script id="tiptap-editor-config"[^>]*>).*?(</script>)#s', '$1$2', $html);
+        $html = self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($html)));
+        $html = self::withoutTheTiptap12Settings($html);
 
         return (string) preg_replace('#(/TheliaCMS/assets/[^"]*"[^>]*></script>)\s*(?:<script\b(?![^>]*TheliaCMS).*?</script>\s*)*(</body>)#s', "$1\n    $2", $html);
+    }
+
+    /**
+     * The texts of its buttons and the upload of images, which the Tiptap module writes in its settings since 1.2.
+     */
+    private static function withoutTheTiptap12Settings(string $html): string
+    {
+        return (string) preg_replace_callback(
+            '#<script id="tiptap-editor-config"[^>]*>.*?</script>#s',
+            static fn (array $script): string => (string) preg_replace(['#,"labels":\{[^{}]*\}#', '#,"imageUpload":\{[^{}]*\}#'], '', $script[0]),
+            $html,
+        );
     }
 
     private function check(string $name, string $actual): void

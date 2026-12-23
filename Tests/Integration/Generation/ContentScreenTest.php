@@ -395,6 +395,21 @@ final class ContentScreenTest extends AdminScreenTestCase
         self::assertStringContainsString('<p>Done.</p>', (string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftHtml(), 'The draft was saved before the last event.');
     }
 
+    public function testAStreamReadsTheSessionToItsLastEvent(): void
+    {
+        $page = $this->createPage('Streamed', published: false);
+        $this->api->answer(FakeAiGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Streamed</h2><p>Done.</p>']]])));
+        $form = $this->screen($this->url($page->getId()))->filter('[data-testid="cms-content-brief"] form[data-cms-generate]')->form();
+        $form['cms_brief[text]'] = 'A streamed page.';
+        $this->closeTheSessionOnceStreamed();
+
+        $this->client->request('POST', $form->getUri(), $form->getPhpValues(), [], [...self::XHR, 'HTTP_ACCEPT' => 'text/event-stream']);
+        $names = array_column(self::events((string) $this->client->getInternalResponse()->getContent()), 'event');
+
+        self::assertSame('done', end($names), 'The draft is saved and the last event translated after the events of the call.');
+        self::assertStringContainsString('<p>Done.</p>', (string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftHtml());
+    }
+
     public function testAFailureIsAnEventAndARowOfTheLedger(): void
     {
         $page = $this->createPage('Refused', published: false);

@@ -17,8 +17,13 @@ namespace TheliaCMS\Tests\Integration\Security;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Tests\Support\SessionClosedOnceStreamed;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Thelia\Model\Admin;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
@@ -187,6 +192,16 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         return (string) preg_replace('/[ \t]*(<div class="dropdown" data-testid="bo-language-switcher">)/', '$1', $html);
     }
 
+    /**
+     * A detail of the layout of the Thelia back office (thelia-templates/default-twig) that moves with its version, not
+     * with the module: since December 2026 its `<main>` carries `id="bo-main-content" tabindex="-1"`, the target of the
+     * skip link. A bytes test applies this to the screen AND to the recorded bytes.
+     */
+    protected static function withoutTheSkipLinkTargetOfTheMain(string $html): string
+    {
+        return (string) preg_replace('/(<main\b[^>]*?) id="bo-main-content" tabindex="-1"/', '$1', $html);
+    }
+
     protected function locale(): string
     {
         return Lang::getDefaultLanguage()->getLocale();
@@ -208,6 +223,28 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         }
 
         return $page;
+    }
+
+    /**
+     * From now on a streamed answer finds its session as a web server leaves it: written, closed, and impossible to open
+     * again once the first event is out. The command line sends nothing before the end and would let it be opened.
+     */
+    protected function closeTheSessionOnceStreamed(): void
+    {
+        $this->dispatcher()->addListener(KernelEvents::RESPONSE, static function (ResponseEvent $event): void {
+            if (!$event->isMainRequest() || !$event->getResponse() instanceof StreamedResponse) {
+                return;
+            }
+
+            $session = $event->getRequest()->getSession();
+            \assert($session instanceof Session);
+            $class = $session::class;
+            $closed = new $class(new SessionClosedOnceStreamed($session->getName()));
+            $closed->setId($session->getId());
+            $closed->replace($session->all());
+            $closed->save();
+            $event->getRequest()->setSession($closed);
+        }, -2000);
     }
 
     private function dispatcher(): EventDispatcherInterface

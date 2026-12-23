@@ -1,1 +1,34 @@
-{# The language switcher of a screen, as the Thelia back office draws it: given `edit_locale`. #}{{ component('BoLanguageSwitcher', { currentLanguageId: cms_language_id(edit_locale) }) }}
+{# The language switcher of a screen, drawn as `BoLanguageSwitcher` of the Thelia back office draws it: given `edit_locale`.
+   That component only writes `edit_language_id` and keeps the rest of the address, `edit_locale` included, which
+   `EditLanguage` reads first: the language chosen never opened. The links name the language once, by its locale. #}
+{% set languages = cms_admin_languages(edit_locale) %}
+{% if languages|length > 1 %}
+    {% set current = languages|filter(language => language.current)|first|default(languages|first) %}
+    {% set kept = app.request.query.all|filter((value, name) => name not in ['edit_locale', 'edit_language_id']) %}
+    <div class="dropdown" data-testid="bo-language-switcher">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                title="{{ 'Edit in'|trans }}"
+                aria-label="{{ 'Edit in'|trans }} {{ current.title }} ({{ current.code|upper }})"
+                data-testid="bo-language-switcher-toggle">
+            <img src="{{ asset('backoffice/img/svgFlags/' ~ current.code ~ '.svg') }}" alt="" width="20" height="14" class="bo-language-switcher__flag me-1">
+            <span class="bo-language-switcher__code">{{ current.code|upper }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-header">{{ 'Edit in'|trans }}</span></li>
+            {% for lang in languages %}
+                {% set active = lang.locale == current.locale %}
+                <li>
+                    <a class="dropdown-item d-flex align-items-center{{ active ? ' active' : '' }}"
+                       href="{{ app.request.pathInfo }}?{{ kept|merge({ edit_locale: lang.locale })|url_encode }}"
+                       title="{{ 'Edit information in %lang'|trans({ '%lang': lang.title }) }}"
+                       data-testid="bo-language-switcher-{{ lang.code }}"
+                       {{ active ? 'aria-current="true"' : '' }}>
+                        <img src="{{ asset('backoffice/img/svgFlags/' ~ lang.code ~ '.svg') }}" alt="" width="20" height="14" class="me-2">
+                        {{ lang.title }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

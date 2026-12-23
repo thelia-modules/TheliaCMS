@@ -33,9 +33,6 @@ use TheliaLibrary\TheliaLibrary;
  */
 final class MediaScreensBytesTest extends AdminScreenTestCase
 {
-    /** The theme marks <main> as the target of its skip link from 3.5: the screens compare without it. */
-    private const string SKIP_LINK_TARGET = ' id="bo-main-content" tabindex="-1"';
-
     private const string FIXTURES = __DIR__.'/../../Fixtures/admin-screens/';
 
     private const string LIST = '/admin/cms/media';
@@ -234,7 +231,7 @@ final class MediaScreensBytesTest extends AdminScreenTestCase
 
         foreach (['#<title>.*?</title>#s', '#<body[^>]*>#', '#<main\b.*?</main>#s'] as $pattern) {
             if (1 === preg_match($pattern, $html, $found)) {
-                $parts[] = str_replace(self::SKIP_LINK_TARGET, '', $found[0]);
+                $parts[] = $found[0];
             }
         }
 
@@ -252,6 +249,6 @@ final class MediaScreensBytesTest extends AdminScreenTestCase
             return;
         }
 
-        self::assertSame(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels((string) file_get_contents($file))), self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($actual)));
+        self::assertSame(self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels((string) file_get_contents($file)))), self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($actual))));
     }
 }
