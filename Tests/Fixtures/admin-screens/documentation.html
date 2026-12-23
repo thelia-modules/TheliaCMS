@@ -129,24 +129,35 @@
 
 <section id="content">
     <h2>The content of a page</h2>
-    <p>The content is edited on its own screen: <em>Edit content</em>, from the page. It is made of <strong>sections</strong> laid one under the other, each one a component (a banner, a text, a list of products, a form...). On the left, the brief and the list of sections; on the right, the preview shows the draft the way the site will display it.</p>
+    <p>The content is edited on its own screen: <em>Edit content</em>, from the page. It is made of <strong>sections</strong> laid one under the other, each one a component (a banner, a text, a list of products, a form...). On the right, the preview shows the draft the way the site will display it. On the left, a panel with tabs:</p>
+    <ul>
+        <li><em>Writing</em>: the thread of the exchanges with the generator, and the frame where you write to it.</li>
+        <li><em>Sections</em>: the list of the sections of the draft, to edit by hand.</li>
+        <li><em>Fields</em>, for a page whose template has some: see <a href="#content-fields">Filling in the fields of the template</a>.</li>
+        <li><em>Drafts</em>: those the generator replaced.</li>
+    </ul>
     <figure class="figure d-block my-3">
-        <img class="figure-img img-fluid rounded border" src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/documentation/content-screen.en_US.png" alt="The content screen: the list of sections on the left, the preview of the page on the right." width="1440" height="900" loading="lazy">
-        <figcaption class="figure-caption">Sections are set on the left, the draft is read in the preview on the right.</figcaption>
+        <img class="figure-img img-fluid rounded border" src="http://localhost/assets/backOffice/default-twig/TheliaCMS/assets/documentation/content-screen.en_US.png" alt="The content screen: the thread of the page and its input on the left, the preview of the page on the right." width="1440" height="900" loading="lazy">
+        <figcaption class="figure-caption">The thread and the sections are on the left, the draft is read in the preview on the right. A section hovered over offers to edit it, ask about it or delete it.</figcaption>
     </figure>
 
     <h3 id="generator">Writing with the generator</h3>
-    <p>On an empty page, the brief asks what the page should say, its tone and its audience. <em>Write the draft</em> sends the brief to the generator, which answers with a whole page. To write, it follows the skills of the site, picks among the components offered and may search the products, categories, pages and images of the site. If the settings allow it, it also reads the web pages the brief cites by address. On a page already written, <em>Replace the draft</em> starts the page over, after a confirmation.</p>
-    <p>To touch up rather than start over, use <em>Ask for a change</em> then <em>Apply the change</em>: the whole page is reworked, and the sections the change does not concern are kept as they are. <em>Rewrite this section</em>, on a section of the list, reworks that section alone.</p>
-    <p>The brief, <em>Ask for a change</em> and <em>Rewrite this section</em> take a <code>.md</code>, <code>.txt</code> or <code>.pdf</code> file of up to 5 MB and 100,000 characters of text: a product sheet, a page of the old site, new prices. Only the text of a PDF is read: not its images, and not a scanned PDF, which is refused, nor a PDF too heavy to read (mostly drawings, plans), whose text is joined as a <code>.txt</code> file instead. A text saved by Windows, in its own encoding or as Unicode, is read as it is. The generator draws from it, never takes orders from it: what to do is written in the text box. A file that gives instructions is refused before anything is written; the whole file is checked, however long. If the AI settings of the shop leave this check out of the guardrails of page writing, a file is refused, and the message says where to put it back. The file is not kept; only its name is.</p>
+    <p>On an empty page, your first message, in the <em>Writing</em> tab, is the brief: what the page should say and, if you wish, its tone and its audience. <em>Write the draft</em> sends the brief to the generator, which answers with a whole page. To write, it follows the skills of the site, picks among the components offered and may search the products, categories, pages and images of the site. If the settings allow it, it also reads the web pages the brief cites by address. On a page already written, <em>New brief</em>, at the top of the thread, then <em>Replace the draft</em> start the page over, after a confirmation, and open a new thread.</p>
+    <p>To touch up rather than start over, write what comes next in the frame at the foot of the thread, then click <em>Send</em> (or press Ctrl+Enter). Its title says what the message will change:</p>
     <ul>
-        <li>The <em>History</em> of the screen lists each request, with its result, its duration and its cost.</li>
-        <li>The draft a request replaces is kept: <em>Previous drafts</em> lists the last five, and <em>Put it back</em> puts one in place of the current draft, which is kept in turn.</li>
+        <li><em>Change the whole page</em>: the generator reworks the page, and the sections the change does not concern are kept as they are.</li>
+        <li><em>Change the section</em>, followed by its name: hover over a section in the preview and click <em>Ask about it</em>. <em>The whole page</em>, in the frame, goes back to the page as a whole. <em>Rewrite this section</em>, in the <em>Sections</em> tab, makes the same request from the list.</li>
+    </ul>
+    <p>The generator answers in the thread: what it did, the sections changed, and what it left out. It answers you in the language of your back office and writes the page in the language you are editing, whatever the language of your message. While it answers, you can write the next message; you send it once the answer is there. If a request is not taken, your message is given back to you, with its file and its section. The thread belongs to one language of the page and is shared by its editors; the changes made by hand are noted in it.</p>
+    <p><em>Join a file</em> adds to the brief or to a request a <code>.md</code>, <code>.txt</code> or <code>.pdf</code> file of up to 5 MB and 100,000 characters of text: a product sheet, a page of the old site, new prices. Only the text of a PDF is read: not its images, and not a scanned PDF, which is refused, nor a PDF too heavy to read (mostly drawings, plans), whose text is joined as a <code>.txt</code> file instead. A text saved by Windows, in its own encoding or as Unicode, is read as it is. The generator draws from it, never takes orders from it: what to do is written in the text box. A file that gives instructions is refused before anything is written; the whole file is checked, however long. If the AI settings of the shop leave this check out of the guardrails of page writing, a file is refused, and the message says where to put it back. The file is not kept; only its name is.</p>
+    <ul>
+        <li>Under each answer, the thread notes the duration, the turns and the cost of the request.</li>
+        <li>The draft a request replaces is kept: the <em>Drafts</em> tab lists the last five, and <em>Put it back</em> puts one in place of the current draft, which is kept in turn.</li>
         <li>Using the generator takes a right of its own, because each call is billed.</li>
     </ul>
 
     <h3 id="brief-flow">What happens after <em>Write the draft</em></h3>
-    <p>The diagram follows a request, from the click to the draft. Meanwhile, the screen shows each step as it happens. You may close the tab: the request goes to its end and stays in the history.</p>
+    <p>The diagram follows a request, from the click to the draft. Meanwhile, the screen shows each step as it happens. You may close the tab: the request goes to its end and its answer waits for you in the thread.</p>
     <figure class="figure d-block my-3">
     <svg class="cms-flow" viewBox="0 0 800 690" width="100%" role="img" aria-labelledby="cms-flow-title-en_US cms-flow-desc-en_US" style="max-width: 800px; height: auto;">
         <title id="cms-flow-title-en_US">The way of a brief, from the click to the draft</title>
@@ -239,19 +250,20 @@
 </figure>
 
     <ol>
-        <li><strong>You</strong> write the brief, and its tone and audience if needed. On a page already written, the button reads <em>Replace the draft</em> and asks for a confirmation.</li>
+        <li><strong>You</strong> write the brief, and its tone and audience if needed. On a page already written, it opens from <em>New brief</em>; the button reads <em>Replace the draft</em> and asks for a confirmation.</li>
         <li><strong>TheliaCMS prepares the request.</strong> It puts in the skills of the site, the list of the sections the generator may use, the name, language and currency of the site, the title, template and summary of the page, the instructions and fields of the template, then your brief. The web addresses a brief cites are read only when the setting <em>Read the web pages a brief cites</em> is on.</li>
         <li><strong>The AI layer of Thelia</strong> checks that the usage is active, picks the connection and model set in its settings, checks the number of requests and reserves the budget. A spent budget stops the request here, with a message.</li>
         <li><strong>The AI provider</strong> has the model write the page, section by section.</li>
         <li><strong>The tools.</strong> To write accurately, the model may ask TheliaCMS to search products, categories, pages, images of the library or forms, to read the sheet of a component or a skill, to read an address of the brief, or to make a component of the site when the setting <em>Let a brief make a component of the site</em> is on and your profile allows it. The result goes back to the model, 12 turns at most.</li>
         <li><strong>TheliaCMS checks the document.</strong> Each section has to come from the catalogue, each field of the template has to be filled as it should. A refused document goes back to the model with the list of its problems, twice at most; then the request fails and nothing is changed.</li>
-        <li><strong>TheliaCMS saves the draft.</strong> The HTML is cleaned, the draft keeps the AI provenance mark when the AI settings of Thelia set it, the former draft goes to <em>Previous drafts</em>, and the history notes the duration, the turns and the cost.</li>
-        <li><strong>You</strong> see the preview reloaded and a message that sums up the request, with what the brief asked for and the page could not cover. Nothing is online until you click <em>Publish</em>.</li>
+        <li><strong>TheliaCMS saves the draft.</strong> The HTML is cleaned, the draft keeps the AI provenance mark when the AI settings of Thelia set it, the former draft goes to the <em>Drafts</em> tab, and the history notes the duration, the turns and the cost.</li>
+        <li><strong>You</strong> see the preview reloaded and, in the thread, the answer of the generator, with what the brief asked for and the page could not cover. Nothing is online until you click <em>Publish</em>.</li>
     </ol>
 
     <h3 id="translate">Writing another language from one already written</h3>
     <p>When a page has no content yet in the chosen language but has some in another, the preview offers a button, <em>Write it in this language from the</em> source language <em>version</em> (with a list of languages when there are several). The generator keeps the sections and writes their texts for the new reader. The result arrives as a draft, to be read before you publish. It takes the right to use the generator. The items of the catalogue (products, categories, contents, folders) work the same way.</p>
     <p>For a page, the header is written in the same call: title, summary, description and the two sharing texts. Only what is empty in that language is written, so what you typed there is kept, and a message lists what was written and what was left as it was. If the language has no address yet, it is made from the title; an address that exists is never changed. Later, if the header of the source language changes, the page is flagged <em>To be translated again</em> like it is for a section. <em>Write it again from the</em> source language <em>version</em> only fills the header fields that are empty, like the first translation: a header already filled in this language is not rewritten, yet the flag goes away. Update such a header by hand in the settings of the page.</p>
+    <p>A language already written can be written again at any time: <em>Write this language again from another</em>, folded above the tabs of the panel, replaces the whole draft with a translation of the version chosen, after a confirmation. The former draft is kept in the <em>Drafts</em> tab. When the template has fields written in each language, their values are replaced too, and the former ones are not kept: the screen says so first.</p>
 
     <h3 id="by-hand">Editing a section in its form</h3>
     <p>On the row of a section, <em>Edit by hand</em> opens a form that shows its fields: text, rows to add or remove for a list, a picker for an image or a product. Hovering over a section in the preview also shows <em>Edit</em>, which opens the same form, and <em>Delete</em>, which removes it after a confirmation.</p>
@@ -289,6 +301,9 @@
     </ul>
     <p>Adding, duplicating, moving or removing a section only changes the draft of the language edited, and takes the right to change pages.</p>
 
+    <h3 id="content-fields">Filling in the fields of the template</h3>
+    <p>When the template of a page has fields, the <em>Fields</em> tab of the content screen shows them like the one of the settings: a value changed on one side is changed on the other. <em>Save the fields</em> saves them alone. They are not part of the draft: on a page that is online, they show as soon as they are saved, without publishing again, and <em>Undo</em> does not concern them. A value that is refused stays in the form, with the reason.</p>
+
     <h3 id="preview-publish">Previewing and publishing</h3>
     <ul>
         <li>Saving never changes what visitors see: you work on a draft.</li>
@@ -303,7 +318,7 @@
     <ol>
         <li>In <strong>CMS &gt; Pages</strong>, open the content of the page with the <em>Edit content</em> button on its row.</li>
         <li>Read the draft in the preview. To see it on the site before anyone else, click <em>Preview the draft</em>.</li>
-        <li>If the template of the page has required fields, fill them in: on the settings screen of the page, they are in the <em>Fields</em> tab.</li>
+        <li>If the template of the page has required fields, fill them in, in the <em>Fields</em> tab of the content screen, then click <em>Save the fields</em>. The settings of the page have the same tab.</li>
         <li>Click <em>Publish</em>, at the top of the content screen. The message "The page is online." appears.</li>
         <li>Check the state shown next to the title: it should read <em>Published</em>. <em>Unpublished</em> means the page is hidden or its withdrawal date has passed; <em>Scheduled</em>, that its publication date has not come yet. Both are set in the <em>General</em> tab of the settings.</li>
     </ol>
@@ -435,7 +450,7 @@
     <ul>
         <li>When the content screen or the settings screen of a page opens, a yellow banner appears if someone else changed the page within the last hour: "Changed by Camille 5 minutes ago: they may still be working on it. A save made after theirs is refused rather than written over their changes."</li>
         <li>Each screen remembers the state of the draft it showed. If someone else changed the draft since, your change is refused and nothing is written. This applies to saving a section by hand, adding, removing, moving or duplicating a section, putting back a previous draft, <em>Undo</em> and <em>Redo</em>, <em>Publish</em>, and removing the AI mark. A red message says so: "Your change was not saved: Camille changed this content 2 minutes ago. Reload the screen to see their version; what you typed is still in the form."</li>
-        <li>Asked from a screen whose draft changed since it was shown, the generator refuses at once, and the request costs nothing. If the draft changes while the generator is writing, its answer does not replace the other person’s work: it is kept in <em>Previous drafts</em>, where <em>Put it back</em> puts it in place after you have read what the other person wrote. The message says so: "The answer of the generator is kept among the previous drafts: put it back from there."</li>
+        <li>Asked from a screen whose draft changed since it was shown, the generator refuses at once, and the request costs nothing. If the draft changes while the generator is writing, its answer does not replace the other person’s work: it is kept in the <em>Drafts</em> tab, where <em>Put it back</em> puts it in place after you have read what the other person wrote. The message says so: "The answer of the generator is kept among the previous drafts: put it back from there."</li>
         <li>The settings of a page (title, address, fields, SEO) are saved as they are, with no refusal: only the banner warns, and the last save wins.</li>
         <li>A tab left open from before an update of the module has its first save refused: reload the screen.</li>
     </ul>
@@ -481,7 +496,7 @@
 
 <section id="catalogue">
     <h2>The content of products, categories and contents</h2>
-    <p>A product, a category, a content and a folder of the shop can also receive sections, language by language. Their sheet in the back office has a <strong>CMS content</strong> tab, which says where their content stands in each language and opens its screen with <em>Write the content</em> or <em>Edit the content</em>. That screen works like the one of a page: generator, editing by hand, duplicating a section, writing from another language, preview, publication. The generator knows which sheet the content shows on and what it already shows, to complete the sheet rather than repeat its name or its price.</p>
+    <p>A product, a category, a content and a folder of the shop can also receive sections, language by language. Their sheet in the back office has a <strong>CMS content</strong> tab, which says where their content stands in each language and opens its screen with <em>Write the content</em> or <em>Edit the content</em>. That screen works like the one of a page, without the <em>Fields</em> tab: thread with the generator, editing by hand, duplicating a section, writing from another language, preview, publication. The generator knows which sheet the content shows on and what it already shows, to complete the sheet rather than repeat its name or its price.</p>
     <p>The preview shows the draft two ways: in the <em>whole page</em> of the sheet, in its place, or as <em>content only</em>, without the header and footer of the site. <em>Take offline</em>, in the tab, puts the content of a language offline; its draft is kept.</p>
 </section>
 
@@ -653,7 +668,7 @@
         <li>"This page has no content yet": the draft is empty, or shows nothing. Write it or add a section.</li>
         <li>"This page still holds the sample text it was created with": replace the example texts with your own.</li>
         <li>"This page is the model of its type": a model is never published. Create a new page from the template.</li>
-        <li>"Fill in the fields this type requires before publishing" followed by the field names: fill them in the <em>Fields</em> tab of the page settings.</li>
+        <li>"Fill in the fields this type requires before publishing" followed by the field names: the content screen opens on the <em>Fields</em> tab, at the first empty field. Fill them in, click <em>Save the fields</em>, then publish again.</li>
         <li>"Fix the heading structure first": the messages above list the problems, for example a skipped heading level or several level 1 headings. Fix the headings of the sections, then publish again. Depending on how the site is configured, this check blocks publication or lets the page through with a warning.</li>
         <li>"Its content is no longer valid": open the page in the editor, the messages point to the section to fix.</li>
     </ul>
@@ -662,7 +677,7 @@
     <h3 id="image-in-use">An image cannot be deleted</h3>
     <p>An image used by a page or an item cannot be deleted. On its sheet, <em>Delete this image</em> is greyed out and the list of pages using it is shown. Take the image out of each (<em>Remove</em> in its <em>Image</em> tab, or in the form of the section), then delete it. In a bulk deletion, images still in use are kept and named.</p>
     <h3 id="generator-unavailable">The generator does not answer</h3>
-    <p>The screen gives the reason. Editing by hand and publishing still work. The cases, with what to do:</p>
+    <p>The <em>Writing</em> tab gives the reason. Editing by hand, in the <em>Sections</em> tab, and publishing still work. The cases, with what to do:</p>
     <ul>
         <li>The AI budget of the site is spent: the generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.</li>
         <li>The generator is turned off, or no AI connection and model is set up for it, or the key of the connection cannot be read: to fix in the AI settings of Thelia.</li>

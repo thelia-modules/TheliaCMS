@@ -7,6 +7,16 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-23
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.3.0`, which brings to the content screen the fields of the template of a page, a
+  generator that answers in the language of the back office, and an input drawn as the next message of the thread. Update both
+  packages together: `composer update thelia/cms-module openstudio/cms-bundle`. No update of the database.
+- `thelia_cms:generate` prints what the page leaves out in the default language of the shop, no longer in the language of the
+  page written.
+
 ## [3.1.4] - 2026-12-23
 
 ### Fixed

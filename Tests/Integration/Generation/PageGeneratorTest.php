@@ -58,6 +58,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Ai\AiTier;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
+use Thelia\Model\Lang;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\PropelGenerationLedger;
@@ -1195,6 +1196,42 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertCount(1, $this->api->requests);
         self::assertSame('["offer"]', $values->changedSections);
         self::assertSame('offer', json_decode((string) $values->brief, true, 4, \JSON_THROW_ON_ERROR)['section'], 'The request names its section, whatever came of it.');
+    }
+
+    public function testWithoutAnEditorTheAnswerIsAskedInTheDefaultLanguageOfTheShop(): void
+    {
+        $page = $this->createPage('Nos services', published: false);
+        $default = Lang::getDefaultLanguage()->getLocale();
+        $other = 'fr_FR' === $default ? 'en_US' : 'fr_FR';
+        $this->api->answer(ScriptedGateway::response(self::document([['id' => 'intro', 'component' => RichTextSection::NAME, 'props' => ['html' => '<h2>Services</h2>']]])));
+
+        $this->generator()->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $other), $other, new Brief('Services.')));
+
+        $prompt = $this->api->requests[0]->messages[0]->content;
+        self::assertMatchesRegularExpression('/^- Language of the page: .*\(`'.$other.'`\)/m', $prompt);
+        self::assertMatchesRegularExpression('/^- Language of the editor: .*\(`'.$default.'`\)/m', $prompt);
+    }
+
+    public function testWhatTheServerLeavesOutIsSaidInTheLanguageOfTheEditorAndAnUnknownCountryKeepsTheNameOfItsLanguage(): void
+    {
+        $page = $this->createPage('Our services', published: false);
+        $answer = ScriptedGateway::response(self::document([
+            ['id' => 'intro', 'component' => RichTextSection::NAME, 'props' => ['html' => '<h2>Our services</h2>']],
+            ['id' => 'photo', 'component' => ImageSection::NAME, 'props' => ['image' => 987654, 'alt' => 'Team']],
+        ]));
+        $told = [];
+
+        foreach (['fr_FR', 'en_US'] as $editor) {
+            $this->api->answer($answer)->answer($answer)->answer($answer);
+            $request = GenerationRequest::fromBrief(TargetOfPage::of($page, 'en_US'), 'en_US', new Brief('A photo.'))->withEditorLocale($editor);
+            $told[$editor] = $this->generator()->generate($request)->leftOut[0];
+        }
+
+        self::assertStringContainsString('médiathèque', $told['fr_FR'], 'An English page, a French editor.');
+        self::assertStringContainsString('media library', $told['en_US']);
+
+        $prompt = $this->getService(PromptBuilder::class)->userMessage(GenerationRequest::fromBrief(TargetOfPage::of($page, 'en_US'), 'en_US', new Brief('A photo.'))->withEditorLocale('fr'));
+        self::assertMatchesRegularExpression('/^- Language of the editor: (?!fr ).+ \(`fr`\)/m', $prompt);
     }
 
     public function testATranslationIsNoTurnAndKeepsNoReply(): void
