@@ -168,12 +168,14 @@
                                         
                     
                     <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-thread" aria-labelledby="cms-content-tab-thread" data-cms-pane="thread" data-testid="cms-content-thread">
-                            <ol class="cms-thread" data-cms-thread>
-                    <li class="cms-thread__start" data-testid="cms-thread-start">
-                <span>This draft was not written from a brief: a brief writes it again and starts a thread.</span>
-                            </li>
-                                    <li class="text-muted small">Nothing was asked of the generator for this language yet.</li>
-            </ol>
+                        <div class="cms-thread__closed" data-testid="cms-thread-closed">
+            <p class="mb-0" role="note" data-testid="cms-thread-closed-reason">
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i><strong>The AI cannot write this content for now.</strong>
+            No connection or model set up for: writing pages from a brief, translating pages, making components, writing texts from a brief.
+                            Set it up in the AI settings of Thelia.
+                <a href="/admin/configuration/ai/usages" data-testid="cms-thread-closed-settings">Open the AI settings</a>                    </p>
+                <p class="mb-0">Add the sections one by one and write them by hand.</p>
+    </div>
 
 
                     </div>

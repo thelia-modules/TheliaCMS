@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
@@ -218,9 +219,19 @@ final class ContentScreenContractTest extends AdminScreenTestCase
         // Thelia serves the routes of the generator whatever the state of the AI.
     }
 
+    protected function startWithAGeneratorThatCannotWriteAPage(): void
+    {
+        $this->ai->turnOff();
+    }
+
     protected function generationHistory(): GenerationHistory
     {
         return $this->getService(GenerationHistory::class);
+    }
+
+    protected function generatorSettingsHost(): GeneratorSettingsHost
+    {
+        return $this->getService(GeneratorSettingsHost::class);
     }
 
     protected function generationTargets(): GenerationTargets

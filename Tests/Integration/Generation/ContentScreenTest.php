@@ -644,7 +644,7 @@ final class ContentScreenTest extends AdminScreenTestCase
         $screen = $this->screen($this->url($page->getId()));
         self::assertSame(1, $screen->filter('[data-testid="cms-content-no-right"]')->count());
         self::assertStringContainsStringIgnoringCase('publi', $screen->filter('[data-testid="cms-content-no-right"]')->text(), 'The notice says what the profile may still do: publish.');
-        self::assertNotNull($screen->filter('[data-testid="cms-content-generate"]')->attr('disabled'), 'The button is off without the right.');
+        self::assertSame(0, $screen->filter('[data-testid="cms-content-generate"]')->count(), 'No brief to write without the right.');
         self::assertSame(0, $screen->filter('[data-testid="cms-content-change"]')->count());
 
         $token = $this->tokenOfTheScripts($screen);
