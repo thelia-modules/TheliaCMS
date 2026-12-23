@@ -23,8 +23,10 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Generation\PageGenerator;
 use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
@@ -88,6 +90,28 @@ final class AiDegradedModeScreenTest extends AdminScreenTestCase
         self::assertGreaterThan(0, $screen->filter('[data-cms-edit-open]')->count(), 'And edited by hand.');
         self::assertSame(1, $screen->filter('[data-testid="cms-content-add"]')->count(), 'A section is still added by hand.');
         self::assertSame(1, $screen->filter('[data-testid="cms-content-publish"]')->count(), 'And the draft published.');
+    }
+
+    public function testTheThreadLinksToTheAiSettingsOnlyForWhoMayOpenThem(): void
+    {
+        $page = $this->createPage('Nos services', published: false);
+        $this->ai->turnOff(AiUnavailability::Disabled);
+
+        $reason = $this->screen($this->contentUrl($page))->filter('[data-testid="cms-thread-closed-reason"]');
+        self::assertStringContainsString('turned off for the whole shop', $reason->text(''));
+        $link = $reason->filter('a')->attr('href');
+        self::assertSame(200, $this->send('GET', (string) $link), 'The link opens for who is shown it.');
+
+        $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE],
+            CmsResources::GENERATE => [AccessManager::VIEW, AccessManager::UPDATE],
+        ]));
+        $reason = $this->screen($this->contentUrl($page))->filter('[data-testid="cms-thread-closed-reason"]');
+
+        self::assertStringContainsString('turned off for the whole shop', $reason->text(''), 'The reason is for everyone who may ask the generator.');
+        self::assertSame(0, $reason->filter('a')->count(), 'Not the link, which would be refused.');
+        self::assertStringContainsString('An administrator of the site can set it up.', $reason->text(''));
+        self::assertSame(403, $this->send('GET', (string) $link));
     }
 
     public function testAnEmptyPageOffersTheBriefOnlyWhileTheAiIsAvailable(): void

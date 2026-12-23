@@ -14,8 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Thelia\Core\Security\Resource\AdminResources;
 
 /**
  * The generator of the shop: the AI layer of Thelia, whose settings are the AI settings of the back office.
@@ -25,6 +28,7 @@ final readonly class TheliaGeneratorSettingsHost implements GeneratorSettingsHos
     public function __construct(
         private AiAvailabilityNotice $notice,
         private UrlGeneratorInterface $urls,
+        private AdministratorAccess $access,
     ) {
     }
 
@@ -38,8 +42,12 @@ final readonly class TheliaGeneratorSettingsHost implements GeneratorSettingsHos
         return $this->notice->reasons();
     }
 
-    public function settingsAddress(): string
+    public function settingsAddress(): ?string
     {
+        if (!$this->access->isGranted(AdminResources::AI, AccessLevel::View)) {
+            return null;
+        }
+
         return $this->urls->generate('admin.configuration.ai.usages.default');
     }
 }
