@@ -37,6 +37,7 @@ final class ContentRoutesTest extends CmsIntegrationTestCase
             'admin.cms.pages.content.component.keep' => [$page.'/component/keep', ['POST'], $id],
             'admin.cms.pages.content.duplicate' => [$page.'/duplicate', ['POST'], $id],
             'admin.cms.pages.content.edit' => [$page, ['GET'], $id],
+            'admin.cms.pages.content.fields' => [$page.'/fields', ['POST'], $id],
             'admin.cms.pages.content.generate' => [$page.'/generate', ['POST'], $id],
             'admin.cms.pages.content.move' => [$page.'/move', ['POST'], $id],
             'admin.cms.pages.content.publish' => [$page.'/publish', ['POST'], $id],

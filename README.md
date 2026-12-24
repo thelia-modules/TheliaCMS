@@ -1650,8 +1650,8 @@ studies, events), described on its screen under **CMS > Page templates**
 
 **Start a page from a template** on the page list copies the model of the
 type, its content in every language and its field values, under the title
-typed. The values of a page are filled in the "Fields" tab of its settings,
-and the generator writes them along with the content.
+typed. The values of a page are filled in the "Fields" tab of its settings or
+of its content screen, and the generator writes them along with the content.
 
 A template of the theme reads the values of the page served as
 `cms_page.fields.<code>`, raw, and `cms_page_fields(cms_page)` gives the ones

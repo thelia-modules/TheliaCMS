@@ -1,7 +1,7 @@
 <title>Edit content - Thelia</title>
 <body class="bg-body-secondary" data-testid="cms-page-content" data-controller="bootstrap-bridge bo-post-link">
                                 <div class="cms-content" data-cms-content data-cms-draft-version="3" data-cms-picker-locale="en_US"
-         data-cms-content-labels="{&quot;working&quot;:&quot;Writing\u2026&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;,&quot;network&quot;:&quot;The generator could not be reached. Check the connection and try again.&quot;,&quot;leaving&quot;:&quot;A generation is running. Leaving the screen does not stop it, but you will not see it finish.&quot;,&quot;close&quot;:&quot;Close&quot;,&quot;remove&quot;:&quot;Remove this section from the draft? Its text is lost unless the draft is written again.&quot;,&quot;add&quot;:&quot;Add a section&quot;,&quot;edit&quot;:&quot;Edit&quot;,&quot;delete&quot;:&quot;Delete&quot;,&quot;restore&quot;:&quot;Put this draft back? The current draft is kept in its place.&quot;,&quot;discard&quot;:&quot;Leave without saving? What you typed is lost.&quot;,&quot;unsent&quot;:&quot;Changes typed in a form are not saved.&quot;,&quot;save&quot;:&quot;Save&quot;,&quot;cancel&quot;:&quot;Cancel&quot;,&quot;inline&quot;:&quot;Double-click to edit this text where it stands&quot;,&quot;ratios&quot;:&quot;Proportions&quot;,&quot;imageRatio&quot;:&quot;Ratio of the image&quot;,&quot;kept&quot;:&quot;Centre %x% % \/ %y% %, zoom %zoom% %&quot;,&quot;keptCentre&quot;:&quot;Centre %x% % \/ %y% %&quot;,&quot;framing&quot;:&quot;Kept part of the picture&quot;,&quot;iconChoose&quot;:&quot;Choose an icon&quot;,&quot;iconSearch&quot;:&quot;Search an icon&quot;,&quot;iconTheme&quot;:&quot;Theme&quot;,&quot;iconCms&quot;:&quot;CMS&quot;,&quot;iconNone&quot;:&quot;No icon&quot;,&quot;iconEmpty&quot;:&quot;No icon matches.&quot;,&quot;emptyImage&quot;:&quot;No picture chosen yet&quot;,&quot;emptySection&quot;:&quot;Nothing to show yet&quot;,&quot;ask&quot;:&quot;Ask about it&quot;,&quot;aimed&quot;:&quot;Section: %section%&quot;}">
+         data-cms-content-labels="{&quot;reading&quot;:&quot;The generator is reading the request.&quot;,&quot;author&quot;:&quot;Admin Test&quot;,&quot;now&quot;:&quot;just now&quot;,&quot;aimTitle&quot;:&quot;Change the section \&quot;%section%\&quot;&quot;,&quot;nextTitle&quot;:&quot;Your next request&quot;,&quot;nextHint&quot;:&quot;The generator is answering. You can already write what comes next: you will send it once its answer is there.&quot;,&quot;failed&quot;:&quot;The request failed (%status%). Nothing was changed.&quot;,&quot;network&quot;:&quot;The generator could not be reached. Check the connection and try again.&quot;,&quot;leaving&quot;:&quot;A generation is running. Leaving the screen does not stop it, but you will not see it finish.&quot;,&quot;close&quot;:&quot;Close&quot;,&quot;remove&quot;:&quot;Remove this section from the draft? Its text is lost unless the draft is written again.&quot;,&quot;add&quot;:&quot;Add a section&quot;,&quot;edit&quot;:&quot;Edit&quot;,&quot;delete&quot;:&quot;Delete&quot;,&quot;restore&quot;:&quot;Put this draft back? The current draft is kept in its place.&quot;,&quot;discard&quot;:&quot;Leave without saving? What you typed is lost.&quot;,&quot;unsent&quot;:&quot;Changes typed in a form are not saved.&quot;,&quot;save&quot;:&quot;Save&quot;,&quot;cancel&quot;:&quot;Cancel&quot;,&quot;inline&quot;:&quot;Double-click to edit this text where it stands&quot;,&quot;ratios&quot;:&quot;Proportions&quot;,&quot;imageRatio&quot;:&quot;Ratio of the image&quot;,&quot;kept&quot;:&quot;Centre %x% % \/ %y% %, zoom %zoom% %&quot;,&quot;keptCentre&quot;:&quot;Centre %x% % \/ %y% %&quot;,&quot;framing&quot;:&quot;Kept part of the picture&quot;,&quot;iconChoose&quot;:&quot;Choose an icon&quot;,&quot;iconSearch&quot;:&quot;Search an icon&quot;,&quot;iconTheme&quot;:&quot;Theme&quot;,&quot;iconCms&quot;:&quot;CMS&quot;,&quot;iconNone&quot;:&quot;No icon&quot;,&quot;iconEmpty&quot;:&quot;No icon matches.&quot;,&quot;emptyImage&quot;:&quot;No picture chosen yet&quot;,&quot;emptySection&quot;:&quot;Nothing to show yet&quot;,&quot;ask&quot;:&quot;Ask about it&quot;,&quot;aimed&quot;:&quot;Section: %section%&quot;}">
         <header class="cms-content__bar">
             <a class="btn btn-sm btn-outline-secondary" href="/admin/cms/pages/@PAGE@?edit_language_id=2" data-testid="cms-content-back">
                 Back to settings
@@ -816,41 +816,43 @@
                     <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-drafts" aria-labelledby="cms-content-tab-drafts" data-cms-pane="drafts" hidden>
                                                                                             <p class="text-muted small mt-2 mb-0" data-testid="cms-content-drafts-none">No draft was replaced yet: each request to the generator keeps the draft it replaces here.</p>
                                             </div>
-                </div>
 
-                                    <div class="cms-content__panel-foot cms-thread__foot" data-cms-pane-foot="thread" data-testid="cms-content-change">
-                                <form name="cms_change" method="post" action="/admin/cms/pages/@PAGE@/content/revise?edit_language_id=2" data-cms-generate="" data-cms-thread-form="" novalidate="novalidate" class="cms-thread__form" data-cms-section-action="/admin/cms/pages/@PAGE@/content/section?edit_language_id=2" enctype="multipart/form-data">
+                                                                <div class="cms-thread__foot" data-cms-pane-foot="thread" data-testid="cms-content-change">
+                                    <form name="cms_change" method="post" action="/admin/cms/pages/@PAGE@/content/revise?edit_language_id=2" data-cms-generate="" data-cms-thread-form="" novalidate="novalidate" class="cms-thread__form" data-cms-section-action="/admin/cms/pages/@PAGE@/content/section?edit_language_id=2" enctype="multipart/form-data">
         <input type="hidden" name="draft_version" value="3">
 
         <input type="hidden" name="_token" value="TOKEN">
-                    <p class="cms-thread__aim" data-cms-aim hidden>
-                <span class="cms-thread__chip">
-                    <i class="bi bi-bullseye" aria-hidden="true"></i>
-                    <span data-cms-aim-name></span>
-                    <button type="button" class="btn-close" data-cms-aim-clear aria-label="Aim at the whole page"></button>
-                </span>
-            </p>
-            <input type="hidden" id="cms_change_section" name="cms_change[section]" disabled="disabled" data-cms-aim-section="" />
-                <div class="mb-0 mb-3"><label class="visually-hidden form-label required" for="cms_change_text">
-            <span class="bo-form-label__text">Your request</span><span class="bo-form-label__required" aria-hidden="true">*</span></label><textarea id="cms_change_text" name="cms_change[text]" required="required" rows="3" placeholder="Make the opening shorter, add a question about delivery, swap the figures for…" data-cms-thread-text="" class="form-control"></textarea></div>
-        <details class="cms-thread__file">
-            <summary><i class="bi bi-paperclip" aria-hidden="true"></i> Join a file</summary>
-            <div class="mb-0 mb-3 cms-content__field">
-        <div class="cms-content__field-head"><label for="cms_change_reference" class="form-label">
-            <span class="bo-form-label__text">A file to write from</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small></label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_change_reference_help"
-                        aria-label="About this field">?</button>
-                <span class="cms-content__help" role="tooltip" id="cms_change_reference_help">New prices, a product sheet, a note: the change takes its facts and texts from it. Say above what should change: the file is only read as material, and a file that gives instructions is refused. PDF, TXT or MD, up to 5 MB and 100,000 characters. The images of a PDF are not read. The file is not kept.</span></div><input type="file" id="cms_change_reference" name="cms_change[reference]" accept=".md,.txt,.pdf" data-max-size="5242880" data-max-size-message="The file is larger than 5 MB." data-testid="cms-content-change-reference" class="form-control" /></div>
-        </details>
+        <div class="cms-thread__head">
+            <label class="cms-thread__title" for="cms_change_text"><i class="bi bi-bullseye" aria-hidden="true" data-cms-aim hidden></i><span data-cms-thread-title>Change the whole page</span></label>
+                            <span class="cms-thread__hint" data-cms-aim-hint>or aim at a section</span>
+                <button type="button" class="cms-thread__whole" data-cms-aim-clear aria-label="Aim at the whole page" hidden><span aria-hidden="true">×</span> The whole page</button>
+                    </div>
+        <input type="hidden" id="cms_change_section" name="cms_change[section]" disabled="disabled" data-cms-aim-section="" />
+        <textarea id="cms_change_text" name="cms_change[text]" required="required" rows="3" placeholder="Make the opening shorter, add a question about delivery, swap the figures for…" class="cms-thread__input form-control" data-cms-thread-text=""></textarea>
+        
+        <div class="cms-thread__joined" data-cms-joined hidden>
+    <span class="cms-thread__chip">
+        <i class="bi bi-paperclip" aria-hidden="true"></i>
+        <span class="cms-thread__joined-name" data-cms-joined-name></span>
+        <button type="button" class="btn-close" data-cms-joined-remove aria-label="Take the file off"></button>
+    </span>
+</div>
+
         <div class="cms-thread__actions">
-            <span class="cms-thread__hint">Aim at a section from the preview · Ctrl+Enter sends</span>
+            <div class="cms-thread__join cms-content__field">
+        <div class="cms-content__field-head"><label class="form-label" for="cms_change_reference"><i class="bi bi-paperclip" aria-hidden="true"></i> Join a file</label><button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="cms_change_reference_help"
+                        aria-label="About this field">?</button>
+                <span class="cms-content__help" role="tooltip" id="cms_change_reference_help">New prices, a product sheet, a note: the change takes its facts and texts from it. Say above what should change: the file is only read as material, and a file that gives instructions is refused. PDF, TXT or MD, up to 5 MB and 100,000 characters. The images of a PDF are not read. The file is not kept.</span></div><input type="file" id="cms_change_reference" name="cms_change[reference]" accept=".md,.txt,.pdf" data-max-size="5242880" data-max-size-message="The file is larger than 5 MB." class="visually-hidden form-control" data-testid="cms-content-change-reference" data-cms-join="" /></div>
+            <span class="cms-thread__hint">Ctrl+Enter</span>
             <button type="submit" class="btn btn-sm btn-primary" data-testid="cms-content-revise">
                 <i class="bi bi-send" aria-hidden="true"></i> Send
             </button>
         </div>
     </form>
 
-                    </div>
-                            </aside>
+                        </div>
+                                    </div>
+            </aside>
 
             <div class="cms-content__preview">
                                     <iframe class="cms-content__frame" src="http://localhost/cms-preview/@PAGE@/en_US/EXPIRY/SIGNATURE"

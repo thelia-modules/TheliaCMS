@@ -22,7 +22,11 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationScreensContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\RouterInterface;
+use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\Lang;
@@ -40,6 +44,8 @@ final class GenerationScreensContractTest extends AdminScreenTestCase
     use GenerationScreensContract;
 
     private FakeAiGateway $api;
+
+    private ?Lang $backOfficeLanguage = null;
 
     protected function setUp(): void
     {
@@ -101,6 +107,26 @@ final class GenerationScreensContractTest extends AdminScreenTestCase
     protected function callsToTheModel(): int
     {
         return \count($this->api->requests);
+    }
+
+    protected function latestPromptToTheModel(): string
+    {
+        $messages = $this->api->requests[array_key_last($this->api->requests)]->messages;
+
+        return $messages[array_key_last($messages)]->content;
+    }
+
+    protected function readTheBackOfficeIn(string $locale): void
+    {
+        // The session keeps the language of the back office from the login on, or from the switch of the profile menu.
+        $this->backOfficeLanguage = LangQuery::create()->findOneByLocale($locale);
+        $this->getService(EventDispatcherInterface::class)->addListener(KernelEvents::REQUEST, function (RequestEvent $event): void {
+            $session = $event->getRequest()->hasSession(true) ? $event->getRequest()->getSession() : null;
+
+            if ($session instanceof Session && $this->backOfficeLanguage instanceof Lang) {
+                $session->setAdminLang($this->backOfficeLanguage);
+            }
+        }, 199);
     }
 
     protected function pageWriter(): CmsPageWriter

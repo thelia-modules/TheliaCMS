@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
@@ -247,6 +248,11 @@ final class ContentScreenContractTest extends AdminScreenTestCase
     protected function pageWriter(): CmsPageWriter
     {
         return $this->getService(CmsPageWriter::class);
+    }
+
+    protected function pageTypeWriter(): PageTypeWriter
+    {
+        return $this->getService(PageTypeWriter::class);
     }
 
     protected function adminPages(): CmsPageAdminRepository
