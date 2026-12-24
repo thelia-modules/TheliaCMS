@@ -70,6 +70,11 @@ final class PageTypeMigrationTest extends CmsIntegrationTestCase
             $connection->exec('ALTER TABLE cms_page_type ADD COLUMN instructions LONGTEXT DEFAULT NULL AFTER brief_audience');
         }
 
+        // The shape 3.3.0 gives it.
+        if (!$this->typeColumnExists('applies_to')) {
+            $connection->exec('ALTER TABLE cms_page_type ADD COLUMN applies_to LONGTEXT AFTER fields');
+        }
+
         $connection->exec("CREATE TABLE IF NOT EXISTS cms_page_type_i18n (id INTEGER NOT NULL, locale VARCHAR(5) DEFAULT 'en_US' NOT NULL, title VARCHAR(255), description TEXT, PRIMARY KEY (id, locale), CONSTRAINT cms_page_type_i18n_fk_7b1d2a FOREIGN KEY (id) REFERENCES cms_page_type (id) ON DELETE CASCADE) ENGINE=InnoDB CHARACTER SET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC");
         $connection->exec('DELETE FROM cms_page_type');
 

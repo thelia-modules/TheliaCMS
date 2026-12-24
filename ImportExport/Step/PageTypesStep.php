@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Propel\Runtime\Connection\ConnectionInterface;
 
@@ -61,11 +62,16 @@ final readonly class PageTypesStep
                 $fields = FieldDefinitions::none();
             }
 
+            $targets = PageTypeTargets::fromArray(\is_array($row['applies_to'] ?? null) ? $row['applies_to'] : []);
             $current = $this->pageTypes->details($code);
 
             if ($current->isTemplate()) {
                 if ($current->fields()->toArray() !== $fields->toArray()) {
                     $report->warn(\sprintf('Page type "%s" already has fields on this site: they were kept, and the ones of the file left out.', $code));
+                }
+
+                if (isset($row['applies_to']) && $current->targets()->toArray() !== $targets->toArray()) {
+                    $report->warn(\sprintf('Page type "%s" does not apply to the same contents on this site: its own choice was kept, and the one of the file left out.', $code));
                 }
 
                 continue;
@@ -89,6 +95,10 @@ final readonly class PageTypesStep
                     $fields,
                     instructions: self::stringOrNull($row['instructions'] ?? null),
                 );
+            }
+
+            if (!$targets->isPagesOnly()) {
+                $this->pageTypeWriter->applyTo($code, $targets);
             }
         }
     }

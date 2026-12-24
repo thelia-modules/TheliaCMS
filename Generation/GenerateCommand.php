@@ -17,6 +17,7 @@ namespace TheliaCMS\Generation;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
@@ -70,6 +71,7 @@ final class GenerateCommand extends Command
         private readonly PageRows $pageRows,
         private readonly PageContentRows $pageContents,
         private readonly CmsPageAdminRepository $pages,
+        private readonly ItemFields $itemFields,
     ) {
         parent::__construct();
     }
@@ -206,6 +208,10 @@ final class GenerateCommand extends Command
 
                 if (null !== $source) {
                     $this->freshness->record($contentTarget, $sourceLocale, $source);
+                }
+
+                if (null !== $result->fields && [] !== $result->fields) {
+                    $this->itemFields->saveDraft($item->type, $item->id, $item->locale, $result->fields);
                 }
             }, $url);
             $io->success(\sprintf('Draft of %s #%d saved in %s.', $item->type->value, $item->id, $locale));

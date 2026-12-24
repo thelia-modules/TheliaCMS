@@ -302,7 +302,7 @@
     <p>Adding, duplicating, moving or removing a section only changes the draft of the language edited, and takes the right to change pages.</p>
 
     <h3 id="content-fields">Filling in the fields of the template</h3>
-    <p>When the template of a page has fields, the <em>Fields</em> tab of the content screen shows them like the one of the settings: a value changed on one side is changed on the other. <em>Save the fields</em> saves them alone. They are not part of the draft: on a page that is online, they show as soon as they are saved, without publishing again, and <em>Undo</em> does not concern them. A value that is refused stays in the form, with the reason.</p>
+    <p>When the template of a page has fields, the <em>Fields</em> tab of the content screen shows them like the one of the settings: a value changed on one side is changed on the other. <em>Save the fields</em> saves them alone. They are not part of the draft: on a page that is online, they show as soon as they are saved, without publishing again, and <em>Undo</em> does not concern them. On a product, a category, a content or a folder, it is different: see <a href="#catalogue-template">Giving a template to a sheet of the shop</a>. A value that is refused stays in the form, with the reason.</p>
 
     <h3 id="preview-publish">Previewing and publishing</h3>
     <ul>
@@ -473,12 +473,13 @@
         <li><strong>A brief</strong>, with a tone and an audience, that the generator reads before the one of each page of the template: it says what its pages are about.</li>
         <li><strong>Writing instructions</strong>, in markdown: how all the pages of the template are written (tone, length, expected sections, mandatory mentions). The generator reads them for each page of the template, like a skill reserved for that template, and they win over a brief that says otherwise.</li>
         <li><strong>Fields</strong>: the information each page of the template carries, such as a preparation time or a city. A field is a whole or decimal number, a duration in minutes, a short or long text, a yes or no, a word taken from a list, or a date. It may have a unit, bounds, be written in each language (for texts) or be required: a page is not published while it is empty. The values are filled in the <em>Fields</em> tab of the page settings, and the generator writes them with the content.</li>
+        <li><strong>What it applies to</strong>: pages, products, categories, contents, folders. A template applies to pages only until you tick another box.</li>
         <li><strong>A model page</strong>, the example content new pages of the template start from. It is never published or online, and it is deleted with its template, never put in the bin.</li>
     </ul>
     <p><em>Create from the template</em>, in the <em>Start a page from a template</em> box of the pages list, copies the model page (content in every language and field values) under the title you type.</p>
     <h3 id="template-lists">Listing the pages of a template</h3>
     <p>The <em>List of pages</em> section, added in the content of a page, shows the online pages of a template: the latest news, all the case studies. It can also show the pages under a page, picked by its title: right under it (the articles of a rubric), or at any depth under it (the news filed under a page per year); choose <em>Any template</em> to list them whatever their template. It is set with a title, an order (most recent, by title, by position in the tree, by a field) and a number of pages. The list is read at every visit: a page published tomorrow shows up in it without publishing again the page that holds it.</p>
-    <p>A template used by a page, even one in the bin, cannot be deleted.</p>
+    <p>A template used by a page, even one in the bin, or by a sheet of the shop, cannot be deleted.</p>
 </section>
 
 <section id="tags">
@@ -496,8 +497,23 @@
 
 <section id="catalogue">
     <h2>The content of products, categories and contents</h2>
-    <p>A product, a category, a content and a folder of the shop can also receive sections, language by language. Their sheet in the back office has a <strong>CMS content</strong> tab, which says where their content stands in each language and opens its screen with <em>Write the content</em> or <em>Edit the content</em>. That screen works like the one of a page, without the <em>Fields</em> tab: thread with the generator, editing by hand, duplicating a section, writing from another language, preview, publication. The generator knows which sheet the content shows on and what it already shows, to complete the sheet rather than repeat its name or its price.</p>
+    <p>A product, a category, a content and a folder of the shop can also receive sections, language by language. Their sheet in the back office has a <strong>CMS content</strong> tab, which says where their content stands in each language and opens its screen with <em>Write the content</em> or <em>Edit the content</em>. That screen works like the one of a page: thread with the generator, editing by hand, duplicating a section, writing from another language, preview, publication. The generator knows which sheet the content shows on and what it already shows, to complete the sheet rather than repeat its name or its price.</p>
     <p>The preview shows the draft two ways: in the <em>whole page</em> of the sheet, in its place, or as <em>content only</em>, without the header and footer of the site. <em>Take offline</em>, in the tab, puts the content of a language offline; its draft is kept.</p>
+    <h3 id="catalogue-template">Giving a template to a sheet of the shop</h3>
+    <ol>
+        <li>In <strong>CMS &gt; Page templates</strong>, open the template and tick what it applies to, products for example.</li>
+        <li>On the content screen of the sheet, unfold <em>Page template</em>, pick the template and click <em>Apply</em>. The sections do not change.</li>
+        <li>To start from the example content, click <em>Start from the model</em>. The draft it replaces is kept in the <em>Drafts</em> tab, and <em>Undo</em> brings it back.</li>
+        <li>If the template has fields, fill them in, in the <em>Fields</em> tab, then click <em>Save the fields</em>.</li>
+        <li>Click <em>Publish</em>: the sections and the values go online together.</li>
+    </ol>
+    <p>Three things differ from a page:</p>
+    <ul>
+        <li>The values wait for the publication, even on a sheet already online.</li>
+        <li>A value that is the same in every language changes in every language online when you publish one of them.</li>
+        <li>The values show on the site only where the theme prints them.</li>
+    </ul>
+    <p>With another template, the sheet keeps the values of the fields both have. <em>No template</em> deletes all its values, on the site too, without waiting for a publication.</p>
 </section>
 
 <section id="components">
@@ -657,7 +673,7 @@
     <h2>Troubleshooting</h2>
     <h3 id="greyed-button">A button is greyed out or missing</h3>
     <ul>
-        <li><em>Publish</em> is greyed out: the page has no content yet. Write it or add a section. The button is missing for the model page of a template, which is never published, and for a profile without the right to change pages.</li>
+        <li><em>Publish</em> is greyed out: the page has no content yet. Write it or add a section. A sheet of the shop can also be published with the values of its fields alone. The button is missing for the model page of a template, which is never published, and for a profile without the right to change pages.</li>
         <li><em>Write the draft</em>, <em>Replace the draft</em> or <em>Write it in this language from...</em> is greyed out: the screen says "Your profile may read this screen and publish, not ask the generator to write". Ask whoever manages profiles for the right on the generator.</li>
         <li>The <em>Documents</em> tab is greyed out: the page is not saved yet. Save it first.</li>
         <li><em>Delete this image</em> is greyed out: see below.</li>

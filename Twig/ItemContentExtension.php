@@ -16,7 +16,9 @@ namespace TheliaCMS\Twig;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\Field\FieldFormatter;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use Thelia\Domain\Ai\Twig\AiTransparencyExtension;
 use TheliaCMS\Catalogue\PrintedDocuments;
@@ -41,6 +43,8 @@ final class ItemContentExtension extends AbstractExtension
         private readonly ItemDraftRequest $draftRequest,
         private readonly AiTransparencyExtension $transparency,
         private readonly PrintedDocuments $printed,
+        private readonly ItemFields $fields,
+        private readonly FieldFormatter $fieldFormatter,
     ) {
     }
 
@@ -48,6 +52,7 @@ final class ItemContentExtension extends AbstractExtension
     {
         return [
             new TwigFunction('cms_item_content', $this->itemContent(...), ['is_safe' => ['html']]),
+            new TwigFunction('cms_item_fields', $this->itemFields(...)),
         ];
     }
 
@@ -93,5 +98,37 @@ final class ItemContentExtension extends AbstractExtension
         $attributes = $this->transparency->provenanceAttributes($draft ? $content?->draftProvenance : $content?->publishedProvenance);
 
         return '' === $attributes ? $html : '<div class="cms-item-content" '.$attributes.'>'.$html.'</div>';
+    }
+
+    /**
+     * The fields of the page template of the item that hold a value, as
+     * `cms_page_fields()` gives the ones of a page: the values that went
+     * online with the last publication, none while the content of the item is
+     * offline in this language, and the ones of the draft on the page opened
+     * from the signed link to it. Data, escaped by the template.
+     *
+     * @return list<array{code: string, label: string, value: int|float|string|bool, text: string}>
+     */
+    public function itemFields(string $type, int|string|null $id, ?string $locale = null): array
+    {
+        $itemType = CatalogueItemType::tryFrom($type);
+        $itemId = (int) $id;
+
+        if (null === $itemType || $itemId <= 0) {
+            return [];
+        }
+
+        $locale ??= $this->languages->visitor()->locale;
+        $values = $this->fields->of($itemType, $itemId, $locale);
+
+        if ($values->definitions->isEmpty()) {
+            return [];
+        }
+
+        return $this->fieldFormatter->rows(
+            $values->definitions,
+            $this->draftRequest->opensDraftOf($itemType, $itemId, $locale) ? $values->draft : $this->fields->online($itemType, $itemId, $locale),
+            $locale,
+        );
     }
 }

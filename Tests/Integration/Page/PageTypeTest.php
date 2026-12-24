@@ -24,11 +24,13 @@ use OpenStudio\CmsBundle\Page\PageTemplateResolver;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use TheliaCMS\Catalogue\PropelItemTemplateRows;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
@@ -76,6 +78,44 @@ final class PageTypeTest extends CmsIntegrationTestCase
         }
 
         self::assertTrue($this->types()->exists('recipe'));
+    }
+
+    public function testATypeAnItemOfTheShopFollowsCannotBeDeletedAndTheRefusalCountsPagesAndItems(): void
+    {
+        $this->typeWriter()->add('recipe');
+        $templates = new PropelItemTemplateRows();
+        $templates->assign('product', 900001, 'recipe');
+        $templates->assign('category', 900001, 'recipe');
+
+        try {
+            $this->typeWriter()->delete('recipe');
+            self::fail('A type two items follow was deleted.');
+        } catch (PageTypeInUseException $exception) {
+            self::assertSame([0, 2], [$exception->pages, $exception->items]);
+        }
+
+        $this->createPage('Gratin de pâtes')->setPageType('recipe')->save();
+
+        try {
+            $this->typeWriter()->delete('recipe');
+            self::fail('A type a page has and two items follow was deleted.');
+        } catch (PageTypeInUseException $exception) {
+            self::assertSame([1, 2], [$exception->pages, $exception->items]);
+        }
+
+        self::assertTrue($this->types()->exists('recipe'));
+    }
+
+    public function testWhatATypeAppliesToIsPagesUntilSomeoneOpensIt(): void
+    {
+        $this->typeWriter()->add('recipe');
+
+        self::assertSame(['page'], $this->types()->details('recipe')->targets()->toArray());
+
+        $this->typeWriter()->applyTo('recipe', PageTypeTargets::fromArray(['page', 'product']));
+
+        self::assertSame(['page', 'product'], $this->types()->details('recipe')->targets()->toArray());
+        self::assertSame(['page', 'product'], $this->types()->allDetails()['recipe']->targets()->toArray());
     }
 
     public function testATypeNoPageHasIsDeleted(): void
