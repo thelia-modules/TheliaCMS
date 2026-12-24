@@ -20,6 +20,9 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
+use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
+use OpenStudio\CmsBundle\Content\Site\ThemeComponentVariants;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
@@ -30,6 +33,7 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\Component\DrawnThemeMarkup;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
@@ -449,6 +453,64 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         self::assertStringContainsString('A change of a component is answered with the outcome "component"', $this->api->requests[1]->messages[2]->content);
     }
 
+    public function testAChangeOfWhatTheThemeDrawsIsDeclinedWithItsReasonAndNothingIsMade(): void
+    {
+        $variant = $this->aVariantOfTheTheme();
+        $this->api->answer(ScriptedGateway::response(json_encode(['outcome' => 'impossible', 'existing' => '', 'reason' => 'Le thème garde la main sur le contenu de la carte.', 'code' => '', 'label' => '', 'description' => '', 'props' => '', 'sample' => '', 'template' => '', 'css' => ''], \JSON_THROW_ON_ERROR)));
+
+        try {
+            $this->generator()->generate(new ComponentRequest('Ajoute un bouton dans la carte.', $this->locale(), $variant));
+            self::fail('Nothing is made of a change that cannot be made.');
+        } catch (GenerationRefusedException $exception) {
+            self::assertSame('Le thème garde la main sur le contenu de la carte.', $exception->getMessage());
+            $row = CmsPageGenerationQuery::create()->findPk($exception->logId);
+            self::assertNotNull($row);
+            self::assertSame(['refused', $exception->getMessage(), 0.001], [$row->getStatus(), $row->getError(), (float) $row->getCostUsd()]);
+        }
+
+        self::assertSame(ComponentPrompt::schema(true), $this->api->requests[0]->schema?->jsonSchema);
+        self::assertStringContainsString("```html\n<", $this->api->requests[0]->messages[0]->content, 'The markup of the theme is read.');
+        self::assertCount(1, $this->api->requests, 'It is an answer, not a mistake to correct.');
+    }
+
+    public function testADeclinedChangeSaysWhyAndIsNoAnswerForAComponentTheSiteWrites(): void
+    {
+        $impossible = json_encode(['outcome' => 'impossible', 'reason' => ' '], \JSON_THROW_ON_ERROR);
+        $variant = $this->aVariantOfTheTheme();
+        $this->api->answer(ScriptedGateway::response($impossible))->answer(self::answer(new SiteComponent($variant->code, $variant->label, $variant->description, $variant->props, $variant->sample, '<p>{{ props.average }}</p>')));
+        $this->generator()->generate(new ComponentRequest('Fond sombre.', $this->locale(), $variant));
+        self::assertStringContainsString('"reason" says in one or two sentences what cannot be changed', $this->api->requests[1]->messages[2]->content);
+
+        $this->api = new ScriptedGateway();
+        $this->api->answer(ScriptedGateway::response($impossible))->answer(self::answer(PriceTable::component()));
+        $this->generator()->generate(new ComponentRequest('Fond sombre.', $this->locale(), PriceTable::component()));
+        self::assertSame(ComponentPrompt::schema(), $this->api->requests[0]->schema?->jsonSchema);
+        self::assertStringContainsString('"outcome" is one of: component, existing, copy.', $this->api->requests[1]->messages[2]->content);
+    }
+
+    public function testAnAnswerWhoseSampleEmptiesTheComponentOfTheThemeIsSentBack(): void
+    {
+        $variant = $this->aVariantOfTheTheme();
+        $written = static fn (string $average): GatewayResponse => self::answer(new SiteComponent($variant->code, $variant->label, $variant->description, $variant->props, ['average' => $average] + $variant->sample, '<div><p>{{ props.average }}</p>'.$variant->template.'</div>'));
+        $this->api->answer($written('quatre'))->answer($written('4.5'));
+
+        $result = $this->generator()->generate(new ComponentRequest('Fond sombre.', $this->locale(), $variant));
+
+        self::assertSame('4.5', $result->component?->sample['average']);
+        self::assertStringContainsString('With the sample, `Molecules:Rating:Base` draws nothing', $this->api->requests[1]->messages[2]->content);
+    }
+
+    private function aVariantOfTheTheme(): SiteComponent
+    {
+        $source = $this->getService(SectionCatalog::class)->find('Molecules:Rating:Base');
+
+        if (!$source instanceof ThemeComponentSection) {
+            self::markTestSkipped('The theme of this host does not open the components of Flexy to pages.');
+        }
+
+        return (new ThemeComponentVariants())->of($source, 'RatingDark', 'Note sombre');
+    }
+
     private function keepPriceTable(): void
     {
         $this->getService(SiteComponentRepository::class)->save((new SiteComponentValidator())->validate(PriceTable::component()), SiteComponentRepository::STATUS_READY);
@@ -473,6 +535,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
             new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
             new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
+            drawn: new DrawnThemeMarkup($this->getService(SectionCatalog::class), new SiteTemplateRenderer()),
         );
     }
 }
