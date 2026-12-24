@@ -20,6 +20,8 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Site\ThemeComponentVariants;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
@@ -428,6 +430,40 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         self::assertSame('refused', $screen->filter('[data-testid="cms-site-component-outcome"]')->attr('data-status'));
         self::assertSame(0, $screen->filter('[data-testid="cms-site-component-keep"]')->count());
         self::assertSame(1, $screen->filter('[data-testid="cms-site-component-request"]')->count(), 'The editor may ask again.');
+    }
+
+    /**
+     * With the services of the application: the markup reaches the model, an
+     * example that empties the theme goes back, and a change that cannot be
+     * made says why on the screen it was asked from.
+     */
+    public function testAChangeOfAVariantIsAskedWithTheMarkupOfTheThemeAndMayBeDeclined(): void
+    {
+        $source = $this->getService(SectionCatalog::class)->find('Molecules:Rating:Base');
+
+        if (!$source instanceof ThemeComponentSection) {
+            self::markTestSkipped('The theme of this host does not open the components of Flexy to pages.');
+        }
+
+        $variant = (new ThemeComponentVariants())->of($source, 'RatingDark', 'Note sombre');
+        $this->getService(SiteComponentRepository::class)->save($variant, SiteComponentRepository::STATUS_READY);
+        $this->getService(SectionCatalog::class)->reset();
+        $written = static fn (string $average): SiteComponent => new SiteComponent($variant->code, $variant->label, $variant->description, $variant->props, ['average' => $average] + $variant->sample, '<div><p>{{ props.average }}</p>'.$variant->template.'</div>');
+        $this->api
+            ->answer(self::answer($written('quatre')))
+            ->answer(self::answer($written('4.5')))
+            ->answer(FakeAiGateway::response(json_encode(['outcome' => 'impossible', 'reason' => 'Le thème garde la main sur l’intérieur.'], \JSON_THROW_ON_ERROR)));
+
+        $candidate = $this->screen($this->ask('Fond sombre.', ['component' => 'RatingDark'], '/admin/cms/components/Site:RatingDark'));
+        self::assertSame('done', $candidate->filter('[data-testid="cms-site-component-outcome"]')->attr('data-status'));
+        self::assertCount(2, $this->api->requests, 'The first example left the place of the rating empty.');
+
+        $declined = $this->screen($this->ask('Ajoute un bouton dedans.', ['component' => 'RatingDark'], '/admin/cms/components/Site:RatingDark'));
+        $outcome = $declined->filter('[data-testid="cms-site-component-outcome"]');
+        self::assertSame('refused', $outcome->attr('data-status'));
+        self::assertStringContainsString('Le thème garde la main sur l’intérieur.', $outcome->text());
+        self::assertSame(0, $declined->filter('[data-testid="cms-site-component-keep"]')->count());
+        self::assertEquals($variant->template, $this->getService(SiteComponentRepository::class)->find('RatingDark')?->template, 'The component is as it was.');
     }
 
     public function testAnEmptyRequestIsSaidAndNeverSentToTheGenerator(): void

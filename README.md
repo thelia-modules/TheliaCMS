@@ -599,9 +599,10 @@ its own.
 from (the module, a partial, the theme) and how many pages use it, drafts
 included, the bin left out. A component switched off there is no longer
 offered to the generator: it leaves the catalogue of the prompt, the schema
-the answer is held to, `read_section` and the toolkit. Nothing else changes:
-the pages using it keep rendering it, its sections stay editable by hand, and
-a revision or a translation of such a page may keep it. Free text cannot be
+the answer is held to, `read_section` and the toolkit. The pages using it keep
+rendering it, its sections stay editable by hand, and a revision or a
+translation of such a page may keep it. The components of the site that draw it
+draw nothing in its place: the list names them and asks first. Free text cannot be
 switched off. The screen takes the settings right; the choice is stored in
 `module_config` under `disabled_sections`. Where the toolkit answers (debug
 mode or `THEME_TOOLKIT`, Flexy theme), a button opens it on the page that renders every
@@ -617,6 +618,14 @@ the same undo as on the content screen, nothing published), and, for a
 component made on this site, **Save as the example** keeps those values as its
 example (the settings and custom code rights). Where the toolkit answers, the
 page of a component offered links to its section of the toolkit page.
+
+On the page of a component of the theme, **Make a variant** makes a component of
+the site that draws it, with the same props and the same example, without a call
+to the generator (the settings and custom code rights). It is a prototype, to be
+given its own styles or something around it with **Ask a change**; the theme keeps
+what is inside. With Flexy, 13 of the 14 components offered can have one. The
+decision and its limits are in
+[ADR 25](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0025-a-variant-of-a-component-of-the-theme-draws-it.md).
 
 ## Contents of a kind, for module authors
 

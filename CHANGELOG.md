@@ -7,6 +7,23 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-24
+
+### Added
+
+- In CMS > Components, a component of the theme can have a variant ("Make a variant"): a component of the site that looks like
+  it, to be given its own styles. With Flexy, 13 of the 14 components offered can have one; `Layouts:Subheader:Base` cannot,
+  for its breadcrumb.
+- A change asked to the generator on a variant follows the markup of the theme. When the change cannot be made because the theme
+  keeps what is inside, the screen says why instead of proposing a component that leaves it out.
+- The help of the back office explains how to make a variant, and what it can change.
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.5.1`, which holds the variants and the help that explains them. Update both packages
+  together: `composer update thelia/cms-module openstudio/cms-bundle`. The database does not change. The version 1.5.0 of the
+  bundle on Packagist is an old Thelia module: do not install it.
+
 ## [3.3.0] - 2026-12-24
 
 ### Added
