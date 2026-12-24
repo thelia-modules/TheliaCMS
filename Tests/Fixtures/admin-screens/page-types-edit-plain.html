@@ -123,6 +123,31 @@
                         </div>
                         <div class="mb-3"><label for="page_type_edit_instructions" class="form-label">
             <span class="bo-form-label__text">Writing instructions</span> <small class="bo-form-label__optional text-body-secondary">(optional)</small><small class="bo-form-label__help text-body-secondary">How every page of this template is written: tone, length, sections expected, mandatory mentions. In markdown. The generator applies them as rules to every page of the template; the brief says what the pages are about.</small></label><textarea id="page_type_edit_instructions" name="page_type_edit[instructions]" rows="8" data-testid="cms-page-type-instructions" class="form-control"></textarea></div>
+                        <fieldset class="mb-3" aria-describedby="page_type_edit_appliesTo_help" data-testid="cms-page-type-applies-to">
+    <legend class="form-label fs-6">Applies to</legend>
+    
+            <div class="form-check form-check-inline">
+            <input type="checkbox" id="page_type_edit_appliesTo_0" name="page_type_edit[appliesTo][]" class="form-check-input" value="page" checked="checked">
+            <label class="form-check-label" for="page_type_edit_appliesTo_0">Pages</label>
+        </div>
+            <div class="form-check form-check-inline">
+            <input type="checkbox" id="page_type_edit_appliesTo_1" name="page_type_edit[appliesTo][]" class="form-check-input" value="product">
+            <label class="form-check-label" for="page_type_edit_appliesTo_1">Products</label>
+        </div>
+            <div class="form-check form-check-inline">
+            <input type="checkbox" id="page_type_edit_appliesTo_2" name="page_type_edit[appliesTo][]" class="form-check-input" value="category">
+            <label class="form-check-label" for="page_type_edit_appliesTo_2">Categories</label>
+        </div>
+            <div class="form-check form-check-inline">
+            <input type="checkbox" id="page_type_edit_appliesTo_3" name="page_type_edit[appliesTo][]" class="form-check-input" value="content">
+            <label class="form-check-label" for="page_type_edit_appliesTo_3">Contents</label>
+        </div>
+            <div class="form-check form-check-inline">
+            <input type="checkbox" id="page_type_edit_appliesTo_4" name="page_type_edit[appliesTo][]" class="form-check-input" value="folder">
+            <label class="form-check-label" for="page_type_edit_appliesTo_4">Folders</label>
+        </div>
+        <div class="form-text" id="page_type_edit_appliesTo_help">Where the template is offered: on a new page, and on the content screen of the items of the shop. What follows it already keeps it.</div>
+    </fieldset>
                                                     <button type="submit" class="btn btn-primary" data-testid="cms-page-type-save">Save</button>
                                             <input type="hidden" id="page_type_edit__token" name="page_type_edit[_token]" data-controller="csrf-protection" value="TOKEN" /></form>
                 </div>

@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentSchema;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
@@ -38,12 +39,14 @@ use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItems;
+use TheliaCMS\Catalogue\PropelItemTemplateRows;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
@@ -103,6 +106,26 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
         self::assertInstanceOf(Document::class, $this->getService(ItemContentRepository::class)->draftDocument(CatalogueItemType::Product, $id, $this->locale()));
     }
 
+    public function testTheFieldsOfTheTemplateOfAnItemAreWrittenWithItsDraft(): void
+    {
+        $factory = $this->createFixtureFactory();
+        $product = $factory->product($factory->category(), $factory->taxRule(), $factory->currency());
+        $product->setLocale($this->locale())->setTitle('Vernis')->save();
+        $id = (int) $product->getId();
+        $types = $this->getService(PageTypeWriter::class);
+        $types->add('command-sheet');
+        $types->saveField('command-sheet', null, $this->locale(), ['code' => 'weight', 'kind' => 'integer', 'label' => 'Poids']);
+        (new PropelItemTemplateRows())->assign('product', $id, 'command-sheet');
+        $answer = json_encode(['version' => 1, 'sections' => [['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Vernis</h2>']]], 'fields' => '{"weight":12}'], \JSON_THROW_ON_ERROR);
+        $this->api->answer(FakeAiGateway::response($answer));
+
+        $tester = $this->generate(['--item' => 'product:'.$id, '--locale' => $this->locale(), '--brief' => 'Présente.']);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $values = $this->getService(ItemFields::class)->of(CatalogueItemType::Product, $id, $this->locale());
+        self::assertSame([['weight' => 12], ['weight' => null]], [$values->draft, $values->published]);
+    }
+
     public function testTheMarkOfTheAnswerIsStoredWithTheDraftOfAPageAndOfAnItem(): void
     {
         $locale = $this->locale();
@@ -147,7 +170,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
 
     public function testTheFieldsOfATypedPageAreWrittenWithItsDraft(): void
     {
-        $types = $this->getService(\OpenStudio\CmsBundle\Page\PageTypeWriter::class);
+        $types = $this->getService(PageTypeWriter::class);
         $types->add('command-fields');
         $types->saveField('command-fields', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $page = $this->createPage('Une recette', published: false);
@@ -404,6 +427,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
             $this->getService(PropelPageRows::class),
             $this->getService(PropelPageContentRows::class),
             $this->getService(CmsPageAdminRepository::class),
+            $this->getService(ItemFields::class),
         );
 
         $tester = new CommandTester($command);

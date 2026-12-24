@@ -17,6 +17,8 @@ namespace TheliaCMS\Generation\Admin;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
+use OpenStudio\CmsBundle\Catalogue\ItemTemplates;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
@@ -52,6 +54,8 @@ final readonly class TheliaContentTargetResolver implements ContentTargetResolve
         private ItemPreviewLink $itemPreviewLinks,
         private TranslationSources $translationSources,
         private TranslationFreshness $freshness,
+        private ItemTemplates $templates,
+        private ItemFields $fields,
     ) {
     }
 
@@ -84,6 +88,8 @@ final readonly class TheliaContentTargetResolver implements ContentTargetResolve
             $this->itemPreviewLinks,
             $this->translationSources,
             $this->freshness,
+            $this->templates,
+            $this->fields,
         );
     }
 }

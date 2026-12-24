@@ -135,7 +135,7 @@ final readonly class PagesStep
                 contentKind: $isZone || $isKind ? $kindCode : null,
                 // A file written before the setting existed keeps what the page has, or the band.
                 titleBand: \array_key_exists('title_band', $page) ? (($page['title_band'] ?? true) ? 1 : 0) : ($existing->titleBand ?? 1),
-                fields: self::fieldsJson($page['fields'] ?? null),
+                fields: ImportedFields::json($page['fields'] ?? null),
                 imageId: $this->mappedImage($page['image_id'] ?? null, $mediaMap),
                 tagId: $this->taxonomy->tagIdOf($page, $report, $connection),
                 publishAt: ImportedDate::parse($page['publish_at'] ?? null),
@@ -170,7 +170,7 @@ final readonly class PagesStep
                     $translation['canonical'] ?? null,
                     ($translation['noindex'] ?? false) ? 1 : 0,
                     ($translation['nofollow'] ?? false) ? 1 : 0,
-                    self::fieldsJson($translation['fields'] ?? null),
+                    ImportedFields::json($translation['fields'] ?? null),
                 ), $author);
             }
 
@@ -204,20 +204,6 @@ final readonly class PagesStep
         $kind = $page['kind'] ?? null;
 
         return \is_string($kind) && '' !== $kind ? $kind : null;
-    }
-
-    /**
-     * Values of fields as the file carries them, stored as they are: they
-     * are read through the definition of the type, which leaves out what it
-     * does not take.
-     */
-    private static function fieldsJson(mixed $values): ?string
-    {
-        if (!\is_array($values) || [] === $values || array_is_list($values)) {
-            return null;
-        }
-
-        return json_encode($values, \JSON_UNESCAPED_SLASHES | \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR);
     }
 
     /**

@@ -18,14 +18,19 @@ use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
+use OpenStudio\CmsBundle\Catalogue\ItemFieldValues;
+use OpenStudio\CmsBundle\Catalogue\ItemTemplates;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
-use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
+use OpenStudio\CmsBundle\Generation\Admin\ContentFields;
 use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
+use OpenStudio\CmsBundle\Generation\Admin\FieldsScreenTarget;
+use OpenStudio\CmsBundle\Generation\Admin\TemplateChoice;
 use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
@@ -35,6 +40,8 @@ use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
@@ -47,11 +54,11 @@ use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Preview\ItemPreviewLink;
 
 /**
- * A catalogue item on the content screen: no field of a page type, no
- * component to make, no proposal for search engines; the screen of the item
- * in the back office of the shop is its way back.
+ * A catalogue item on the content screen: the fields of the page template it
+ * follows, no component to make, no proposal for search engines; the screen of
+ * the item in the back office of the shop is its way back.
  */
-final readonly class ItemScreenTarget implements ContentScreenTarget
+final readonly class ItemScreenTarget implements FieldsScreenTarget
 {
     private const array ROUTES = [
         'generate' => 'admin.cms.catalogue.content.generate',
@@ -68,6 +75,9 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         'publish' => 'admin.cms.catalogue.content.publish',
         'undo' => 'admin.cms.catalogue.content.undo',
         'redo' => 'admin.cms.catalogue.content.redo',
+        'fields' => 'admin.cms.catalogue.content.fields',
+        'template' => 'admin.cms.catalogue.content.template',
+        'model' => 'admin.cms.catalogue.content.model',
     ];
 
     public function __construct(
@@ -82,6 +92,8 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         private ItemPreviewLink $previewLinks,
         private TranslationSources $translationSources,
         private TranslationFreshness $freshness,
+        private ItemTemplates $templates,
+        private ItemFields $fields,
     ) {
     }
 
@@ -103,7 +115,8 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
     public function subject(): ContentSubject
     {
         $item = $this->item;
-        $status = ItemContentStatus::resolve($this->contents->find($item->type, $item->id, $item->locale));
+        $fields = $this->fields->of($item->type, $item->id, $item->locale);
+        $status = ItemContentStatus::resolve($this->contents->find($item->type, $item->id, $item->locale), $fields);
         $parameters = $this->parameters();
         $routes = ['screen' => $this->screenUrl()];
 
@@ -112,6 +125,7 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         }
 
         $row = $this->contentTarget()->row();
+        $template = $this->templates->of($item->type, $item->id);
 
         return new ContentSubject(
             target: $this->generationTarget(),
@@ -128,11 +142,17 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
             testId: 'cms-item-content',
             translationSources: $this->translationSources(),
             draftPagePreviewUrl: $this->previewLinks->pageUrlFor($item),
+            template: null === $template ? null : [
+                'label' => $template->title($item->locale),
+                'url' => $this->urls->generate('admin.cms.settings.page_types.edit', ['code' => $template->code]),
+            ],
             previousDrafts: $this->writer->previousDrafts($this->contentTarget()),
             translationLink: $this->translationLink(),
             draftVersion: $row->draftVersion(),
             draftAuthor: $row->draftAuthor(),
             draftChangedAt: $row->updatedAt(),
+            fields: self::contentFields($fields),
+            templateChoice: $this->templateChoice($template),
         );
     }
 
@@ -196,10 +216,20 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         return null;
     }
 
-    /** An item has no fields of a page type and its header is the core's: whatever the answer writes besides the document is left out. */
+    /** The header of an item is the core's: of what the answer writes besides the document, only the fields are saved. */
     public function saveAlongside(Alongside $alongside): ?HeaderOutcome
     {
+        if (null !== $alongside->fields && [] !== $alongside->fields) {
+            $this->saveFields($alongside->fields);
+        }
+
         return null;
+    }
+
+    /** Saved in the draft: they go online with the next publication. */
+    public function saveFields(array $values): void
+    {
+        $this->fields->saveDraft($this->item->type, $this->item->id, $this->item->locale, $values);
     }
 
     public function nothingToChange(): string
@@ -223,8 +253,31 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
             $refusal instanceof ItemHeadingStructureException => [...$refusal->problems, $this->support->translate('The content was not published: fix the heading structure first.')],
             $refusal instanceof ItemAccessibilityException => [...$refusal->problems, $this->support->translate('The content was not published: fix the accessibility problems first.')],
             $refusal instanceof EmptyItemContentException => [$this->support->translate('This content is empty: write it before publishing it.')],
+            $refusal instanceof MissingPageFieldsException => [$this->support->translate('Fill in the fields this type requires before publishing: %fields%.', ['%fields%' => implode(', ', $refusal->labels)])],
             default => null,
         };
+    }
+
+    private static function contentFields(ItemFieldValues $values): ?ContentFields
+    {
+        return $values->definitions->isEmpty() ? null : new ContentFields($values->definitions, $values->draft, waitForPublication: true);
+    }
+
+    private function templateChoice(?PageTypeDetails $followed): ?TemplateChoice
+    {
+        $item = $this->item;
+        $offered = array_map(static fn (PageTypeDetails $details): string => $details->title($item->locale), $this->templates->offeredTo($item->type, $item->id));
+
+        if ([] === $offered) {
+            return null;
+        }
+
+        return null === $followed ? new TemplateChoice($offered) : new TemplateChoice(
+            $offered,
+            $followed->code,
+            $this->templates->hasModel($followed),
+            null !== $this->templates->modelDraft($followed, $item->locale),
+        );
     }
 
     /**

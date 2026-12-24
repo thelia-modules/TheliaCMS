@@ -527,6 +527,25 @@ served. The preview of the content screen shows the draft two ways:
   header and the footer of the theme. A theme draws that page its own way with
   a `cms-item-preview.html.twig` at its root.
 
+An item can follow a page template, picked on its content screen among those
+that apply to it
+([ADR 24](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0024-a-catalogue-item-follows-a-page-template.md)).
+Picking one changes no section. **Start from the model** replaces the draft with
+the sections of the model page, and the generator follows the brief, the writing
+instructions and the model of the template.
+
+An item that follows a page template holds values for the fields of that
+template (see "Templates of pages"). They go online with the publication of the
+content, not when they are saved, and the theme prints them where it wants:
+
+```twig
+<dl>
+    {% for field in cms_item_fields('product', product.id) %}
+        <dt>{{ field.label }}</dt><dd>{{ field.text }}</dd>
+    {% endfor %}
+</dl>
+```
+
 The document of an item goes when the shop deletes the item. It counts as a
 use of the images and components it holds, and it travels in the export.
 
@@ -1644,6 +1663,9 @@ studies, events), described on its screen under **CMS > Page templates**
   never changes, a label in each language, and may take a unit, bounds, be
   written again for each language (texts only), or be required: a page cannot
   be published while it is empty;
+- **what it applies to**: pages, products, categories, contents, folders and,
+  while the Dealer module is active, stores. Pages only until another box is
+  ticked;
 - a **model page**, the demo content new pages of the type are copied from.
   It is written like any page, from a brief or by hand, is never published,
   and is not listed with the other pages.
@@ -1797,6 +1819,7 @@ the update to 2.7.0 `cms_tag.text_color`.
 | `cms_page_type(type, locale)` | the `code`, `title` and `description` of a type, for the heading of a list. |
 | `cms_page_fields(page)` | the fields of a page or a card holding a value, each with its `code`, `label`, raw `value` and `text` written for a visitor ("1 h 30 min"). |
 | `cms_item_content(type, id, locale)` | the published document of a product, a category, a content, a folder or a store (`dealer`), as markup, or an empty string. The locale defaults to the one being served. |
+| `cms_item_fields(type, id, locale)` | the published values of the fields of the page template the item follows, each with its `code`, `label`, raw `value` and `text`, as `cms_page_fields()`. An empty list while the content of the item is offline in that language. |
 | `cms_page_documents(page, locale)` | the files a page offers to download, each with `id`, `title`, `description`, `url`, `extension`, `size` and `originalName`: see [Documents of a page](#documents-of-a-page). |
 | `cms_page_documents_block(page, locale)` | the same files drawn as markup (empty string without a file), from the `cms-page-documents.html.twig` of the theme or of the module, with the one variable `cms_page_documents_block` (`documents`, `page`, `heading`): see [Documents of a page](#documents-of-a-page). |
 | `cms_image_attributes(image, sizes, height)` | `width`, `height`, `srcset` and `sizes` of the image of a card, as a published page gets them on its images; `sizes` and `height` are optional: see [Templates of pages](#templates-of-pages). |

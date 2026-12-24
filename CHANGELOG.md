@@ -7,6 +7,35 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-24
+
+### Added
+
+- In CMS > Page templates, a template is ticked for what it applies to: pages, products, categories, contents, folders, and
+  stores while the Dealer module is active. The content screen of an item then offers it. Picking, changing or removing the
+  template of an item changes none of its sections; "Start from the model" fills its draft with those of the model page, in
+  the language edited, and Undo brings the previous draft back.
+- The generator follows the template of an item: its brief before the one typed, its writing instructions as rules, and the
+  sections of its model for a content written from a brief. `thelia_cms:generate --item` follows it too, with no option
+  to add.
+- The fields of the template are filled in on the content screen of an item, in a "Fields" tab, or by the generator with the
+  content. They are part of the draft: the site shows them once the content is published, in the language published, and the
+  values shared by the languages then change in every language online. A required field left empty blocks the publication,
+  and the message names it. An item can be published with values and no section.
+- A theme reads them with `cms_item_fields(type, id)`, as `cms_page_fields(page)` on a page; nothing shows until a theme calls
+  it. The page opened from the signed link to the draft shows the ones of the draft.
+- The page template of a product, a category, a content, a folder or a store is stored, exported and imported with the
+  values of its fields, and goes when the shop deletes the item. The update of the database adds the tables `cms_item_template` and
+  `cms_item_template_i18n`, and the column `applies_to` of `cms_page_type`; every template that exists keeps applying to
+  pages only.
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.4.0`, which holds the page template of a catalogue item, its fields and the help that
+  explains them. Update both packages together: `composer update thelia/cms-module openstudio/cms-bundle`, then let Thelia
+  update the database of the module. The bundle 1.4.0 refuses the versions of the module before this one.
+- A page template that an item of the shop follows cannot be deleted: the refusal counts the pages and the items.
+
 ## [3.2.0] - 2026-12-23
 
 ### Changed

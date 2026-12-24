@@ -15,22 +15,27 @@ declare(strict_types=1);
 namespace TheliaCMS\Catalogue\Admin;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentRow;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
+use OpenStudio\CmsBundle\Content\Editing\PublishedWithoutSections;
 use OpenStudio\CmsBundle\Content\Editing\RevisionStore;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 
 /**
- * A catalogue item in one language, for the shared writer. An item has no
- * refusal of its own and no search index: what it adds is the purge of its
+ * A catalogue item in one language, for the shared writer. The template it
+ * follows may require values, and those of its fields go online with the
+ * document, or alone. It has no search index; it adds the purge of its
  * key in a shared cache, on every publication, rendering and unpublication,
  * even when nothing was online. Its log entries are filed under the page
  * resource (the default of `ActivityLog::record()`) with the id of the item.
  */
-final readonly class ItemContentTarget implements ContentTarget
+final readonly class ItemContentTarget implements ContentTarget, PublishedWithoutSections
 {
     public function __construct(
         private CatalogueItemType $type,
@@ -40,6 +45,7 @@ final readonly class ItemContentTarget implements ContentTarget
         private ActivityLog $activityLog,
         private CachePurger $httpCache,
         private ItemRevisionStore $revisions,
+        private ItemFields $fields,
     ) {
     }
 
@@ -62,6 +68,16 @@ final readonly class ItemContentTarget implements ContentTarget
 
     public function refuseBeforeRendering(): void
     {
+        $missing = $this->fields->of($this->type, $this->id, $this->locale)->missing();
+
+        if ([] !== $missing) {
+            throw MissingPageFieldsException::forItem($this->type, $this->id, $this->locale, array_map(fn (FieldDefinition $field): string => $field->label($this->locale), $missing));
+        }
+    }
+
+    public function hasMoreThanSections(): bool
+    {
+        return $this->fields->of($this->type, $this->id, $this->locale)->isFilled();
     }
 
     public function refuseRendered(string $html): void
@@ -90,6 +106,7 @@ final readonly class ItemContentTarget implements ContentTarget
 
     public function duringPublication(string $html): void
     {
+        $this->fields->publish($this->type, $this->id, $this->locale);
     }
 
     public function afterSaved(): void

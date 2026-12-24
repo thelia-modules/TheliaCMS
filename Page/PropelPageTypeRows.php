@@ -117,6 +117,14 @@ final readonly class PropelPageTypeRows implements PageTypeRows
         return (int) $type->getId();
     }
 
+    public function writeAppliesTo(string $code, ?string $appliesTo): int
+    {
+        $type = $this->foundOrNew($code)->setAppliesTo($appliesTo)->setUpdatedAt(StoredTime::now());
+        $type->save();
+
+        return (int) $type->getId();
+    }
+
     public function delete(string $code): void
     {
         // The texts go by the key of the database.
@@ -173,6 +181,7 @@ final readonly class PropelPageTypeRows implements PageTypeRows
                 $descriptions[(int) $row->getId()] ?? [],
                 \is_string($createdAt) ? StoredTime::read($createdAt) : null,
                 \is_string($updatedAt) ? StoredTime::read($updatedAt) : null,
+                $row->getAppliesTo(),
             );
         }, $rows));
     }

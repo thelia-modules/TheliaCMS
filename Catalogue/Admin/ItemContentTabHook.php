@@ -17,6 +17,7 @@ namespace TheliaCMS\Catalogue\Admin;
 use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -48,6 +49,7 @@ class ItemContentTabHook extends BaseHook
         private readonly UrlGeneratorInterface $urls,
         private readonly Environment $twig,
         private readonly ItemContentRepository $contents,
+        private readonly ItemFields $fields,
         ?EventDispatcherInterface $dispatcher = null,
         ?ParserResolver $parserResolver = null,
     ) {
@@ -122,7 +124,7 @@ class ItemContentTabHook extends BaseHook
 
             $rows[] = [
                 'title' => (string) $lang->getTitle(),
-                'status' => ItemContentStatus::resolve($this->contents->find($type, $id, (string) $lang->getLocale())),
+                'status' => ItemContentStatus::resolve($this->contents->find($type, $id, (string) $lang->getLocale()), $this->fields->of($type, $id, (string) $lang->getLocale())),
                 'edit_url' => $this->urls->generate('admin.cms.catalogue.content.edit', $parameters),
                 'unpublish_url' => $this->urls->generate('admin.cms.catalogue.content.unpublish', $parameters),
             ];

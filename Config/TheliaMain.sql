@@ -178,6 +178,27 @@ CREATE TABLE `cms_item_revision`
 
 
 -- ---------------------------------------------------------------------
+-- cms_item_template
+-- ---------------------------------------------------------------------
+
+DROP TABLE IF EXISTS `cms_item_template`;
+
+CREATE TABLE `cms_item_template`
+(
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `item_type` VARCHAR(16) NOT NULL,
+    `item_id` INTEGER NOT NULL,
+    `page_type` VARCHAR(50) NOT NULL,
+    `draft_fields` LONGTEXT,
+    `fields` LONGTEXT,
+    `created_at` TIMESTAMP NULL,
+    `updated_at` TIMESTAMP NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE INDEX `unq_cms_item_template_item` (`item_type`, `item_id`),
+    INDEX `idx_cms_item_template_page_type` (`page_type`)
+) ENGINE=InnoDB CHARACTER SET='utf8mb4' COLLATE='utf8mb4_general_ci' ROW_FORMAT=DYNAMIC;
+
+-- ---------------------------------------------------------------------
 -- cms_content_step
 -- ---------------------------------------------------------------------
 
@@ -448,6 +469,25 @@ CREATE TABLE `cms_page_i18n`
 ) ENGINE=InnoDB CHARACTER SET='utf8mb4' COLLATE='utf8mb4_general_ci' ROW_FORMAT=DYNAMIC;
 
 -- ---------------------------------------------------------------------
+-- cms_item_template_i18n
+-- ---------------------------------------------------------------------
+
+DROP TABLE IF EXISTS `cms_item_template_i18n`;
+
+CREATE TABLE `cms_item_template_i18n`
+(
+    `id` INTEGER NOT NULL,
+    `locale` VARCHAR(5) DEFAULT 'en_US' NOT NULL,
+    `draft_translated_fields` LONGTEXT,
+    `translated_fields` LONGTEXT,
+    PRIMARY KEY (`id`,`locale`),
+    CONSTRAINT `cms_item_template_i18n_fk_d17158`
+        FOREIGN KEY (`id`)
+        REFERENCES `cms_item_template` (`id`)
+        ON DELETE CASCADE
+) ENGINE=InnoDB CHARACTER SET='utf8mb4' COLLATE='utf8mb4_general_ci' ROW_FORMAT=DYNAMIC;
+
+-- ---------------------------------------------------------------------
 -- cms_menu_i18n
 -- ---------------------------------------------------------------------
 
@@ -543,6 +583,7 @@ CREATE TABLE `cms_page_type`
     `brief_audience` VARCHAR(200),
     `instructions` LONGTEXT,
     `fields` LONGTEXT,
+    `applies_to` LONGTEXT,
     `created_at` TIMESTAMP NULL,
     `updated_at` TIMESTAMP NULL,
     PRIMARY KEY (`id`),

@@ -16,6 +16,7 @@ namespace TheliaCMS\Catalogue\Admin;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
@@ -36,6 +37,7 @@ final readonly class ContentTargets
         private CachePurger $httpCache,
         private ItemRevisionStore $itemRevisions,
         private PageContentTargets $pageTargets,
+        private ItemFields $itemFields,
     ) {
     }
 
@@ -57,6 +59,6 @@ final readonly class ContentTargets
     /** For the callers that hold the type, the id and the language, not the item. */
     public function forItemKey(CatalogueItemType $type, int $id, string $locale): ItemContentTarget
     {
-        return new ItemContentTarget($type, $id, $locale, $this->itemContents, $this->activityLog, $this->httpCache, $this->itemRevisions);
+        return new ItemContentTarget($type, $id, $locale, $this->itemContents, $this->activityLog, $this->httpCache, $this->itemRevisions, $this->itemFields);
     }
 }
