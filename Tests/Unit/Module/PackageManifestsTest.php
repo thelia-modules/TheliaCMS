@@ -38,8 +38,8 @@ final class PackageManifestsTest extends TestCase
     {
         $module = $this->manifest(\dirname(__DIR__, 3).'/composer.json');
 
-        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not. 1.5.1 holds the variants of the components of the theme, whose screens and texts the tests of the module read; 1.5.0 on Packagist is an old module of Thelia.
-        self::assertSame('^1.5.1', $module['require']['openstudio/cms-bundle']);
+        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not. 1.5.4 holds `DocumentMedia`, which the export and the import call.
+        self::assertSame('^1.5.4', $module['require']['openstudio/cms-bundle']);
     }
 
     public function testTheBundleIsASymfonyBundleThatRequiresNoPackageOfThelia(): void

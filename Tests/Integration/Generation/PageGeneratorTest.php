@@ -295,6 +295,25 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertSame(GenerationLog::STATUS_INVALID, $this->lastStatus($page));
     }
 
+    public function testAFreeTextSectionWithoutTextIsSentBackForABrief(): void
+    {
+        $page = $this->createPage('Page sans texte', published: false);
+        $this->api
+            ->answer(ScriptedGateway::response(self::document([
+                ['id' => 'intro', 'component' => 'cms:richtext', 'props' => ['content' => '<p>La crème du quotidien.</p>']],
+            ])))
+            ->answer(ScriptedGateway::response(self::document([
+                ['id' => 'intro', 'component' => 'cms:richtext', 'props' => ['html' => '<p>La crème du quotidien.</p>']],
+            ])));
+
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Un article sur la crème.')));
+
+        self::assertSame('<p>La crème du quotidien.</p>', $result->document->sections[0]->props['html'], 'The page is the one of the second answer.');
+        self::assertCount(2, $this->api->requests, 'The section without text was sent back once.');
+        $correction = $this->api->requests[1]->messages[\count($this->api->requests[1]->messages) - 1]->content;
+        self::assertStringContainsString('Section 1 ("intro"): "html" holds no text.', $correction);
+    }
+
     public function testARefusalOfTheModelIsSaidAndLogged(): void
     {
         $page = $this->createPage('Page refusée', published: false);

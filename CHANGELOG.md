@@ -7,6 +7,26 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-28
+
+The images chosen in the sections of a page follow an import. Nothing to migrate.
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.5.4`, which translates the images of the sections. Update both packages together.
+
+### Fixed
+
+- An image or a video chosen in a section points at the one of this site after `thelia_cms:import`. The import translated the
+  addresses in the HTML of a page and left the ids in its sections: the page looked right, then showed another image, or none,
+  once it was published again. An image this site does not have is taken out of the section, and the report names the page. The
+  sample of a component made in the back office is handled the same way. A page imported before this version is not repaired:
+  import the file again with `--replace`, which also overwrites what was written since, or choose its images again.
+- `thelia_cms:export` names the images that only the sections of a page, or the sample of a component, hold.
+- The README no longer asks to upload the images first under the same names: the media library names every file itself.
+- The README names the panel of a variant as the screen does: "Make it change".
+- The README gives the same minimum version of Thelia, 3.4.6, in "Compatibility" as in "Installation".
+
 ## [3.4.0] - 2026-12-24
 
 ### Added

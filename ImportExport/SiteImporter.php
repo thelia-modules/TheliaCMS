@@ -93,7 +93,7 @@ final readonly class SiteImporter
         try {
             $mediaMap = $this->media->map($document, $report);
             $this->pageTypes->import($document, $report, $connection);
-            $this->components->import($document, $options, $report);
+            $this->components->import($document, $options, $report, $mediaMap);
             // The catalogue the documents are checked against is built once:
             // it has to see the components just brought in.
             $this->catalog->reset();

@@ -74,7 +74,7 @@ final class ThemeComponentVariantsTest extends CmsIntegrationTestCase
             // A card of a product the shop of the tests does not have shows nothing, variant or not.
             '' === trim($drawn) ? $empty[] = $name : $filled[] = $name;
             self::assertSame(
-                '' === trim($drawn) ? '' : \sprintf('<div class="cms-site cms-site--%s">%s</div>', strtolower($code), $drawn),
+                '' === trim($drawn) ? '' : \sprintf('<div class="cms-site cms-site--%s cms-site-bare">%s</div>', strtolower($code), $drawn),
                 $section->render($section->normalizeProps($section->sample()), 'en_US'),
                 $name,
             );
