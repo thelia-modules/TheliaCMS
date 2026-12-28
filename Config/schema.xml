@@ -923,5 +923,25 @@
         <behavior name="timestampable"/>
     </table>
 
+    <!--
+        The image of the library a file received by an import became, by the
+        SHA-256 of that file.
+
+        No foreign key to `library_image`, for the reason given on `cms_icon`:
+        a row whose image was deleted is ignored when read, and replaced when
+        the same file comes again.
+    -->
+    <table name="cms_imported_media" namespace="TheliaCMS\Model">
+        <column autoIncrement="true" name="id" primaryKey="true" required="true" type="INTEGER"/>
+        <column name="sha256" required="true" size="64" type="VARCHAR"/>
+        <column name="image_id" required="true" type="INTEGER"/>
+
+        <unique name="unq_cms_imported_media_sha256">
+            <unique-column name="sha256"/>
+        </unique>
+
+        <behavior name="timestampable"/>
+    </table>
+
     <external-schema filename="local/config/schema.xml" referenceOnly="true"/>
 </database>

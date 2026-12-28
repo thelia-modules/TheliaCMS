@@ -53,19 +53,16 @@ final class HostNamingNothingOldTest extends BootsItsOwnKernel
     }
 
     /**
-     * The registry keeps a deprecated alias of its old identifier (a module of 2.x asks for it by that name); the other four old
-     * names are no services at all: loaded as services their files would be read at the compilation.
+     * The registry, the export and the import keep a deprecated alias of their old identifier (a module asks for them by that
+     * name); the other old names are no services at all: loaded as services their files would be read at the compilation.
      */
-    public function testTheOldNamesAreNotServicesOfTheContainerExceptTheAliasOfTheRegistry(): void
+    public function testTheOldNamesAreNotServicesOfTheContainerExceptTheAliasesOfTheOnesAModuleAsksFor(): void
     {
+        $aliased = ['TheliaCMS\Page\Kind\KindContents', 'TheliaCMS\ImportExport\SiteExporter', 'TheliaCMS\ImportExport\SiteImporter'];
         $container = static::getContainer();
 
         foreach (array_keys(Legacy2x::CLASSES) as $old) {
-            if ('TheliaCMS\Page\Kind\KindContents' !== $old) {
-                self::assertFalse($container->has($old), $old.' is a service.');
-            }
+            self::assertSame(\in_array($old, $aliased, true), $container->has($old), $old);
         }
-
-        self::assertTrue($container->has('TheliaCMS\Page\Kind\KindContents'));
     }
 }

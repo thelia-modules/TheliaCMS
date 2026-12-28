@@ -19,13 +19,13 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\SiteExporter;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\PropelItemTemplateRows;
-use TheliaCMS\ImportExport\SiteExporter;
-use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

@@ -16,9 +16,9 @@ namespace TheliaCMS\Tests\Integration\ImportExport;
 
 use OpenStudio\CmsBundle\Form\Storage\FieldValues;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
+use OpenStudio\CmsBundle\ImportExport\SiteExporter;
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
 use TheliaCMS\Form\PropelFormRows;
-use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PropelPageContentRows;

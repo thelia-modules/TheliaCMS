@@ -99,6 +99,9 @@ final class WriteRoutesTest extends AdminScreenTestCase
         'admin.cms.skills.list',
         'admin.cms.tags.edit',
         'admin.cms.tags.list',
+        'admin.cms.transfer.export',
+        'admin.cms.transfer.report',
+        'admin.cms.transfer.show',
         'admin.cms.zones.header',
     ];
 
@@ -209,6 +212,7 @@ final class WriteRoutesTest extends AdminScreenTestCase
             '/admin/cms/media',
             '/admin/cms/components',
             '/admin/cms/settings',
+            '/admin/cms/transfer',
             '/admin/cms/settings/page-types',
             '/admin/cms/skills',
             '/admin/cms/skills/seo',

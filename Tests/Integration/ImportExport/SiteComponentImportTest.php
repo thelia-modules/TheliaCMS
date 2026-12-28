@@ -14,20 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
-use OpenStudio\CmsBundle\Content\Document;
-use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
+use OpenStudio\CmsBundle\Tests\Contract\ImportExport\SiteComponentTransferContract;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
-use TheliaCMS\ImportExport\SiteExporter;
-use TheliaCMS\ImportExport\SiteImporter;
-use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * The components the site made travel with its export, before the pages made
@@ -35,69 +31,8 @@ use TheliaCMS\Tests\Support\FakeAiGateway;
  */
 final class SiteComponentImportTest extends CmsIntegrationTestCase
 {
-    public function testAKeptComponentLeavesWithTheExportAndComesBackBeforeItsPages(): void
-    {
-        $repository = $this->getService(SiteComponentRepository::class);
-        $repository->save((new SiteComponentValidator())->validate(PriceTable::component(css: '.plan { padding: 1rem; }')), SiteComponentRepository::STATUS_READY);
-        // A prototype, made from a page: it leaves too, marked as such, since
-        // a page of the export may hold it.
-        $prototype = PriceTable::component();
-        $repository->save((new SiteComponentValidator())->validate(new SiteComponent('Prototyped', $prototype->label, $prototype->description, $prototype->props, $prototype->sample, $prototype->template)), SiteComponentRepository::STATUS_DRAFT);
-        $page = $this->createPage('Nos tarifs', published: false);
-        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
-
-        $export = $this->getService(SiteExporter::class)->export();
-
-        self::assertSame(['PriceTable', 'Prototyped'], array_column($export['components'], 'code'), 'What is kept leaves, the prototypes too.');
-        self::assertSame(['ready', 'draft'], array_column($export['components'], 'status'), 'A prototype is marked as such.');
-        self::assertLessThan(array_search('pages', array_keys($export), true), array_search('components', array_keys($export), true), 'The components come before the pages made of them.');
-
-        $json = json_decode(json_encode($export, \JSON_THROW_ON_ERROR), true);
-        CmsComponentQuery::create()->filterByCode(['PriceTable', 'Prototyped'], \Propel\Runtime\ActiveQuery\Criteria::IN)->delete();
-
-        $report = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($json), new ImportOptions());
-
-        self::assertSame(2, $report->createdCounts()['components'] ?? 0);
-        self::assertSame([], $report->warnings());
-        self::assertSame('.plan { padding: 1rem; }', $repository->find('PriceTable')?->css);
-        self::assertSame(SiteComponentRepository::STATUS_READY, $repository->status('PriceTable'));
-        self::assertSame(SiteComponentRepository::STATUS_DRAFT, $repository->status('Prototyped'), 'A prototype comes back as a prototype.');
-
-        $again = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($json), new ImportOptions());
-        self::assertSame(2, $again->skippedCounts()['components'] ?? 0, 'The same components are left alone.');
-        self::assertSame([], $again->warnings());
-    }
-
-    public function testTheMarkOfAGeneratedComponentTravelsWithIt(): void
-    {
-        $repository = $this->getService(SiteComponentRepository::class);
-        $mark = json_encode(FakeAiGateway::provenance('theliacms.component')->toArray(), \JSON_THROW_ON_ERROR);
-        $repository->save((new SiteComponentValidator())->validate(PriceTable::component())->withProvenance($mark), SiteComponentRepository::STATUS_READY);
-
-        $export = $this->getService(SiteExporter::class)->export();
-        self::assertSame($mark, $export['components'][0]['provenance']);
-
-        $json = json_decode(json_encode($export, \JSON_THROW_ON_ERROR), true);
-        CmsComponentQuery::create()->filterByCode('PriceTable')->delete();
-        $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($json), new ImportOptions());
-
-        self::assertSame($mark, $repository->find('PriceTable')?->provenance);
-    }
-
-    public function testAMarkOfAComponentThatIsNotOneTheCoreWroteIsLeftOut(): void
-    {
-        $repository = $this->getService(SiteComponentRepository::class);
-        $repository->save((new SiteComponentValidator())->validate(PriceTable::component()), SiteComponentRepository::STATUS_READY);
-
-        $json = json_decode(json_encode($this->getService(SiteExporter::class)->export(), \JSON_THROW_ON_ERROR), true);
-        $json['components'][0]['provenance'] = '{"ai_generated":true,"usage":"x","model":"<script>alert(1)</script>"}';
-        CmsComponentQuery::create()->filterByCode('PriceTable')->delete();
-        $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($json), new ImportOptions());
-
-        $component = $repository->find('PriceTable');
-        self::assertNotNull($component);
-        self::assertNull($component->provenance, 'A mark missing a field of the core is not one.');
-    }
+    use SiteComponentTransferContract;
+    use TransfersATheliaSite;
 
     /**
      * Sabotage: in SiteComponentRepository::save(), keep the call the row has
@@ -124,28 +59,6 @@ final class SiteComponentImportTest extends CmsIntegrationTestCase
         self::assertSame(1, $replaced->replacedCounts()['components'] ?? 0);
         self::assertSame('.plan { color: var(--cms-color-text); }', $repository->find('PriceTable')?->css);
         self::assertNull($repository->generationOf('PriceTable'), 'The version of the file came from no call of this site: no version of the history is in place.');
-    }
-
-    public function testAComponentTheSiteRefusesIsLeftOutAndAPageMadeOfAMissingOneIsSaidSo(): void
-    {
-        $locale = $this->locale();
-        $document = json_encode(['version' => 1, 'sections' => [['id' => 'x', 'component' => 'Site:Ghost', 'props' => []]]], \JSON_THROW_ON_ERROR);
-        $file = self::file([self::row(PriceTable::component('{% include "base.html.twig" %}'))], [[
-            'uid' => 'page-1',
-            'parent' => null,
-            'position' => 0,
-            'visible' => true,
-            'page_type' => 'default',
-            'translations' => [$locale => ['title' => 'Page fantôme', 'slug' => 'page-fantome']],
-            'contents' => [$locale => ['draft_document' => $document, 'draft_html' => '<div></div>']],
-        ]], $locale);
-
-        $report = $this->getService(SiteImporter::class)->import($file, new ImportOptions());
-        $warnings = implode("\n", $report->warnings());
-
-        self::assertNull($this->getService(SiteComponentRepository::class)->find('PriceTable'), 'A file is no reason to trust a template.');
-        self::assertStringContainsString('The component "PriceTable" was left out', $warnings);
-        self::assertStringContainsString('"Site:Ghost"', $warnings);
     }
 
     /**

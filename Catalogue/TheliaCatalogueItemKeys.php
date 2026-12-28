@@ -14,23 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemKeys;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\ProductQuery;
 use Thelia\Model\RewritingUrlQuery;
 
 /**
- * How an export names a catalogue item so that another site finds it: the
- * ids of two shops have nothing in common, their references and addresses
- * do. A product is found by its reference first; any item by the address it
+ * A product is found by its reference first; any item by the address it
  * answers at, in any language; a store, which has no rewritten address, by
  * the slug of its SEO record.
  */
-final readonly class CatalogueItemKeys
+final readonly class TheliaCatalogueItemKeys implements CatalogueItemKeys
 {
-    /**
-     * @return array{reference?: string, slug?: string, urls: array<string, string>}
-     */
     public function keyOf(CatalogueItemType $type, int $id): array
     {
         $key = ['urls' => []];
@@ -67,12 +63,6 @@ final readonly class CatalogueItemKeys
         return $key;
     }
 
-    /**
-     * The id of the item the key names on this site, or null when none
-     * matches.
-     *
-     * @param array<string, mixed> $key
-     */
     public function find(CatalogueItemType $type, array $key): ?int
     {
         if (CatalogueItemType::Dealer === $type) {

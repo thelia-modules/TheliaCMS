@@ -23,9 +23,9 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Model\CountryQuery;
-use TheliaCMS\Catalogue\CatalogueItemKeys;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\DealerStores;
+use TheliaCMS\Catalogue\TheliaCatalogueItemKeys;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -89,7 +89,7 @@ final class DealerStoreContentTest extends CmsIntegrationTestCase
         $id = (int) $this->store('Magasin de Bègles')->getId();
         (new DealerMetaSeo())->setDealerId($id)->setSlug('so-bio-begles')->save($this->getPropelConnection());
 
-        $keys = $this->getService(CatalogueItemKeys::class);
+        $keys = $this->getService(TheliaCatalogueItemKeys::class);
         $key = $keys->keyOf(CatalogueItemType::Dealer, $id);
 
         self::assertSame('so-bio-begles', $key['slug'] ?? null);

@@ -437,6 +437,23 @@ CREATE TABLE `cms_icon`
 ) ENGINE=InnoDB CHARACTER SET='utf8mb4' COLLATE='utf8mb4_general_ci' ROW_FORMAT=DYNAMIC;
 
 -- ---------------------------------------------------------------------
+-- cms_imported_media
+-- ---------------------------------------------------------------------
+
+DROP TABLE IF EXISTS `cms_imported_media`;
+
+CREATE TABLE `cms_imported_media`
+(
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `sha256` VARCHAR(64) NOT NULL,
+    `image_id` INTEGER NOT NULL,
+    `created_at` TIMESTAMP NULL,
+    `updated_at` TIMESTAMP NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE INDEX `unq_cms_imported_media_sha256` (`sha256`)
+) ENGINE=InnoDB CHARACTER SET='utf8mb4' COLLATE='utf8mb4_general_ci' ROW_FORMAT=DYNAMIC;
+
+-- ---------------------------------------------------------------------
 -- cms_page_i18n
 -- ---------------------------------------------------------------------
 

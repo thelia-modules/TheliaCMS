@@ -26,25 +26,27 @@ use PHPUnit\Framework\TestCase;
 final class LegacyClassAliasesTest extends TestCase
 {
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{string, string, string}>
      */
     public static function aliasedClasses(): iterable
     {
-        yield 'ContentKind' => ['TheliaCMS\Content\Kind\ContentKind', 'OpenStudio\CmsBundle\Content\Kind\ContentKind'];
-        yield 'KindContents' => ['TheliaCMS\Page\Kind\KindContents', 'OpenStudio\CmsBundle\Page\Kind\KindContents'];
-        yield 'SubmissionCheckEvent' => ['TheliaCMS\Form\SubmissionCheckEvent', 'OpenStudio\CmsBundle\Form\SubmissionCheckEvent'];
-        yield 'PublishedPage' => ['TheliaCMS\Page\PublishedPage', 'OpenStudio\CmsBundle\Page\PublishedPage'];
-        yield 'PageImage' => ['TheliaCMS\Page\PageImage', 'OpenStudio\CmsBundle\Page\PageImage'];
+        yield 'ContentKind' => ['TheliaCMS\Content\Kind\ContentKind', 'OpenStudio\CmsBundle\Content\Kind\ContentKind', '3.0'];
+        yield 'KindContents' => ['TheliaCMS\Page\Kind\KindContents', 'OpenStudio\CmsBundle\Page\Kind\KindContents', '3.0'];
+        yield 'SubmissionCheckEvent' => ['TheliaCMS\Form\SubmissionCheckEvent', 'OpenStudio\CmsBundle\Form\SubmissionCheckEvent', '3.0'];
+        yield 'PublishedPage' => ['TheliaCMS\Page\PublishedPage', 'OpenStudio\CmsBundle\Page\PublishedPage', '3.0'];
+        yield 'PageImage' => ['TheliaCMS\Page\PageImage', 'OpenStudio\CmsBundle\Page\PageImage', '3.0'];
+        yield 'SiteExporter' => ['TheliaCMS\ImportExport\SiteExporter', 'OpenStudio\CmsBundle\ImportExport\SiteExporter', '3.5'];
+        yield 'SiteImporter' => ['TheliaCMS\ImportExport\SiteImporter', 'OpenStudio\CmsBundle\ImportExport\SiteImporter', '3.5'];
     }
 
     #[DataProvider('aliasedClasses')]
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testTheOldNameIsTheClassOfTheBundleAndNamingItReportsTheDeprecation(string $old, string $new): void
+    public function testTheOldNameIsTheClassOfTheBundleAndNamingItReportsTheDeprecation(string $old, string $new, string $since): void
     {
         self::assertFalse(class_exists($old, false) || interface_exists($old, false), 'Nothing reads the file before the old name is asked for.');
 
-        $this->expectUserDeprecationMessage(\sprintf('Since thelia/cms-module 3.0: The class "%s" is deprecated, use "%s" instead. The alias is removed in 4.0.', $old, $new));
+        $this->expectUserDeprecationMessage(\sprintf('Since thelia/cms-module %s: The class "%s" is deprecated, use "%s" instead. The alias is removed in 4.0.', $since, $old, $new));
 
         self::assertTrue(class_exists($old) || interface_exists($old));
         self::assertSame($new, (new \ReflectionClass($old))->getName());
@@ -53,7 +55,7 @@ final class LegacyClassAliasesTest extends TestCase
     #[DataProvider('aliasedClasses')]
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testAskingForTheNewNameLoadsNoAliasFile(string $old, string $new): void
+    public function testAskingForTheNewNameLoadsNoAliasFile(string $old, string $new, string $since): void
     {
         self::assertTrue(class_exists($new) || interface_exists($new));
         self::assertFalse(class_exists($old, false) || interface_exists($old, false));

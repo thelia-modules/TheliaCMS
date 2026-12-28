@@ -17,6 +17,8 @@ namespace TheliaCMS\Storage;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
+use Thelia\Model\ConfigQuery;
+use Thelia\Model\ModuleConfigQuery;
 
 /**
  * The transactions of the Propel connection of Thelia, the one its own tables
@@ -41,6 +43,26 @@ final readonly class PropelTransactionBoundary implements TransactionBoundary
     public function rollBack(): void
     {
         $this->connection()->rollBack();
+        $this->forgetWhatWasRead();
+    }
+
+    /**
+     * Thelia keeps in memory the settings and the rows it has read or written: those of the unit that was taken back
+     * would be read again until the end of the request.
+     */
+    private function forgetWhatWasRead(): void
+    {
+        ConfigQuery::resetCache();
+        ModuleConfigQuery::resetConfigCache();
+
+        foreach (Propel::getDatabaseMap('TheliaMain')->getTables() as $table) {
+            // On every class Propel generates, not on the one they extend.
+            $clear = [$table::class, 'clearInstancePool'];
+
+            if (\is_callable($clear)) {
+                $clear();
+            }
+        }
     }
 
     private function connection(): ConnectionInterface
