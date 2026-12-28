@@ -18,8 +18,10 @@ use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
+use OpenStudio\CmsBundle\ImportExport\DocumentMedia;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
@@ -32,6 +34,7 @@ final readonly class ComponentsStep
     public function __construct(
         private ?SiteComponentRepository $components = null,
         private SiteComponentValidator $componentValidator = new SiteComponentValidator(),
+        private SitePropReader $props = new SitePropReader(),
     ) {
     }
 
@@ -39,9 +42,11 @@ final readonly class ComponentsStep
      * The components the site made, checked as if the model had just written
      * them: a file is no reason to trust a template. One the site already has
      * under the same code is kept unless the import replaces, and then only
-     * when the two differ.
+     * when the two differ. Its sample shows the images of this site.
+     *
+     * @param array<int, int> $mediaMap
      */
-    public function import(SiteDocument $document, ImportOptions $options, ImportReport $report): void
+    public function import(SiteDocument $document, ImportOptions $options, ImportReport $report, array $mediaMap): void
     {
         if (null === $this->components) {
             return;
@@ -71,6 +76,9 @@ final readonly class ComponentsStep
 
                 continue;
             }
+
+            [$sample] = DocumentMedia::remapValues($this->props->read($component->props)->props, $component->sample, $mediaMap);
+            $component = $component->withSample($sample);
 
             // A file written before prototypes existed says nothing: what it
             // holds was kept for the whole site.

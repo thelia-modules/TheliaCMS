@@ -20,9 +20,11 @@ use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemTemplate;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\ImportExport\DocumentMedia;
 use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\MediaReferences;
 use OpenStudio\CmsBundle\Locale\Language;
@@ -80,6 +82,8 @@ final readonly class SiteExporter
         private PageTagRows $tags,
         private MenuRows $menus,
         private FormRows $forms,
+        private DocumentMedia $documentMedia,
+        private SectionCatalog $catalog,
         private ?SiteComponentRepository $components = null,
         private CatalogueItemKeys $itemKeys = new CatalogueItemKeys(),
     ) {
@@ -120,6 +124,8 @@ final readonly class SiteExporter
         foreach ($catalogueContents as $document) {
             $mediaIds = [...$mediaIds, ...$this->mediaOf($document)];
         }
+
+        $mediaIds = [...$mediaIds, ...$this->mediaOfComponents()];
 
         return [
             ...ExportFormat::header($this->moduleVersion(), $locales, new \DateTimeImmutable()),
@@ -564,6 +570,22 @@ final readonly class SiteExporter
     }
 
     /**
+     * The images the samples of the components of the site show.
+     *
+     * @return list<int>
+     */
+    private function mediaOfComponents(): array
+    {
+        $ids = [];
+
+        foreach ($this->components?->all() ?? [] as $component) {
+            $ids = [...$ids, ...DocumentMedia::idsOfValues($this->catalog->find($component->name())?->schema()->props ?? [], $component->sample)];
+        }
+
+        return $ids;
+    }
+
+    /**
      * @param list<int> $ids
      *
      * @return list<array<string, mixed>>
@@ -608,9 +630,15 @@ final readonly class SiteExporter
             $fragments[] = $content['published_css'] ?? null;
             $fragments[] = $content['draft_html'] ?? null;
             $fragments[] = $content['draft_css'] ?? null;
+            $fragments[] = $content['draft_document'] ?? null;
+            $fragments[] = $content['published_document'] ?? null;
         }
 
         $ids = $this->media->collect($fragments);
+
+        foreach ($document['contents'] ?? [] as $content) {
+            $ids = [...$ids, ...$this->documentMedia->idsIn($content['draft_document'] ?? null), ...$this->documentMedia->idsIn($content['published_document'] ?? null)];
+        }
 
         if (null !== ($document['image_id'] ?? null)) {
             $ids[] = (int) $document['image_id'];

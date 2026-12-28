@@ -542,7 +542,7 @@
         <figcaption class="figure-caption">The screen of a component of the site: the preview, and the copy form below it.</figcaption>
     </figure>
     <ul>
-        <li><strong>Make a variant</strong>: in the settings of the component (the gear), <em>Make a variant</em> asks for a <em>Code</em> (in PascalCase, for example <code>PriceTableDark</code>, which cannot change afterwards) and a <em>Label</em>, then <em>Make the variant</em> makes a new component with the template, the styles and the properties of this one, without calling the generator. The variant is a prototype: change it with <em>Ask a change</em>.</li>
+        <li><strong>Make a variant</strong>: in the settings of the component (the gear), <em>Make a variant</em> asks for a <em>Code</em> (in PascalCase, for example <code>PriceTableDark</code>, which cannot change afterwards) and a <em>Label</em>, then <em>Make the variant</em> makes a new component with the template, the styles and the properties of this one, without calling the generator. The variant is a prototype: change it with <em>Make it change</em>, in its own settings.</li>
         <li><strong>Keep</strong>: a component in prototype is shown on the pages that hold it, but offered to nobody else. <em>Keep for the whole site</em>, on its screen or in the list, offers it to the generator and on the content screen of every page.</li>
         <li><strong>Delete</strong>: <em>Delete the component</em> is final, after a confirmation. It is only possible when no page holds the component, drafts and languages included: otherwise the screen gives the number of pages and the component must first be taken out of each.</li>
     </ul>
@@ -550,13 +550,13 @@
     <h3 id="theme-variant">Making a variant of a component of the theme</h3>
     <p>A variant gives a component of the theme another look, for the whole site, without touching the original: the reviews on a dark background, or a frame and a heading around a card. It is a component of the site that draws the one of the theme.</p>
     <ol>
-        <li>On the page of the component of the theme, click <em>Make a variant</em>, at the top, then give a <em>Code</em> and a <em>Label</em>. The variant looks like the original, with the same properties and the same example. The generator is not called.</li>
-        <li>On the page of the variant, <em>Ask a change</em> (in the gear) tells the generator what should differ. It sees what the theme draws, and proposes a version you compare before keeping it.</li>
+        <li>On the page of the component of the theme, click <em>Make a variant</em>, at the top, then give a <em>Code</em> and a <em>Label</em>. The variant looks like the original, with the same properties and the same example. It takes the place of the original on a page, at the same width. The generator is not called.</li>
+        <li>On the page of the variant, <em>Make it change</em> (in the gear) tells the generator what should differ. It sees what the theme draws, and proposes a version you compare before keeping it.</li>
         <li><em>Keep for the whole site</em> offers the variant to every page.</li>
     </ol>
     <p>What a variant can change:</p>
     <ul>
-        <li><strong>Yes</strong>: the colours, the spacing, the sizes, the borders, an element to hide, a heading, a text or a frame around the component, a property set once and for all.</li>
+        <li><strong>Yes</strong>: the colours, the spacing, the sizes, the borders, an element to hide, a heading, a text or a frame around the component, a property set once and for all. With something around the component, the variant takes the width of the components of the site.</li>
         <li><strong>No</strong>: what the theme draws inside, such as an element to add in the middle, a tag or a behaviour. When a request needs that, the generator says why and makes nothing.</li>
     </ul>
     <p>The button is disabled when a component of the site cannot hold one of the properties: the page names it. The theme keeps the inside: when it changes the component, the variant follows, but a property the theme adds later does not reach the variants already made. The page of a component says which one it draws and which ones draw it. Making a variant takes the same rights as <em>New component</em>.</p>

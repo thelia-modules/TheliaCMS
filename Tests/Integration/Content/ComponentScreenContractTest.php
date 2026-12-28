@@ -202,7 +202,20 @@ final class ComponentScreenContractTest extends AdminScreenTestCase
 
     protected function aThemeComponentWithoutVariant(): array
     {
-        return [$this->openedByTheTheme('Layouts:Subheader:Base'), 'breadcrumb'];
+        return [$this->openedByTheTheme('Layouts:Subheader:Base'), 'Breadcrumb'];
+    }
+
+    public function testARefusedVariantIsToldInTheLanguageOfTheBackOffice(): void
+    {
+        $source = $this->aThemeComponent();
+        $this->makeAVariant($source, 'VariantDark');
+        $this->openScreen(self::COMPONENTS.'?lang=fr_FR');
+
+        self::assertSame(302, $this->makeAVariant($source, 'VariantDark'));
+        self::assertStringContainsString('Le code « VariantDark » est déjà celui d’un composant du site.', $this->sayings($this->followTheRedirect()));
+
+        [$refused] = $this->aThemeComponentWithoutVariant();
+        self::assertStringContainsString('ne peut pas contenir « Fil d’Ariane ».', $this->openScreen(self::COMPONENTS.'/'.$refused)->text(''));
     }
 
     private function openedByTheTheme(string $component): string
