@@ -16,9 +16,9 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
-use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;

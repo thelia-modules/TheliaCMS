@@ -19,7 +19,6 @@ use OpenStudio\CmsBundle\Http\Admin\NavigationEntry;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -77,15 +76,13 @@ class CmsSideNavHook extends BaseHook
 
     public function onMainInTopMenuItems(HookRenderEvent $event): void
     {
-        $maySeePages = $this->access->isGranted(CmsResources::PAGE, AccessLevel::View);
+        $entries = $this->navigation->entries();
 
         // The folders used to have a section of their own: a profile allowed on
         // them and on nothing of the CMS still finds them here.
-        if (!$maySeePages && !$this->access->isGranted(AdminResources::FOLDER, AccessLevel::View)) {
+        if ([] === $entries && !$this->access->isGranted(AdminResources::FOLDER, AccessLevel::View)) {
             return;
         }
-
-        $entries = $this->navigation->entries();
 
         // Rendered through the Twig environment rather than BaseHook::render():
         // the parser only knows the module template directories registered for

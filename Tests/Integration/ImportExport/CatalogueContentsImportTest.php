@@ -23,10 +23,10 @@ use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\PropelItemContentRows;
-use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

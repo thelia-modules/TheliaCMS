@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Skill;
 
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
@@ -49,7 +50,10 @@ final class SkillScreenTest extends AdminScreenTestCase
         $entry = $screen->filter('[data-testid="bo-nav-cms-skills"]');
         self::assertSame(1, $entry->count(), 'The sidebar offers the skills.');
         self::assertSame(self::SCREEN, parse_url((string) $entry->attr('href'), \PHP_URL_PATH));
-        self::assertSame(self::SCREEN, parse_url((string) $screen->filter('[data-testid="bo-nav-cms"] .nav-link[href$="/admin/cms/settings"]')->closest('li')?->previousAll()->first()->filter('a')->attr('href'), \PHP_URL_PATH), 'Skills come just before Settings.');
+        $before = $screen->filter('[data-testid="bo-nav-cms"] .nav-link[href$="/admin/cms/settings"]')->closest('li')?->previousAll()->slice(0, 2)->each(
+            static fn (Crawler $item): string => (string) parse_url((string) $item->filter('a')->attr('href'), \PHP_URL_PATH),
+        );
+        self::assertSame(['/admin/cms/transfer', self::SCREEN], $before, 'Skills, then the import and the export, come just before Settings.');
     }
 
     public function testEditingASkillSavesItsTextAndWhetherItIsReadAndTheListSaysSo(): void

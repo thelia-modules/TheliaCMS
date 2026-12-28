@@ -16,6 +16,8 @@ namespace TheliaCMS\Tests\Integration\Menu;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\SiteExporter;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use OpenStudio\CmsBundle\Menu\Admin\CmsMenuItemType;
 use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
 use OpenStudio\CmsBundle\Menu\MenuCache;
@@ -31,8 +33,6 @@ use Thelia\Model\Product;
 use Thelia\Model\RewritingUrl;
 use Thelia\Model\RewritingUrlQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\ImportExport\SiteExporter;
-use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Menu\NativeContentMenuCacheListener;
 use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsMenu;

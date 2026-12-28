@@ -1462,7 +1462,7 @@ that an editor sees belongs there too (the icons, for one: sections "Icons" and
 
 ## Permissions
 
-Ten resources, seeded on activation with no access granted. Open them per
+Eleven resources, seeded on activation with no access granted. Open them per
 profile under **Configuration > Administrators**.
 
 | Resource | Covers |
@@ -1474,6 +1474,7 @@ profile under **Configuration > Administrators**.
 | `admin.cms.media` | the media library |
 | `admin.cms.custom-code` | `<iframe>` in published content, beyond the standard allow list |
 | `admin.cms.settings` | the settings screen: showcase mode, maintenance, the 404 page, the generator card, the skills, the components offered to the generator |
+| `admin.cms.transfer` | the import / export screen: exporting the site (view), importing a file (update). The file holds the drafts and the addresses the forms write to, and an import writes pages, menus, forms and settings at once |
 | `admin.cms.form` | building the forms: fields, settings, recipients |
 | `admin.cms.form.answers` | the answers a form received: reading them (view), changing their status (update) and deleting them (delete). Personal data, so apart from building the forms |
 | `admin.cms.form.answers.export` | exporting the answers (view), which hands over every one of them at once |
@@ -1880,12 +1881,18 @@ Without SEOne the module runs unchanged.
 
 ## Moving content between sites
 
-Two commands write and read the content of a site as one JSON file:
+The content of a site is written and read as one file, from **CMS > Import / export** or by two commands. The screen checks a
+file before it imports it, and says what would be added, replaced and left alone, in the language of the back office; it asks
+for the right `admin.cms.transfer`.
+A large site goes through the commands, which have no time limit:
 
 ```bash
-php Thelia thelia_cms:export site.json
-php Thelia thelia_cms:import site.json [--replace] [--with-settings] [--allow-custom-code]
+php Thelia openstudio_cms:export site.zip
+php Thelia openstudio_cms:import site.zip [--replace] [--with-settings] [--allow-custom-code] [--dry-run]
 ```
+
+With `--dry-run` the import says what it would add, replace and leave alone, prints its warnings, and changes nothing.
+`thelia_cms:export` and `thelia_cms:import`, their names before 3.5, still answer.
 
 The file holds the page tree, the content of every language, the documents of
 the catalogue items, the components made in the back office, the menus, the
@@ -1899,13 +1906,21 @@ snippets, because they carry the measurement accounts of one site and importing
 them elsewhere would send that site's traffic into them. Revisions, because they
 are the history of one site rather than its content.
 
-Images and videos travel as file names, and the files stay behind. The import
-points the content at the image that has the same file name here. The media
-library names every file it receives itself, so uploading a picture again on
-another site gives it another name: the images are found on the site the file
-came from and on a copy of its database and of its library, and nowhere else.
-Elsewhere, the report names the missing images, the sections that showed them
-are emptied of them, and you choose others on the content screen.
+A name in `.zip` brings the images and the videos the content shows, with their
+texts, and the documents attached to the pages. It needs the PHP extension
+`zip`. Any other name gives a JSON file, which names the images and holds none
+of them, and says nothing of the documents.
+
+The import looks for each image here by its content, and adds it only when the
+site does not have it: importing the same file twice adds nothing, and an image
+that is here keeps the texts it has here. The media library may change a file
+it stores (an SVG is cleaned, a video converted), so the table
+`cms_imported_media` keeps which image each file became. With a JSON file, the
+images the site does not have are named in the report, the sections that showed
+them are emptied of them, and you choose others on the content screen.
+
+A page the import creates or replaces receives the documents of the file; one
+replaced loses those it had. A page left alone keeps its own.
 
 An import leaves alone whatever is already there: a page at the same address, a
 menu, a form or a component carrying the same code. It counts them and says so.
@@ -1935,10 +1950,18 @@ filtered markup. A form keeps its code only when the form screen would accept
 it, its recipients that are email addresses, and a retention the screen
 accepts. Each of these is named in the report.
 
+The files of a ZIP go through the checks of the media library and of the
+documents of a page (type read in the content, weight, dimensions, SVG cleaned),
+and one whose content is not the one the export wrote down is refused. A file
+refused is named and the import goes on without it. The archive is never
+extracted, and one that holds more than 5,000 files or 1 GB once uncompressed is
+refused as a whole: the parameters `openstudio_cms.transfer_max_files` and
+`openstudio_cms.transfer_max_bytes` of the container change these ceilings.
+
 Settings are only applied when asked for, so importing
 a starter kit never switches a running site into showcase mode by surprise. The
 whole thing runs in one transaction, so a file that turns out to be broken
-halfway through leaves the site as it was.
+halfway through leaves the site as it was, its files included.
 
 ## Scope
 

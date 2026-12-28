@@ -38,8 +38,8 @@ final class PackageManifestsTest extends TestCase
     {
         $module = $this->manifest(\dirname(__DIR__, 3).'/composer.json');
 
-        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not. 1.5.4 holds `DocumentMedia`, which the export and the import call.
-        self::assertSame('^1.5.4', $module['require']['openstudio/cms-bundle']);
+        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not. 1.7 holds the export and the import of a site.
+        self::assertSame('^1.7', $module['require']['openstudio/cms-bundle']);
     }
 
     public function testTheBundleIsASymfonyBundleThatRequiresNoPackageOfThelia(): void
@@ -58,10 +58,10 @@ final class PackageManifestsTest extends TestCase
             ],
             $mappings,
         );
-        self::assertSame('1.5.x-dev', $bundle['extra']['branch-alias']['dev-main']);
+        self::assertSame('1.7.x-dev', $bundle['extra']['branch-alias']['dev-main']);
 
-        // The modules before 3.3.0 lack `PageTypeRows::writeAppliesTo()`: with this bundle their class would not load.
-        self::assertSame('<3.3.0', $bundle['conflict']['thelia/cms-module']);
+        // The modules before 3.5.0 give no `CatalogueItemKeys` nor `ExportingHost`: with this bundle their container would not compile.
+        self::assertSame('<3.5.0', $bundle['conflict']['thelia/cms-module']);
 
         foreach (['require', 'suggest'] as $section) {
             foreach (array_keys($bundle[$section]) as $package) {

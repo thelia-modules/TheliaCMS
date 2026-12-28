@@ -7,6 +7,46 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-28
+
+The content of a site moves with its images, from the back office or the command line, and an import can be checked before it
+changes anything. The update adds a table; open the new right "CMS: import / export" to the profiles that need the screen.
+
+### Added
+
+- `openstudio_cms:import --dry-run` says what an import would add, replace and leave alone, with its warnings, and changes
+  nothing.
+- `openstudio_cms:export site.zip` writes the images, the videos and the documents attached to the pages with the site, and
+  `openstudio_cms:import site.zip` brings them in. An image the site has already is recognised by its content and keeps its texts
+  here; importing the same file twice adds nothing. Needs the PHP extension `zip`; a name in `.json` gives the site without its
+  files, as before. The parameters `openstudio_cms.transfer_max_bytes` (1 GB) and `openstudio_cms.transfer_max_files` (5,000) set
+  the ceilings of the archive.
+- A screen "Import / export" under CMS: the site as a ZIP or as a JSON file, and the import of a file in two steps, its check,
+  which changes nothing, then the import. A new right opens it, "CMS: import / export" (view exports, update imports), closed for
+  every profile until you open it.
+- The report of an import, and the reason a file is refused, are read on the screen in the language of the back office, in French
+  and in English. The commands stay in English.
+- The documentation of the back office explains the import / export screen, whose help link opens that part.
+- The update adds the table `cms_imported_media`.
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.7`, which holds the export and the import. Update both packages together.
+- The export and the import of a site are in the bundle. `TheliaCMS\ImportExport\SiteExporter` and `SiteImporter` are deprecated
+  aliases of `OpenStudio\CmsBundle\ImportExport\SiteExporter` and `SiteImporter`, removed in 4.0. The format of the file is the
+  same.
+- The two commands are `openstudio_cms:export` and `openstudio_cms:import`. `thelia_cms:export` and `thelia_cms:import` still
+  answer.
+- `thelia_cms:import --with-settings` of a site in showcase mode creates the "Editor" profile when it is missing, as saving the
+  settings screen does, and says so in the report.
+
+### Fixed
+
+- The messages of `thelia_cms:export` and `thelia_cms:import` no longer ask to upload the missing images: the media library names
+  every file itself, so the import would not find them.
+- A profile with no right on the pages finds the CMS section in the menu as soon as it may open one of its screens.
+- After a write that is rolled back, the settings and the rows read before it are read again from the database.
+
 ## [3.4.1] - 2026-12-28
 
 The images chosen in the sections of a page follow an import. Nothing to migrate.
