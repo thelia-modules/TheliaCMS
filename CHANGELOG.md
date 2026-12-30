@@ -7,6 +7,13 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-30
+
+### Fixed
+
+- The sitemap lists the home page once when every language of the shop answers on the same address, with its latest publication
+  date. It listed that address once per language. Nothing changes on a shop where each language has its own domain.
+
 ## [3.5.0] - 2026-12-28
 
 The content of a site moves with its images, from the back office or the command line, and an import can be checked before it
