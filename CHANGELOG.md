@@ -9,6 +9,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [3.5.1] - 2026-12-30
 
+### Changed
+
+- Requires `thelia/core` `^3.4.8`, because Composer refuses the earlier versions of the 3.4 line, which are named by security
+  advisories. Update Thelia before the module.
+
 ### Fixed
 
 - The sitemap lists the home page once when every language of the shop answers on the same address, with its latest publication
