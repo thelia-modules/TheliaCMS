@@ -27,6 +27,7 @@
                                                                                                             <li class="nav-item"><a class="nav-link px-0 py-1" href="#components">Components</a></li>
                                                                                                             <li class="nav-item"><a class="nav-link px-0 py-1" href="#skills">Skills</a></li>
                                                                                                             <li class="nav-item"><a class="nav-link px-0 py-1" href="#menus-forms-media">Menus, forms, media</a></li>
+                                                                                                            <li class="nav-item"><a class="nav-link px-0 py-1" href="#styles">Site styles</a></li>
                                                                                                             <li class="nav-item"><a class="nav-link px-0 py-1" href="#transfer">Import / export</a></li>
                                                                                                             <li class="nav-item"><a class="nav-link px-0 py-1" href="#settings">Settings</a></li>
                                                                                                             <li class="nav-item"><a class="nav-link px-0 py-1" href="#permissions">Who can do what</a></li>
@@ -64,6 +65,7 @@
         <li><strong>Folders</strong>: the folders and contents of the shop, which are still managed apart.</li>
         <li><strong>Menus</strong>, <strong>Forms</strong>, <strong>Media</strong>: the navigation, the contact forms and the image library.</li>
         <li><strong>Components</strong> and <strong>Skills</strong>: the blocks pages are made of and the instructions the generator follows.</li>
+        <li><strong>Site styles</strong>: the colours, the fonts and the size of the texts of the whole site.</li>
         <li><strong>Import / export</strong>: the content of the site in a file, and the import of such a file.</li>
         <li><strong>Settings</strong>: the mode of the site, maintenance, the error page, the generator.</li>
     </ul>
@@ -656,6 +658,27 @@
     <p>The images of the catalogue (products, categories, brands, folders, contents) are not in the library on their own: the command <code>php Thelia thelia_cms:media:import-catalogue</code> copies them in, with their titles, alternative texts and tags. Run again, it copies only the new ones. A copy does not follow the catalogue: an image replaced there is copied again.</p>
 </section>
 
+<section id="styles">
+    <h2>Site styles</h2>
+    <p><strong>CMS &gt; Site styles</strong> changes the colours, the fonts and the size of the texts of the whole site. The settings are on the left; on the right, a real page of the site changes as you go. The visitors see nothing until you publish.</p>
+    <h3 id="styles-try">Try and publish</h3>
+    <ol>
+        <li>Change a colour, a font or a size: the page on the right takes it at once.</li>
+        <li>Look at other pages and other widths with the bar above the preview: mobile, tablet, desktop. To see a product or a category, follow the links inside the preview.</li>
+        <li>Click <em>Publish</em>: the site takes these styles right away, in every language.</li>
+    </ol>
+    <p>A trial is not saved: leaving the screen without publishing loses it, and the browser warns you. <em>Cancel the trial</em> goes back to what is online. After a publication, <em>Back to the version before</em> puts the former styles online again; the same button goes the other way.</p>
+    <h3 id="styles-theme">Back to the theme</h3>
+    <p>The arrow next to a setting brings it back to the value of the theme, and <em>All back to the theme</em> brings them all back. Only what you changed is kept: the rest follows the updates of the theme.</p>
+    <h3 id="styles-colors">Colours</h3>
+    <p>A colour is used in several places of the site: look at several pages before you publish. Some follow another one until you set them. When a text becomes hard to read on its background, a warning says so; it does not stop you from publishing.</p>
+    <h3 id="styles-typography">Texts</h3>
+    <p>Headings have one size for mobile and another for tablet and desktop: the switch above the headings goes from one to the other, and the preview follows. The line height is set in proportion to the size: 1.2 means 120% of the height of the text, and it follows the size when that changes. A heading given a look of its own in the content of a page keeps it.</p>
+    <h3 id="styles-fonts">Add a font</h3>
+    <p>Under <em>Fonts</em>, choose a <code>.woff2</code> file: it joins the fonts on offer. Check that its licence allows a use on a website. A font used by the styles online, or by the version before, cannot be deleted.</p>
+    <p>E-mails, PDF invoices, spacing and rounded corners are not set here.</p>
+</section>
+
 <section id="transfer">
     <h2>Import / export</h2>
     <p><strong>CMS &gt; Import / export</strong> puts the content of the site in a file, and brings the content of another site into this one. Use it to keep a copy of the site, or to start a new site from an existing one.</p>
@@ -703,6 +726,7 @@
         <li>the generator: asking the generator to write or change, a right of its own because each call is billed;</li>
         <li>menus; forms and their answers; media;</li>
         <li>settings: site mode, maintenance, error page, generator, page templates, components, skills;</li>
+        <li>site styles: opening the screen and trying, or publishing for the whole site;</li>
         <li>import / export: exporting the site, and importing a file, which may replace pages, menus, forms and settings;</li>
         <li>custom code: embedded frames (<code>iframe</code>) in published content, and the making of components.</li>
     </ul>

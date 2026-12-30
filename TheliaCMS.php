@@ -528,6 +528,7 @@ class TheliaCMS extends BaseModule
             CmsResources::SETTINGS => ['en_US' => 'CMS: settings', 'fr_FR' => 'CMS : réglages'],
             CmsResources::CUSTOM_CODE => ['en_US' => 'CMS: custom code', 'fr_FR' => 'CMS : code libre'],
             CmsResources::TRANSFER => ['en_US' => 'CMS: import / export', 'fr_FR' => 'CMS : import / export'],
+            CmsResources::STYLES => ['en_US' => 'CMS: site styles', 'fr_FR' => 'CMS : styles du site'],
             CmsResources::GENERATE => ['en_US' => 'CMS: page generation', 'fr_FR' => 'CMS : génération de pages'],
         ];
 

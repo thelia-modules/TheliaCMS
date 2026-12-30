@@ -6,7 +6,7 @@ ships no editing JavaScript.
 
 ## Compatibility
 
-- Thelia 3.4.6 or later
+- Thelia 3.4.8 or later
 - PHP 8.3+
 - MySQL 5.6+ or MariaDB 10.0.5+, because the front-office search uses a native
   FULLTEXT index
@@ -47,7 +47,7 @@ php Thelia cache:clear
 
 `dev-main` works too, and is what to use to follow the branch.
 
-The module needs Thelia 3.4.6 or later. Composer pulls in TheliaLibrary.
+The module needs Thelia 3.4.8 or later. Composer pulls in TheliaLibrary.
 Nothing has to be built: the module ships no compiled asset beyond its
 stylesheet. The generator goes through the AI layer of Thelia: the provider,
 the key, the model and the budget are set in the AI settings of Thelia, never
@@ -1462,7 +1462,7 @@ that an editor sees belongs there too (the icons, for one: sections "Icons" and
 
 ## Permissions
 
-Eleven resources, seeded on activation with no access granted. Open them per
+Twelve resources, seeded on activation with no access granted. Open them per
 profile under **Configuration > Administrators**.
 
 | Resource | Covers |
@@ -1474,6 +1474,7 @@ profile under **Configuration > Administrators**.
 | `admin.cms.media` | the media library |
 | `admin.cms.custom-code` | `<iframe>` in published content, beyond the standard allow list |
 | `admin.cms.settings` | the settings screen: showcase mode, maintenance, the 404 page, the generator card, the skills, the components offered to the generator |
+| `admin.cms.styles` | the site styles screen: looking and trying (view), publishing the colours, the fonts and the sizes of the texts for the whole site (update) |
 | `admin.cms.transfer` | the import / export screen: exporting the site (view), importing a file (update). The file holds the drafts and the addresses the forms write to, and an import writes pages, menus, forms and settings at once |
 | `admin.cms.form` | building the forms: fields, settings, recipients |
 | `admin.cms.form.answers` | the answers a form received: reading them (view), changing their status (update) and deleting them (delete). Personal data, so apart from building the forms |
