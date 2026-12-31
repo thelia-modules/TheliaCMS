@@ -30,14 +30,19 @@ final class SiteStylesScreenTest extends AdminScreenTestCase
 
     private int $logged = 0;
 
-    /** Flexy declares the variables its buttons do not read: they would be settings that change nothing. */
-    public function testTheSizesOfTheButtonsAreNotOffered(): void
+    /** Flexy declares these variables in every version, and its buttons read them in 1.5.2 and after 1.6.2. */
+    public function testTheSizesOfTheButtonsAreOfferedOnceTheButtonsOfFlexyReadThem(): void
     {
         $screen = $this->openScreen('/admin/cms/styles');
 
         self::assertGreaterThan(20, $screen->filterXPath('//*[@data-kind="color"]')->count(), 'The colours of Flexy.');
         self::assertSame(3, $screen->filterXPath('//*[@data-kind="font"]')->count());
-        self::assertSame(0, $screen->filterXPath('//*[contains(@data-cms-style, "-button-")]')->count());
+
+        $buttons = (string) file_get_contents(THELIA_TEMPLATE_DIR.'frontOffice/flexy/components/Molecules/Button/Base.css');
+        self::assertSame(
+            str_contains($buttons, 'var(--font-size-button-m)') ? 3 : 0,
+            $screen->filterXPath('//*[@data-testid="cms-styles-buttons"]//*[@data-kind="size"]')->count(),
+        );
     }
 
     protected function serviceOfTheHost(string $class): object

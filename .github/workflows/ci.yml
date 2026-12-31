@@ -67,14 +67,14 @@ jobs:
         php: [ '8.3', '8.4', '8.5' ]
         thelia: [ 'main' ]
         include:
-          # The floor of "thelia/core": "^3.4.8" in composer.json.
+          # The floor of "thelia/core": "^3.4.9" in composer.json.
           - php: '8.3'
-            thelia: '3.4.8'
+            thelia: '3.4.9'
           # The newest release line: its newest tag once it has one, else its
           # maintenance branch, else main, which carries it until it is cut.
           # Move it to the next line when main moves on.
           - php: '8.3'
-            thelia: '3.4'
+            thelia: '3.5'
     timeout-minutes: 30
     env:
       # Without a token, Flex skips the thelia/thelia-recipes endpoint in silence

@@ -7,6 +7,23 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-31
+
+An administrator sets the size of the buttons of the whole shop from the site styles screen. Update Thelia to 3.4.9 first, then
+Flexy to see the setting: 1.5.2 on Thelia 3.4, 1.7.0 on Thelia 3.5. No table changes, no new right.
+
+### Added
+
+- The site styles screen sets the size of the large, medium and small buttons, when the buttons of the theme read
+  `--font-size-button-l`, `-m` and `-s`. Those of Flexy do in 1.5.2, for Thelia 3.4, and from 1.7.0, for Thelia 3.5; with another
+  version the group is not shown.
+
+### Changed
+
+- Requires `thelia/core` `^3.4.9`: Composer refuses to install 3.4.8, named by a security advisory fixed in 3.4.9. Update Thelia
+  before the module.
+- Requires `openstudio/cms-bundle` `^1.9`, which holds the setting. Update both packages together.
+
 ## [3.6.0] - 2026-12-30
 
 An administrator changes the colours, the fonts and the text sizes of the whole shop from the back office, beside a real page
