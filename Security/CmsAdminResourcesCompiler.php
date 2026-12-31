@@ -32,6 +32,7 @@ final class CmsAdminResourcesCompiler extends AbstractAdminResourcesCompiler
             'SETTINGS' => CmsResources::SETTINGS,
             'CUSTOM_CODE' => CmsResources::CUSTOM_CODE,
             'TRANSFER' => CmsResources::TRANSFER,
+            'STYLES' => CmsResources::STYLES,
             'GENERATE' => CmsResources::GENERATE,
         ];
     }

@@ -50,10 +50,10 @@ final class SkillScreenTest extends AdminScreenTestCase
         $entry = $screen->filter('[data-testid="bo-nav-cms-skills"]');
         self::assertSame(1, $entry->count(), 'The sidebar offers the skills.');
         self::assertSame(self::SCREEN, parse_url((string) $entry->attr('href'), \PHP_URL_PATH));
-        $before = $screen->filter('[data-testid="bo-nav-cms"] .nav-link[href$="/admin/cms/settings"]')->closest('li')?->previousAll()->slice(0, 2)->each(
+        $before = $screen->filter('[data-testid="bo-nav-cms"] .nav-link[href$="/admin/cms/settings"]')->closest('li')?->previousAll()->slice(0, 3)->each(
             static fn (Crawler $item): string => (string) parse_url((string) $item->filter('a')->attr('href'), \PHP_URL_PATH),
         );
-        self::assertSame(['/admin/cms/transfer', self::SCREEN], $before, 'Skills, then the import and the export, come just before Settings.');
+        self::assertSame(['/admin/cms/transfer', '/admin/cms/styles', self::SCREEN], $before, 'Skills, the styles, then the import and the export, come just before Settings.');
     }
 
     public function testEditingASkillSavesItsTextAndWhetherItIsReadAndTheListSaysSo(): void

@@ -72,8 +72,6 @@ use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Install\MenuSeeder;
-use TheliaCMS\Model\CmsMenuItemQuery;
-use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PropelPageRows;
@@ -119,6 +117,7 @@ $tags = $held(OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController::class, 'wri
 $types = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'writer');
 $typeList = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'pageTypes');
 $menus = $held(OpenStudio\CmsBundle\Menu\Admin\CmsMenuAdminController::class, 'writer');
+$menuRows = (new ReflectionProperty($menus, 'rows'))->getValue($menus);
 
 // Rendering reads the request (address of the shop, language): one made up, as on the command line,
 // at the address DDEV gives the host, or else at the DEFAULT_URI of its .env.
@@ -207,8 +206,8 @@ $newsFields = FieldDefinitions::fromArray([
     ['code' => 'place', 'kind' => 'text', 'translated' => true, 'labels' => ['fr_FR' => 'Lieu', 'en_US' => 'Place']],
 ]);
 $newsInstructions = "- Un chapeau de deux phrases au plus, puis le corps.\n- Dire la date et le lieu dans le chapeau quand la page en a.\n- Finir par ce que le lecteur peut faire : s’inscrire, venir, lire la suite.\n- Pas de FAQ.";
-$types->describe('news', 'fr_FR', 'Actualité', 'Événement, annonce ou brève du magazine.', $newsBrief, $newsFields, null, $newsInstructions);
-$types->describe('news', 'en_US', 'News', 'An event, an announcement or a short news item of the magazine.', $newsBrief, null, null, $newsInstructions);
+$types->describe('news', 'fr_FR', 'Actualité', 'Événement, annonce ou brève du magazine.', $newsBrief, $newsFields, $newsInstructions);
+$types->describe('news', 'en_US', 'News', 'An event, an announcement or a short news item of the magazine.', $newsBrief, null, $newsInstructions);
 
 if (null === $typeList->modelOf('news')) {
     $model = $pages->createModel('news', 'fr_FR', 'Actualité (modèle)');
@@ -235,8 +234,8 @@ foreach ([
     'Dossier' => null,
 ] as $name => $color) {
     $tag = $tags->add($name, null === $color ? null : PageTagColor::of($color));
-    $tagIds[$name] = (int) $tag->getId();
-    $manifest['tags'][] = (int) $tag->getId();
+    $tagIds[$name] = $tag->id;
+    $manifest['tags'][] = $tag->id;
 }
 
 // --- Images -----------------------------------------------------------------
@@ -305,9 +304,9 @@ foreach ($subjects as $index => [$alt, $slug]) {
         }
     }
 
-    $images[] = (int) $image->getId();
-    $manifest['images'][] = (int) $image->getId();
-    $manifest['image_files'][] = (string) $image->getFileName();
+    $images[] = $image->id;
+    $manifest['images'][] = $image->id;
+    $manifest['image_files'][] = (string) $image->fileName;
 }
 
 // --- Pages ------------------------------------------------------------------
@@ -612,17 +611,17 @@ $page = static function (string $title, array $options = []) use ($pages, $image
         ]);
     }
 
-    $pages->saveContent($row, 'fr_FR', $document);
+    $pages->saveContent((int) $row->getId(), 'fr_FR', $document);
 
     $published = $created->modify('+'.$random->getInt(0, 3).' days');
     $modified = $published;
 
     if ('draft' !== $status) {
-        $pages->publish($row, 'fr_FR');
+        $pages->publish((int) $row->getId(), 'fr_FR');
 
         if ('modified' === $status) {
             // Published, then worked on again: the list says "changed since".
-            $pages->saveContent($row, 'fr_FR', $document->withSectionAppended($text('update', '<p>Mise à jour : nous avons ajouté une variante proposée par une lectrice.</p>')));
+            $pages->saveContent((int) $row->getId(), 'fr_FR', $document->withSectionAppended($text('update', '<p>Mise à jour : nous avons ajouté une variante proposée par une lectrice.</p>')));
             $modified = $between($published->modify('+1 week'), $end);
         }
     }
@@ -640,10 +639,10 @@ $page = static function (string $title, array $options = []) use ($pages, $image
             ]),
             default => Document::richText('<p>English version of the article, written later.</p>'),
         };
-        $pages->saveContent($row, 'en_US', $englishDocument);
+        $pages->saveContent((int) $row->getId(), 'en_US', $englishDocument);
 
         if ('draft' !== $status) {
-            $pages->publish($row, 'en_US');
+            $pages->publish((int) $row->getId(), 'en_US');
         }
     }
 
@@ -797,19 +796,21 @@ $page('Le guide des itinéraires : précommande', ['created' => new DateTimeImmu
 (new MenuSeeder())->seed();
 
 /** Empties a shared menu, then files its entries: [type, target, labels by locale, url, children]. */
-$fill = static function (string $code, array $entries) use ($menus, &$manifest): void {
-    $menu = CmsMenuQuery::findShared($code) ?? throw new RuntimeException('No shared menu "'.$code.'".');
+$fill = static function (string $code, array $entries) use ($menus, $menuRows, &$manifest): void {
+    $menu = $menuRows->menuOf($code, '') ?? throw new RuntimeException('No shared menu "'.$code.'".');
 
-    foreach (CmsMenuItemQuery::create()->filterByMenuId($menu->getId())->filterByParent(MenuTree::ROOT)->find() as $item) {
-        $menus->deleteItem($menu, $item);
+    foreach ($menuRows->entries($menu->id) as $item) {
+        if (MenuTree::ROOT === $item->parent) {
+            $menus->deleteItem($menu, $item);
+        }
     }
 
-    $file = static function (array $entries, int $parent) use (&$file, $menus, $menu, &$manifest): void {
+    $file = static function (array $entries, int $parent) use (&$file, $menus, $menuRows, $menu, &$manifest): void {
         foreach ($entries as [$type, $target, $labels, $url, $children]) {
             $item = null;
 
             foreach ($labels ?? ['fr_FR' => null] as $locale => $label) {
-                $item = $menus->saveItem($menu, $item, $locale, new MenuItemData(
+                $itemId = $menus->saveItem($menu, $item, $locale, new MenuItemData(
                     type: $type,
                     targetId: null === $target ? null : (int) $target->getId(),
                     url: $url,
@@ -817,10 +818,11 @@ $fill = static function (string $code, array $entries) use ($menus, &$manifest):
                     parent: $parent,
                     openNewTab: MenuTargetType::Url === $type,
                 ));
+                $item = $menuRows->entry($menu->id, $itemId);
             }
 
-            $manifest['menu_items'][] = (int) $item->getId();
-            $file($children, (int) $item->getId());
+            $manifest['menu_items'][] = $item->id;
+            $file($children, $item->id);
         }
     };
 
@@ -843,8 +845,8 @@ $legalPages = array_values(array_filter(array_map($legal, ['Mentions légales', 
 // them would wait in the menu, "to fix". A text of the magazine replaces it.
 foreach ($legalPages as $legalPage) {
     foreach (['fr_FR' => 'Texte de démonstration du magazine, écrit pour le jeu de test : il ne vaut pas mention légale.', 'en_US' => 'Demonstration text of the magazine, written for the sample site: it is not a legal notice.'] as $locale => $legalText) {
-        $pages->saveContent($legalPage, $locale, Document::richText('<p>'.htmlspecialchars($legalText).'</p>'));
-        $pages->publish($legalPage, $locale);
+        $pages->saveContent((int) $legalPage->getId(), $locale, Document::richText('<p>'.htmlspecialchars($legalText).'</p>'));
+        $pages->publish((int) $legalPage->getId(), $locale);
     }
 }
 
@@ -893,13 +895,13 @@ if (null !== $home) {
             $links[] = '<a href="/'.$html((string) $slug).'">'.$html($columns[$rank][0]).'</a>';
         }
 
-        $pages->saveContent($home, $locale, new Document([
+        $pages->saveContent((int) $home->getId(), $locale, new Document([
             $text('intro', '<h2>'.$html($title).'</h2><p>'.$html($intro).'</p>'),
             new Section('news', 'Partial:cms-page-list', ['parent' => (int) $news->getId(), 'type' => 'news', 'scope' => 'branch', 'sort' => 'recent', 'limit' => 6, 'title' => $newsTitle]),
             new Section('rubrics', 'cms:columns', ['title' => $rubricsTitle, 'proportions' => '3:2', 'columns' => array_map(static fn (array $column, int $rank): array => ['image' => $images[$rank * 5 + 1], 'image_alt' => '', 'title' => $column[0], 'text' => $column[1]], $columns, array_keys($columns))]),
             $text('rubric-links', '<p>'.implode(' · ', $links).'</p>'),
         ]));
-        $pages->publish($home, $locale);
+        $pages->publish((int) $home->getId(), $locale);
     }
 }
 
