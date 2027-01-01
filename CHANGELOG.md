@@ -7,6 +7,30 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.7.1] - 2026-12-31
+
+The home page gives its address once in the sitemap and in its `hreflang` tags. Update the module and the bundle together. No table
+changes, no new right. The old sitemap can show for up to three hours, one in the bundle then two in Flexy; to see the new one at
+once, run these two commands in this order:
+
+```bash
+php bin/console cache:pool:invalidate-tags thelia_cms_sitemap
+php bin/console cache:clear
+```
+
+### Fixed
+
+- The sitemap lists the home page once when every language of the shop answers on the same address, with its latest publication
+  date and no alternate. It listed that address once per language. Nothing changes on a shop with one domain per language
+  (#286).
+- The head of the home page no longer repeats one address in its `hreflang` tags. When every language of the shop answers on the
+  same address, it has no `hreflang` and no `x-default`; when only some share it, the address is given once, for the default
+  language first. The language switcher does not change.
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.9.2`, which holds both fixes. Update both packages together.
+
 ## [3.7.0] - 2026-12-31
 
 An administrator sets the size of the buttons of the whole shop from the site styles screen. Update Thelia to 3.4.9 first, then
